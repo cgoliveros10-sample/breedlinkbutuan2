@@ -1053,9 +1053,9 @@
   }
   
   .action-btn.like {
-    width: 75px;
-    height: 75px;
-    font-size: 32px;
+    width: 60px;
+    height: 60px;
+    font-size: 28px;
   }
   
   .match-images img {
@@ -1215,9 +1215,9 @@
     font-size: 24px;
   }
   .action-btn.like {
-    width: 65px;
-    height: 65px;
-    font-size: 28px;
+    width: 52px;
+    height: 52px;
+    font-size: 24px;
   }
   .card-name { font-size: 0.9rem; }
   .filter-toggle { padding: 12px 16px; font-size: 13px; }
@@ -1243,4 +1243,73 @@
 /* Tighten action-buttons gap on tiny screens */
 @media (max-width: 360px) {
   .action-buttons { gap: 16px; }
+}
+
+.pet-drawer-backdrop {
+  display: none;
+}
+
+body.pet-drawer-lock {
+  overflow: hidden;
+}
+
+@media (max-width: 900px) {
+  .swipe-right {
+    backdrop-filter: none;
+  }
+
+  .pet-drawer-backdrop {
+    display: block;
+    position: fixed;
+    inset: 0;
+    background: rgba(15, 23, 42, 0.45);
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity 0.3s ease;
+    z-index: 1190;
+  }
+
+  .pet-drawer-backdrop.show {
+    opacity: 1;
+    pointer-events: auto;
+  }
+
+  .pet-details-panel {
+    display: block;
+    position: fixed;
+    top: 0;
+    right: 0;
+    bottom: 0;
+    width: min(92vw, 420px);
+    margin: 0;
+    padding: 0 20px 24px;
+    border-radius: 24px 0 0 24px;
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    -webkit-overflow-scrolling: touch;
+    z-index: 1200;
+    transform: translateX(105%);
+    visibility: hidden;
+    box-shadow: -10px 0 40px rgba(0, 0, 0, 0.2);
+    transition: transform 0.3s ease, visibility 0s linear 0.3s;
+  }
+
+  .pet-details-panel.drawer-open {
+    transform: translateX(0);
+    visibility: visible;
+    transition: transform 0.3s ease, visibility 0s linear 0s;
+  }
+
+  .pet-details-panel .close-details {
+    position: sticky;
+    top: 12px;
+    float: right;
+    margin: 12px 0 0;
+    z-index: 5;
+    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.15);
+  }
+
+  .pet-details-panel .pet-details-content {
+    padding-top: 56px;
+  }
 }
