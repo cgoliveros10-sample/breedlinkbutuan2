@@ -214,7 +214,7 @@ function createCard(animal) {
     card.innerHTML = `
         ${animal.verification_status === 'verified' && window.VerifyUI ? `<div class="vbadge-on-card">${VerifyUI.badge(animal)}</div>` : ''}
         <img class="card-image" src="${animal.image}" alt="${animal.name}" loading="lazy" onerror="this.src='https://images.unsplash.com/photo-1543466835-00a7907e9de1?w=400'">
-        <button class="info-btn" onclick="event.stopPropagation(); showPetDetails(${animal.id})"><svg class="bl-icon" xmlns="http://www.w3.org/2000/svg" width="1.1em" height="1.1em" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="vertical-align:-0.15em;"><circle cx="12" cy="12" r="10"/><line x1="12" y1="16" x2="12" y2="12"/><line x1="12" y1="8" x2="12.01" y2="8"/></svg></button>
+        <button class="info-btn" onclick="event.stopPropagation(); openPetDetailsDrawer(${animal.id})"><svg class="bl-icon" xmlns="http://www.w3.org/2000/svg" width="1.1em" height="1.1em" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="vertical-align:-0.15em;"><circle cx="12" cy="12" r="10"/><line x1="12" y1="16" x2="12" y2="12"/><line x1="12" y1="8" x2="12.01" y2="8"/></svg></button>
         <div class="card-content">
             <div class="card-header">
                 <div class="card-name">${escapeHtml(animal.name)}</div>
@@ -240,6 +240,7 @@ function createCard(animal) {
 
 function onDragStart(e, card, animal) {
     if (isAnimating) return;
+    if (e.target.closest && e.target.closest('.info-btn, button, a')) return;
     e.preventDefault();
     
     dragData = {
@@ -595,6 +596,10 @@ async function likePassedAnimal(animalId) {
 }
 
 function viewMatchProfile(animalId) {
+    if (isMobileDetailsView()) {
+        openPetDetailsDrawer(animalId);
+        return;
+    }
     showPetDetails(animalId);
     document.getElementById('petDetailsPanel').scrollIntoView({ behavior: 'smooth' });
 }
@@ -776,6 +781,7 @@ async function showPetDetails(animalId) {
         ['Dewormed', animal.isDewormed ? 'Yes' : 'No'],
         animal.lastVetCheck ? ['Last Vet Check', escapeHtml(String(animal.lastVetCheck))] : null,
         animal.preferredClinic ? ['Preferred Clinic', escapeHtml(animal.preferredClinic)] : null,
+        animal.verification_status === 'verified' && window.VerifyUI ? ['Vet verification', VerifyUI.badge(animal)] : null,
         animal.parentSire ? ['Sire (Father)', escapeHtml(animal.parentSire)] : null,
         animal.parentDam ? ['Dam (Mother)', escapeHtml(animal.parentDam)] : null,
         animal.litterReg ? ['Litter Registration', escapeHtml(animal.litterReg)] : null,
@@ -843,10 +849,47 @@ async function showPetDetails(animalId) {
     panel.classList.add('active');
 }
 
+function isMobileDetailsView() {
+    return window.matchMedia('(max-width: 900px)').matches;
+}
+
+function openPetDetailsDrawer(animalId) {
+    showPetDetails(animalId);
+    if (!isMobileDetailsView()) return;
+    const panel = document.getElementById('petDetailsPanel');
+    const backdrop = document.getElementById('petDrawerBackdrop');
+    if (panel) {
+        panel.classList.add('drawer-open');
+        panel.scrollTop = 0;
+    }
+    if (backdrop) backdrop.classList.add('show');
+    document.body.classList.add('pet-drawer-lock');
+}
+
 function closePetDetails() {
     const panel = document.getElementById('petDetailsPanel');
-    if (panel) panel.classList.remove('active');
+    if (panel) panel.classList.remove('active', 'drawer-open');
+    const backdrop = document.getElementById('petDrawerBackdrop');
+    if (backdrop) backdrop.classList.remove('show');
+    document.body.classList.remove('pet-drawer-lock');
 }
+
+document.addEventListener('keydown', function (e) {
+    if (e.key === 'Escape') {
+        const panel = document.getElementById('petDetailsPanel');
+        if (panel && panel.classList.contains('drawer-open')) closePetDetails();
+    }
+});
+
+window.addEventListener('resize', function () {
+    if (!isMobileDetailsView()) {
+        const panel = document.getElementById('petDetailsPanel');
+        if (panel) panel.classList.remove('drawer-open');
+        const backdrop = document.getElementById('petDrawerBackdrop');
+        if (backdrop) backdrop.classList.remove('show');
+        document.body.classList.remove('pet-drawer-lock');
+    }
+});
 
 // ============================================
 // SWIPE PET DETAILS IMAGE LIGHTBOX
@@ -1007,6 +1050,51 @@ function _populateFilterDropdowns() {
         });
         clinicSelect.value = clinics.has(keep) ? keep : '';
     }
+
+    _populateBreedOptions();
+}
+
+function _matchesTypeCategory(a, animalType, category) {
+    const aCategory = (a.category || '').toLowerCase();
+    const aType = (a.type || a.species || '').toLowerCase();
+    const aBreed = (a.breed || '').toLowerCase();
+    const aName = (a.name || '').toLowerCase();
+    const combined = aType + ' ' + aBreed + ' ' + aName;
+    if (category === 'pet') {
+        const isPet = aCategory === 'pet' || PET_TYPES.some(t => combined.includes(t));
+        if (!isPet) return false;
+    }
+    if (animalType && !combined.includes(animalType)) return false;
+    return true;
+}
+
+function _populateBreedOptions() {
+    const breedNameSelect = document.getElementById('breedNameSelect');
+    if (!breedNameSelect) return;
+    const keep = breedNameSelect.value;
+    const animalType = document.getElementById('breedSelect')?.value?.toLowerCase() || '';
+    const category = document.getElementById('categorySelect')?.value?.toLowerCase() || '';
+    const breeds = new Map();
+    (_allSwipeAnimals.length ? _allSwipeAnimals : currentAnimals).forEach(a => {
+        const name = String(a.breed || '').trim();
+        if (!name || !_matchesTypeCategory(a, animalType, category)) return;
+        if (!breeds.has(name.toLowerCase())) breeds.set(name.toLowerCase(), name);
+    });
+    breedNameSelect.innerHTML = '<option value="">All Breeds</option>';
+    [...breeds.values()].sort((a, b) => a.localeCompare(b)).forEach(name => {
+        const opt = document.createElement('option');
+        opt.value = name;
+        opt.textContent = name;
+        breedNameSelect.appendChild(opt);
+    });
+    breedNameSelect.value = breeds.has(keep.toLowerCase()) ? breeds.get(keep.toLowerCase()) : '';
+}
+
+function onTypeFilterChange() {
+    const breedNameSelect = document.getElementById('breedNameSelect');
+    if (breedNameSelect) breedNameSelect.value = '';
+    _populateBreedOptions();
+    applyFilters();
 }
 
 // Mapping of which types belong to which category
@@ -1031,6 +1119,9 @@ function updateBreeds() {
 
     // Reset type selection when category changes
     if (breedSelect) breedSelect.value = '';
+    const breedNameSelect = document.getElementById('breedNameSelect');
+    if (breedNameSelect) breedNameSelect.value = '';
+    _populateBreedOptions();
     applyFilters();
 }
 
@@ -1041,9 +1132,10 @@ function applyFilters() {
     const animalType = document.getElementById('breedSelect')?.value?.toLowerCase();
     const category = document.getElementById('categorySelect')?.value?.toLowerCase();
     const clinic = document.getElementById('clinicSelect')?.value || '';
+    const breed = (document.getElementById('breedNameSelect')?.value || '').trim().toLowerCase();
 
     // If no filters, restore from cache
-    if (!animalType && !category && !clinic) {
+    if (!animalType && !category && !clinic && !breed) {
         if (_allSwipeAnimals.length > 0) {
             currentAnimals = [..._allSwipeAnimals];
             renderCards();
@@ -1055,21 +1147,8 @@ function applyFilters() {
     // Filter from the full cache
     const source = _allSwipeAnimals.length > 0 ? _allSwipeAnimals : currentAnimals;
     currentAnimals = source.filter(a => {
-        const aCategory = (a.category || '').toLowerCase();
-        const aType = (a.type || a.species || '').toLowerCase();
-        const aBreed = (a.breed || '').toLowerCase();
-        const aName = (a.name || '').toLowerCase();
-        const combined = aType + ' ' + aBreed + ' ' + aName;
-
-        if (category === 'pet') {
-            const isPet = aCategory === 'pet' || PET_TYPES.some(t => combined.includes(t));
-            if (!isPet) return false;
-        }
-        // CHANGED: the 'livestock' category filter was removed
-
-        if (animalType && animalType !== '') {
-            if (!combined.includes(animalType)) return false;
-        }
+        if (!_matchesTypeCategory(a, animalType, category)) return false;
+        if (breed && String(a.breed || '').trim().toLowerCase() !== breed) return false;
         if (clinic && (a.preferredClinic || '') !== clinic) return false;
         return true;
     });
@@ -1105,6 +1184,8 @@ async function resetFilters() {
     if (categorySelect) categorySelect.value = '';
     const clinicSelect = document.getElementById('clinicSelect');
     if (clinicSelect) clinicSelect.value = '';
+    const breedNameSelect = document.getElementById('breedNameSelect');
+    if (breedNameSelect) breedNameSelect.value = '';
     if (matchesList) renderBreedersTab('liked');
     await loadSwipeAnimals();
     showToast('Swipe deck reset!');
@@ -1129,10 +1210,12 @@ window.closeDocumentModal = closeDocumentModal;
 window.showDocuments = showDocuments;
 window.showPetDetails = showPetDetails;
 window.closePetDetails = closePetDetails;
+window.openPetDetailsDrawer = openPetDetailsDrawer;
 window.swipe = swipe;
 window.toggleFilters = toggleFilters;
 window.applyFilters = applyFilters;
 window.resetFilters = resetFilters;
+window.onTypeFilterChange = onTypeFilterChange;
 window.showPassed = showPassed;
 window.renderBreedersTab = renderBreedersTab;
 window.closeMatch = closeMatch;
