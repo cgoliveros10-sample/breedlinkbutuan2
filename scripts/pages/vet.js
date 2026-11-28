@@ -14,7 +14,7 @@
   if (!tabList.length) { view.innerHTML = '<div class="vet-empty"><strong>This panel is for vets and admins</strong>Choose the Veterinarian account type when you sign up to apply.</div>'; return; }
   tabs.innerHTML = '<div class="vet-tabs-inner">' + tabList.map(([k, l]) => `<button data-k="${k}">${l}</button>`).join('') + '</div>';
   tabs.onclick = e => e.target.dataset.k && show(e.target.dataset.k);
-  const act = async (fn, args) => { const { error } = await sb.rpc(fn, args); if (error) return alert(error.message); show(current); };
+  const act = async (fn, args) => { const { error } = await sb.rpc(fn, args); if (error) return alert(error.message); await show(current); if (window.VerifyUI && VerifyUI.refreshCount) VerifyUI.refreshCount(); };
   let current;
 
   async function show(k) {
