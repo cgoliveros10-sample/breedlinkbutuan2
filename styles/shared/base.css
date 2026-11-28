@@ -117,11 +117,6 @@ body {
 
 .logo {
   cursor: pointer;
-  transition: transform 0.3s var(--transition-bounce);
-}
-
-.logo:hover {
-  transform: scale(1.05) rotate(-2deg);
 }
 
 .logo img {
@@ -1512,7 +1507,6 @@ body {
   left: -50%;
   background: radial-gradient(circle, var(--green-light) 0%, transparent 70%);
   opacity: 0.3;
-  animation: float 20s ease-in-out infinite;
 }/* ===== RESPONSIVE DESIGN SYSTEM ===== */
 
 /* Tablet and smaller (1024px and below) */
@@ -1699,6 +1693,16 @@ body {
   .add-tag-btn,
   .stat-box {
     min-height: 44px;
+  }
+
+  .message-btn,
+  .profile-btn,
+  .info-btn,
+  .close-details,
+  .sp-close-btn,
+  .post-menu,
+  .animal-btn {
+    min-height: 0;
   }
   
   /* Modals */
@@ -2288,6 +2292,9 @@ body {
 .vbadge-pending{background:var(--match-light);color:#8a6d00;border-color:var(--wheat)}
 .vbadge-rejected{background:var(--pass-light);color:#b42318;border-color:#f5b5b5}
 .vbadge-on-card{position:absolute;top:12px;left:12px;z-index:5}
-.vreq-btn{margin:8px 0}
+button.vreq-btn{margin:8px 0;padding:10px 22px;border:none;border-radius:50px;background:linear-gradient(135deg,var(--green-primary),var(--green-secondary));color:#fff;font:inherit;font-size:14px;font-weight:600;cursor:pointer;box-shadow:0 4px 15px rgba(46,107,78,.3)}
+button.vreq-btn:hover{opacity:.9;transform:none;box-shadow:0 4px 15px rgba(46,107,78,.3)}
+button.vreq-btn:focus-visible{outline:3px solid rgba(46,107,78,.4);outline-offset:2px}
+button.vreq-btn:disabled{opacity:.6;cursor:not-allowed;transform:none}
 .vbadge-count{display:inline-block;min-width:18px;padding:0 6px;margin-left:6px;border-radius:50px;background:var(--pass);color:#fff;font-size:11px;font-weight:700;text-align:center;line-height:18px}
 .vbadge-post{margin-top:4px;display:inline-block}

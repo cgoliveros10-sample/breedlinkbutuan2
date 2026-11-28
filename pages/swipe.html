@@ -80,7 +80,7 @@
           </div>
           <div class="filter-group">
             <label>Animal Type</label>
-            <select id="breedSelect" onchange="applyFilters()">
+            <select id="breedSelect" onchange="onTypeFilterChange()">
               <option value="">All Types</option>
               <optgroup label="Pets" id="petTypes">
                 <option value="Dog">Dog</option>
@@ -93,6 +93,12 @@
                 <option value="Turtle">Turtle</option>
               </optgroup>
               <option value="Other">Other</option>
+            </select>
+          </div>
+          <div class="filter-group">
+            <label>Breed</label>
+            <select id="breedNameSelect" onchange="applyFilters()">
+              <option value="">All Breeds</option>
             </select>
           </div>
           <div class="filter-group">
@@ -152,6 +158,7 @@
       </div>
     </div>
   </div>
+  <div class="pet-drawer-backdrop" id="petDrawerBackdrop" onclick="closePetDetails()"></div>
   <div class="document-modal" id="documentModal">
     <div class="document-content">
       <button class="modal-close" onclick="closeDocumentModal()">×</button>

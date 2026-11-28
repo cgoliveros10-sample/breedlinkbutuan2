@@ -54,7 +54,7 @@ function _ensureEditCommentModal() {
             font-size:15px;font-weight:600;cursor:pointer;
             box-shadow:0 4px 15px rgba(46,107,78,0.3);
             transition:all .3s;
-        " onmouseover="this.style.transform='translateY(-2px)';this.style.boxShadow='0 8px 25px rgba(46,107,78,0.4)'" onmouseout="this.style.transform='';this.style.boxShadow='0 4px 15px rgba(46,107,78,0.3)'">Save</button>
+        ">Save</button>
         <button id="bpEditCommentCancel" style="
             flex:1;padding:14px;border-radius:14px;border:none;
             background:#f3f4f6;color:#374151;
@@ -870,9 +870,7 @@ function _bpAnimalsHTML() {
     return `<div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(110px,1fr));gap:10px;">
     ${_bp.animals.map(a=>`
     <div data-op="animal" data-aid="${a.id}"
-         style="border-radius:14px;overflow:hidden;border:1px solid var(--border-light);background:white;cursor:pointer;transition:transform .15s,box-shadow .15s;"
-         onmouseover="this.style.transform='translateY(-2px)';this.style.boxShadow='0 6px 20px rgba(0,0,0,0.1)'"
-         onmouseout="this.style.transform='';this.style.boxShadow=''">
+         style="border-radius:14px;overflow:hidden;border:1px solid var(--border-light);background:white;cursor:pointer;">
       <img src="${_esc(a.image_url||'')}" onerror="this.src='https://images.unsplash.com/photo-1543466835-00a7907e9de1?w=200'"
            style="width:100%;height:90px;object-fit:cover;">
       <div style="padding:7px 9px;">
@@ -1120,7 +1118,9 @@ function _bpClick(e) {
     }
     if (op === 'animal') {
         closeBreederProfile();
-        if (typeof showPetDetails === "function") showPetDetails(parseInt(el.dataset.aid)); return;
+        if (typeof openPetDetailsDrawer === "function") openPetDetailsDrawer(parseInt(el.dataset.aid));
+        else if (typeof showPetDetails === "function") showPetDetails(parseInt(el.dataset.aid));
+        return;
     }
     if (op === 'star-filter') {
         const star = parseInt(el.dataset.star);
