@@ -602,6 +602,7 @@ function _bpDraw() {
     const loc    = p.location || p.contact?.location || '';
     const email  = p.contact?.email  || '';
     const phone  = p.contact?.phone  || '';
+    const address = p.contact?.address || '';
     const tags   = p.tags   || [];
     const stats  = p.stats  || {};
 
@@ -706,6 +707,7 @@ function _bpDraw() {
     <div style="background:#f9fafb;border-radius:12px;padding:11px 13px;margin-bottom:14px;display:flex;flex-direction:column;gap:8px;border:1px solid #e5e7eb;">
       ${email ? `<a href="mailto:${_esc(email)}" style="font-size:12.5px;color:#374151;text-decoration:none;display:flex;align-items:center;gap:9px;">${_esc(email)}</a>` : ''}
       ${phone ? `<a href="tel:${_esc(phone)}" style="font-size:12.5px;color:#374151;text-decoration:none;display:flex;align-items:center;gap:9px;">${_esc(phone)}</a>` : ''}
+      ${address ? `<div style="font-size:12.5px;color:#374151;display:flex;align-items:center;gap:9px;">Address: ${_esc(address)}</div>` : ''}
       ${p.website ? `<a href="${_esc(_safeUrl(p.website))}" target="_blank" rel="noopener noreferrer" style="font-size:12.5px;color:#2E6B4E;text-decoration:none;font-weight:600;display:flex;align-items:center;gap:9px;">${_esc(p.website)}</a>` : ''}
     </div>` : ''}
 
