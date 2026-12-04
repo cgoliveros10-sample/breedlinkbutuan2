@@ -250,8 +250,9 @@ var currentStep = 1;
       var name     = document.getElementById('fullName').value.trim();
       var username = document.getElementById('username').value.trim();
       var email    = document.getElementById('emailAddress').value.trim();
+      var address  = (document.getElementById('address') ? document.getElementById('address').value : '').trim().slice(0, 150);
 
-      pendingSignupData = { name: name, username: username, email: email, password: pw, accountType: selectedAccountType };
+      pendingSignupData = { name: name, username: username, email: email, password: pw, accountType: selectedAccountType, address: address };
 
       try {
 
@@ -279,7 +280,8 @@ var currentStep = 1;
           name:        name,
           username:    username,
           accountType: selectedAccountType,
-          location:    ''
+          location:    '',
+          address:     address
         });
         sessionStorage.setItem('breedlink_pending_signup', pendingPayload);
 

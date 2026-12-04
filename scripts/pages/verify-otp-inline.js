@@ -158,7 +158,8 @@ async function createProfile(userId, accessToken) {
   const defaultContact = {
     email:    pendingData.email    || '',
     phone:    pendingData.phone    || '',
-    location: pendingData.location || ''
+    location: pendingData.location || '',
+    address:  pendingData.address  || ''
   };
   const defaultStats = { connections: 0, litters: 0, rating: 0, followers: 0, following: 0 };
 

@@ -271,9 +271,13 @@ function updateContactDOM() {
     const emailSpan = document.querySelector('#contactEmail span:last-child');
     const phoneSpan = document.querySelector('#contactPhone span:last-child');
     const locationSpan = document.querySelector('#contactLocation span:last-child');
+    const addressItem = document.getElementById('contactAddress');
+    const addressSpan = document.querySelector('#contactAddress span:last-child');
     if (emailSpan) emailSpan.textContent = profileData.contact.email || '';
     if (phoneSpan) phoneSpan.textContent = profileData.contact.phone || '';
     if (locationSpan) locationSpan.textContent = profileData.contact.location || '';
+    if (addressSpan) addressSpan.textContent = profileData.contact.address || '';
+    if (addressItem) addressItem.style.display = profileData.contact.address ? '' : 'none';
 }
 
 async function loadPosts() {
@@ -1391,6 +1395,12 @@ function openAddAnimalModal() {
 
 function openContactModal() {
     if (!isEditMode) { showToast('Please click Customize Profile first to edit', 'error'); return; }
+    const contact = profileData.contact || {};
+    const fill = (id, value) => { const el = document.getElementById(id); if (el) el.value = value || ''; };
+    fill('contactEmailInput', contact.email);
+    fill('contactPhoneInput', contact.phone);
+    fill('contactLocationInput', contact.location);
+    fill('contactAddressInput', contact.address);
     openModal('contactModal');
 }
 
@@ -1517,13 +1527,14 @@ async function saveContact() {
     const email = document.getElementById('contactEmailInput')?.value.trim();
     const phone = document.getElementById('contactPhoneInput')?.value.trim();
     const location = document.getElementById('contactLocationInput')?.value.trim();
+    const address = (document.getElementById('contactAddressInput')?.value || '').trim().slice(0, 150);
 
     if (!email || !phone || !location) {
-        showToast('Please fill in all fields', 'error');
+        showToast('Please fill in email, phone and location (address is optional)', 'error');
         return;
     }
 
-    const newContact = { email, phone, location };
+    const newContact = { email, phone, location, address };
     try {
         // Save contact JSON and also sync the top-level location column so
         // animal cards on the swipe/discovery page show the correct location
@@ -2252,6 +2263,13 @@ document.addEventListener('DOMContentLoaded', async function() {
             if (typeof openBreederProfile === 'function') openBreederProfile(_viewUserId);
         }, 500);
     }
+
+    const _wantsEdit = _urlParams.get('edit') === 'true' || sessionStorage.getItem('enableEdit') === 'true';
+    sessionStorage.removeItem('enableEdit');
+    if (_wantsEdit && !_viewUserId) {
+        enableEditMode();
+        if (_urlParams.has('edit')) history.replaceState(null, '', window.location.pathname);
+    }
 });
 
 // ============================================
@@ -2899,10 +2917,11 @@ async function _legacyOpenBreederProfile(userId) {
                 ${bio ? `<div style="color:var(--text-secondary);font-size:14px;line-height:1.7;margin-bottom:14px;word-wrap:break-word;">${escapeHtml(bio)}</div>` : ''}
 
                 <!-- Contact -->
-                ${(contact.email || contact.phone) ? `
+                ${(contact.email || contact.phone || contact.address) ? `
                 <div style="background:var(--surface-white);border:1px solid var(--border-light);border-radius:14px;padding:10px 14px;margin-bottom:14px;">
                     ${contact.email ? `<div style="display:flex;align-items:center;gap:8px;padding:6px 0;font-size:13px;color:var(--text-secondary);"><span style="font-weight:600;">Email:</span> ${escapeHtml(contact.email)}</div>` : ''}
                     ${contact.phone ? `<div style="display:flex;align-items:center;gap:8px;padding:6px 0;font-size:13px;color:var(--text-secondary);"><span style="font-weight:600;">Phone:</span> ${escapeHtml(contact.phone)}</div>` : ''}
+                    ${contact.address ? `<div style="display:flex;align-items:center;gap:8px;padding:6px 0;font-size:13px;color:var(--text-secondary);"><span style="font-weight:600;">Address:</span> ${escapeHtml(contact.address)}</div>` : ''}
                 </div>` : ''}
             </div>
 
