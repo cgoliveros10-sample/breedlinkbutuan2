@@ -193,7 +193,8 @@ body {
     opacity: 0;
 }
 
-/* Only show camera overlay in edit mode {
+/* Show camera overlay whenever edit mode is on (works on touch screens too) */
+.profile-img-container.edit-mode .profile-img-overlay {
     display: flex;
     opacity: 1;
 }
@@ -758,6 +759,11 @@ body {
     animation: likePop 0.4s var(--transition-bounce);
 }
 
+.post-actions .action-like:hover {
+    background: var(--like);
+    color: white;
+}
+
 /* Comment button */
 .post-actions .action-comment {
     background: var(--superlike-light);
@@ -777,6 +783,11 @@ body {
     background: #D97706;
     color: white;
     box-shadow: 0 4px 15px rgba(217, 119, 6, 0.35);
+}
+
+.post-actions .action-save:hover {
+    background: #D97706;
+    color: white;
 }
 
 /* Share button */
@@ -2214,6 +2225,11 @@ body {
     box-sizing: border-box;
 }
 .upload-drop-zone.drag-over {
+    border-color: var(--green-primary);
+    background: var(--green-light);
+}
+
+.upload-drop-zone:hover {
     border-color: var(--green-primary);
     background: var(--green-light);
 }
