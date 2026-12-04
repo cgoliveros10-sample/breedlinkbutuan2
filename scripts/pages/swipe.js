@@ -838,6 +838,7 @@ async function showPetDetails(animalId) {
             ${animal.ownerBio ? `<div style="font-size:13px;color:var(--text-secondary);line-height:1.5;margin-bottom:10px;word-wrap:break-word;overflow-wrap:break-word;white-space:pre-wrap;">${escapeHtml(animal.ownerBio)}</div>` : ''}
             ${animal.ownerContact?.email ? `<div style="font-size:13px;color:var(--text-secondary);margin-bottom:4px;">Email: ${escapeHtml(animal.ownerContact.email)}</div>` : ''}
             ${animal.ownerContact?.phone ? `<div style="font-size:13px;color:var(--text-secondary);margin-bottom:4px;">${escapeHtml(animal.ownerContact.phone)}</div>` : ''}
+            ${animal.ownerContact?.address ? `<div style="font-size:13px;color:var(--text-secondary);margin-bottom:4px;">Address: ${escapeHtml(animal.ownerContact.address)}</div>` : ''}
             ${animal.ownerWebsite ? `<div style="font-size:13px;margin-bottom:4px;"><a href="${escapeHtml(animal.ownerWebsite)}" target="_blank" rel="noopener" style="color:var(--green-primary);text-decoration:none;">${escapeHtml(animal.ownerWebsite)}</a></div>` : ''}
             ${(animal.ownerTags||[]).length > 0 ? `<div style="display:flex;flex-wrap:wrap;gap:4px;margin-top:8px;">${animal.ownerTags.map(t=>`<span style="background:var(--green-light);color:var(--green-primary);padding:2px 8px;border-radius:50px;font-size:11px;">${escapeHtml(t)}</span>`).join('')}</div>` : ''}
             <button onclick="openBreederProfile('${animal.user_id}')" style="margin-top:12px;width:100%;padding:10px;background:var(--green-primary);color:white;border:none;border-radius:50px;font-weight:600;cursor:pointer;font-size:13px;">
@@ -969,7 +970,7 @@ async function showDocuments(animalId) {
                 <h3 style="margin-bottom:16px;">Health Documents — ${escapeHtml(data.name)}</h3>
                 <div style="display:flex;flex-direction:column;gap:10px;">
                     ${docs.map(doc => `
-                        <a href="${doc.url || doc}" target="_blank" rel="noopener"
+                        <a href="#" data-doc="${escapeHtml(doc.url || doc)}" onclick="event.preventDefault();openHealthDoc(this)"
                            style="display:flex;align-items:center;gap:10px;padding:12px 16px;background:var(--bg-secondary);border-radius:12px;text-decoration:none;color:var(--text-primary);font-weight:500;font-size:14px;border:1px solid var(--border-light);">
                             <span style="font-size:24px;"></span>
                             <span style="flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">${escapeHtml(doc.name || 'Document')}</span>
