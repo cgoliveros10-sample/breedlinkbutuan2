@@ -2061,8 +2061,8 @@ function renderContactsList() {
     }
     
     container.innerHTML = messengerContacts.map(contact => `
-        <div class="contact-item" onclick="startChat(${contact.id})">
-            <img src="${contact.avatar}" alt="${contact.name}" onerror="this.src=defaultAvatar(this.alt||'User')">
+        <div class="contact-item" onclick="startChat('${escapeHtml(String(contact.id))}')">
+            <img src="${escapeHtml(contact.avatar || '')}" alt="${escapeHtml(contact.name)}" onerror="this.src=defaultAvatar(this.alt||'User')">
             <div class="contact-info">
                 <div class="contact-name">${escapeHtml(contact.name)}</div>
                 <div class="contact-preview">${escapeHtml(contact.lastMessage) || 'Start a conversation'}</div>
@@ -2163,8 +2163,8 @@ function searchContacts(query) {
     }
     
     container.innerHTML = filtered.map(contact => `
-        <div class="contact-item" onclick="startChat(${contact.id})">
-            <img src="${contact.avatar}" alt="${contact.name}">
+        <div class="contact-item" onclick="startChat('${escapeHtml(String(contact.id))}')">
+            <img src="${escapeHtml(contact.avatar || '')}" alt="${escapeHtml(contact.name)}">
             <div class="contact-info">
                 <div class="contact-name">${escapeHtml(contact.name)}</div>
                 <div class="contact-preview">${escapeHtml(contact.lastMessage)}</div>

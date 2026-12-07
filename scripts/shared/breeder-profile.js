@@ -526,15 +526,17 @@ async function openBreederProfile(userId) {
 
     try {
         // Get current viewer identity
+        // currentUserId only exists on the profile and swipe pages
+        const pageUserId = typeof currentUserId !== 'undefined' ? currentUserId : null;
         try {
             const meRes = await window.supabase.auth.getUser();
-            _bp.meId = meRes?.data?.user?.id || currentUserId || null;
+            _bp.meId = meRes?.data?.user?.id || pageUserId || null;
             if (_bp.meId) {
                 const { data: mePr } = await window.supabase.from('profiles').select('name, profile_picture').eq('id', _bp.meId).single();
                 _bp.meName   = mePr?.name || 'You';
                 _bp.meAvatar = mePr?.profile_picture || '';
             }
-        } catch(_) { _bp.meId = currentUserId || null; }
+        } catch(_) { _bp.meId = pageUserId; }
 
         // Logged-out visitors cannot read contact / license_no (hidden by RLS column grants)
         const profileCols = _bp.meId ? '*' :
