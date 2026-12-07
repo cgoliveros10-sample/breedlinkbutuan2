@@ -62,6 +62,30 @@ const MessagesApp = {
     return this.currentUserId;
   },
 
+  // ── End-to-end encryption (see scripts/shared/crypto.js) ──────────────
+  _unlockDeclined: false,
+
+  async _crypto() {
+    const c = window.BLCryptoReady ? await window.BLCryptoReady : null;
+    return c && c.supported ? c : null;
+  },
+
+  // Decrypt message rows in place before they are shown.
+  async _decryptRows(rows, uid) {
+    const c = await this._crypto();
+    if (c && rows && rows.length) await c.decryptRows(rows, uid);
+    return rows;
+  },
+
+  // Ask for the password once per page load if this browser has no key.
+  async ensureUnlocked() {
+    const uid = await this.getCurrentUserId();
+    const c = await this._crypto();
+    if (!uid || !c || c.hasKey(uid)) return;
+    const ok = await c.ensureKey(uid, { prompt: !this._unlockDeclined });
+    if (!ok) this._unlockDeclined = true;
+  },
+
   async loadMatchesFromSupabase() {
     try {
       if (!window.supabase) return;
@@ -124,6 +148,7 @@ const MessagesApp = {
         .order('created_at', { ascending: false });
 
       if (error || !data || !data.length) return;
+      await this._decryptRows(data, uid);
 
       // 2. Collect unique contact IDs from message history
       const contactIdSet = new Set();
@@ -197,6 +222,7 @@ const MessagesApp = {
       const deletedAt = this.getConversationDeletedAt(uid, contactId);
       const deletedAtMs = deletedAt ? new Date(deletedAt).getTime() : 0;
       const rows = (data || []).filter(row => !deletedAtMs || new Date(row.created_at).getTime() > deletedAtMs);
+      await this._decryptRows(rows, uid);
       this.conversations[contactId] = rows.map(row => this._rowToMsg(row, uid));
       if (rows.length > 0) {
         this._lastPollTs[contactId] = rows[rows.length - 1].created_at;
@@ -223,12 +249,36 @@ const MessagesApp = {
     // If the user had previously soft-deleted this conversation, clear that
     // marker now so the new message (and future ones) are visible again.
     this.clearConversationDeletedAt(uid, contactId);
+
+    // Encrypt the text for this conversation. Only the two people in it
+    // can read it; the database stores "e2e1:<iv>:<ciphertext>".
+    let storedText = text || '';
+    if (storedText) {
+      const c = await this._crypto();
+      if (c) {
+        if (!c.hasKey(uid) && !(await c.ensureKey(uid, { prompt: true }))) {
+          showToast('Unlock secure messages to send');
+          return null;
+        }
+        try {
+          const encrypted = await c.encryptFor(uid, contactId, storedText);
+          if (encrypted) storedText = encrypted;
+          else showToast('Sent without encryption: this person hasn\'t set up secure messages yet', 3500);
+        } catch (err) {
+          console.error('[Messages] encrypt failed:', err);
+          showToast('Could not encrypt the message');
+          return null;
+        }
+      }
+    }
+
     const { data, error } = await window.supabase
       .from('messages')
-      .insert({ sender_id: uid, receiver_id: contactId, text: text || '', image_url: imageUrl || null, is_read: false })
+      .insert({ sender_id: uid, receiver_id: contactId, text: storedText, image_url: imageUrl || null, is_read: false })
       .select();
     if (error) { console.error('[Messages] sendToSupabase error:', error); return null; }
     if (!data || !data[0]) return null;
+    data[0].text = text || '';
     // NOTE: do NOT push into conversations[] here.
     // sendMessage() owns the optimistic-temp → confirmed swap and calls
     // renderMessages() itself.  A push here would create a duplicate entry.
@@ -300,6 +350,7 @@ const MessagesApp = {
       const existingIds = new Set((this.conversations[contactId] || []).map(m => m.id));
       const trulyNew = newRows.filter(r => !existingIds.has(r.id));
       if (trulyNew.length === 0) return;
+      await this._decryptRows(trulyNew, uid);
       if (!this.conversations[contactId]) this.conversations[contactId] = [];
       trulyNew.forEach(r => this.conversations[contactId].push(this._rowToMsg(r, uid)));
       if (this.activeId === contactId) {
@@ -448,13 +499,15 @@ function renderMessages(userId) {
         ? '<img class="msg-avatar' + hideCls + '" src="' + cAvatar + '" alt="' + escHtml(cName) + '" data-initials="' + escHtml(cInitials) + '" onerror="this.style.display=\'none\';var p=document.createElement(\'div\');p.className=\'msg-avatar' + hideCls + ' avatar-initials\';p.textContent=this.dataset.initials;this.parentNode.insertBefore(p,this);">'
         : '<div class="msg-avatar' + hideCls + ' avatar-initials">' + cInitials + '</div>'
     ) : '';
+    // Message images are private: the real link is filled in after render.
     const bubbleContent = msg.type === 'image'
-      ? '<img class="msg-image" src="' + msg.src + '" alt="Image" onclick="openLightbox(\'' + msg.src + '\')" loading="lazy">'
+      ? '<img class="msg-image" data-bucket="messages" data-private-src="' + escHtml(msg.src) + '" alt="Image" onclick="if(this.src)openLightbox(this.src)">'
       : escHtml(msg.text) + '<span class="msg-time">' + formatTime(msg.ts) + (isSent ? ' <span class="msg-status">✓</span>' : '') + '</span>';
     html += '<div class="message-row ' + (isSent ? 'sent' : 'received') + '">' + avatarHtml + '<div class="message-bubble">' + bubbleContent + '</div></div>';
   });
   area.innerHTML = html;
   area.scrollTop = area.scrollHeight;
+  if (window.StorageAPI) StorageAPI.hydratePrivateImages(area);
 }
 
 /* ===================================================
@@ -535,14 +588,19 @@ async function sendMessage() {
   renderMessages(MessagesApp.activeId);
   renderSidebar();
 
-  const saved = await MessagesApp.sendToSupabase(MessagesApp.activeId, text, null);
+  const chatId = MessagesApp.activeId;
+  const saved = await MessagesApp.sendToSupabase(chatId, text, null);
+  const msgs = MessagesApp.conversations[chatId] || [];
+  const idx = msgs.findIndex(m => m.id === tempId);
   if (saved) {
-    const msgs = MessagesApp.conversations[MessagesApp.activeId];
-    const idx = msgs.findIndex(m => m.id === tempId);
     if (idx !== -1) msgs[idx] = saved;
-    renderMessages(MessagesApp.activeId);
-    renderSidebar();
+  } else if (idx !== -1) {
+    // Not sent: take the bubble back out and give the text back.
+    msgs.splice(idx, 1);
+    if (input && !input.value) input.value = text;
   }
+  if (MessagesApp.activeId === chatId) renderMessages(chatId);
+  renderSidebar();
 }
 
 function handleInputKeydown(e) {
@@ -564,14 +622,9 @@ async function handleImageUpload(input) {
   showToast('Uploading image…');
   let imageUrl = null;
   try {
-    const uid_val = await MessagesApp.getCurrentUserId();
-    const path = uid_val + '/' + Date.now() + '_' + file.name;
-    const { data } = await window.supabase.storage.from('messages').upload(path, file);
-    if (data) {
-      const { data: urlData } = window.supabase.storage.from('messages').getPublicUrl(path);
-      imageUrl = urlData && urlData.publicUrl ? urlData.publicUrl : null;
-    }
-  } catch (err) { console.error('[Messages] image upload error:', err); showToast('Image upload failed'); return; }
+    // Private bucket: this returns the file path, opened later through a signed link.
+    imageUrl = await window.StorageAPI.uploadMessageImage(file);
+  } catch (err) { console.error('[Messages] image upload error:', err); showToast(err && err.message ? err.message : 'Image upload failed'); return; }
   if (!imageUrl) { showToast('Image upload failed'); return; }
 
   const tempId = uidLocal();
@@ -809,6 +862,9 @@ async function openMessagesModal(chatDataArg) {
   overlay.classList.add('active');
   overlay.style.display = 'flex';
   document.body.classList.add('messages-open');
+
+  // Unlock this browser's message key first so previews decrypt.
+  await MessagesApp.ensureUnlocked();
 
   const isFirstLoad = MessagesApp.contacts.length === 0;
   if (isFirstLoad) {

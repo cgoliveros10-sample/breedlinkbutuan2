@@ -1,4 +1,69 @@
 // ============================================
+// COMMENTS API
+// Comments are stored in the public.comments table (likes in
+// public.comment_likes). The database keeps posts.comments as a read-only
+// nested copy, so every write goes through these helpers and then reads
+// the rebuilt tree back. Each helper resolves to the post's fresh
+// comments array, in the same shape the renderers already use.
+// ============================================
+window.BLComments = window.BLComments || {
+    async _me() {
+        const { data } = await window.supabase.auth.getUser();
+        const id = data?.user?.id;
+        if (!id) throw new Error('Please sign in first');
+        return id;
+    },
+    async refresh(postId) {
+        const { data, error } = await window.supabase
+            .from('posts').select('comments').eq('id', Number(postId)).single();
+        if (error) throw error;
+        return data?.comments || [];
+    },
+    async add(postId, text, parentId) {
+        const userId = await this._me();
+        const row = { post_id: Number(postId), user_id: userId, text: String(text).trim() };
+        if (parentId !== undefined && parentId !== null && parentId !== '') row.parent_id = Number(parentId);
+        const { error } = await window.supabase.from('comments').insert(row);
+        if (error) throw error;
+        return this.refresh(postId);
+    },
+    async edit(postId, commentId, text) {
+        const { error } = await window.supabase
+            .from('comments').update({ text: String(text).trim() }).eq('id', Number(commentId));
+        if (error) throw error;
+        return this.refresh(postId);
+    },
+    async remove(postId, commentId) {
+        const { error } = await window.supabase
+            .from('comments').delete().eq('id', Number(commentId));
+        if (error) throw error;
+        return this.refresh(postId);
+    },
+    async toggleLike(postId, commentId) {
+        const userId = await this._me();
+        const cid = Number(commentId);
+        const { data: existing, error: selErr } = await window.supabase
+            .from('comment_likes').select('comment_id')
+            .eq('comment_id', cid).eq('user_id', userId).maybeSingle();
+        if (selErr) throw selErr;
+        const { error } = existing
+            ? await window.supabase.from('comment_likes').delete().eq('comment_id', cid).eq('user_id', userId)
+            : await window.supabase.from('comment_likes').insert({ comment_id: cid, user_id: userId });
+        if (error && error.code !== '23505') throw error;
+        return this.refresh(postId);
+    },
+    // Find a comment or reply anywhere in a comments tree.
+    find(comments, id) {
+        for (const c of comments || []) {
+            if (String(c.id) === String(id)) return c;
+            const hit = this.find(c.replies, id);
+            if (hit) return hit;
+        }
+        return null;
+    }
+};
+
+// ============================================
 // RATE BREEDER
 // ============================================
 
@@ -461,19 +526,27 @@ async function openBreederProfile(userId) {
 
     try {
         // Get current viewer identity
+        // currentUserId only exists on the profile and swipe pages
+        const pageUserId = typeof currentUserId !== 'undefined' ? currentUserId : null;
         try {
             const meRes = await window.supabase.auth.getUser();
-            _bp.meId = meRes?.data?.user?.id || currentUserId || null;
+            _bp.meId = meRes?.data?.user?.id || pageUserId || null;
             if (_bp.meId) {
                 const { data: mePr } = await window.supabase.from('profiles').select('name, profile_picture').eq('id', _bp.meId).single();
                 _bp.meName   = mePr?.name || 'You';
                 _bp.meAvatar = mePr?.profile_picture || '';
             }
-        } catch(_) { _bp.meId = currentUserId || null; }
+        } catch(_) { _bp.meId = pageUserId; }
+
+        // Logged-out visitors cannot read contact / license_no (hidden by RLS column grants)
+        const profileCols = _bp.meId ? '*' :
+            'id,name,username,bio,tags,stats,profile_picture,cover_photo,account_type,location,website,' +
+            'social_links,is_verified,last_active,created_at,updated_at,deletion_requested_at,' +
+            'deletion_deadline,is_deleted,vet_status,clinic_name,is_admin';
 
         // Fetch all owner data in parallel
         const [profileRes, animalsRes, ratingsRes, postsRes, followersRes, followingRes] = await Promise.all([
-            window.supabase.from('profiles').select('*').eq('id', _bp.userId).single(),
+            window.supabase.from('profiles').select(profileCols).eq('id', _bp.userId).single(),
             window.supabase.from('animals').select('*').eq('user_id', _bp.userId).order('created_at', {ascending: false}),
             window.supabase.from('ratings').select('*').eq('rated_user_id', _bp.userId).order('created_at', {ascending: false}),
             window.supabase.from('posts').select('*').eq('user_id', _bp.userId).order('created_at', {ascending: false}).limit(30),
@@ -1119,9 +1192,17 @@ function _bpClick(e) {
         _bpAddComment(el.dataset.pid); return;
     }
     if (op === 'animal') {
+        const aid = parseInt(el.dataset.aid);
+        // The details drawer only exists on the swipe page; elsewhere open the animal page
+        const hasDrawer = document.getElementById('petDetailsPanel') &&
+            (typeof openPetDetailsDrawer === 'function' || typeof showPetDetails === 'function');
+        if (!hasDrawer) {
+            window.location.href = window.animalShareUrl ? window.animalShareUrl(aid) : 'animal.html?id=' + aid;
+            return;
+        }
         closeBreederProfile();
-        if (typeof openPetDetailsDrawer === "function") openPetDetailsDrawer(parseInt(el.dataset.aid));
-        else if (typeof showPetDetails === "function") showPetDetails(parseInt(el.dataset.aid));
+        if (typeof openPetDetailsDrawer === 'function') openPetDetailsDrawer(aid);
+        else showPetDetails(aid);
         return;
     }
     if (op === 'star-filter') {
@@ -1173,23 +1254,14 @@ function _bpClick(e) {
         if (!_bp.meId) return;
         if (!confirm('Delete this reply?')) return;
         (async () => {
-            const { data } = await window.supabase.from('posts').select('comments').eq('id', el.dataset.pid).single();
-            const comments = data?.comments || [];
-            // Remove the reply from wherever it lives in the tree
-            function removeNode(arr, rid) {
-                for (let i = 0; i < arr.length; i++) {
-                    if (String(arr[i].id) === String(rid)) { arr.splice(i, 1); return true; }
-                    if (arr[i].replies && removeNode(arr[i].replies, rid)) return true;
-                }
-                return false;
-            }
-            removeNode(comments, el.dataset.rid);
-            await window.supabase.from('posts').update({ comments }).eq('id', el.dataset.pid);
-            const post = _bp.posts.find(p => String(p.id) === String(el.dataset.pid));
-            if (post) post.comments = comments;
-            const listEl = document.querySelector(`[data-cmt-list="${el.dataset.pid}"]`);
-            if (listEl) listEl.innerHTML = _bpRenderCommentList(comments, el.dataset.pid);
-            showToast('Reply deleted');
+            try {
+                const comments = await BLComments.remove(el.dataset.pid, el.dataset.rid);
+                const post = _bp.posts.find(p => String(p.id) === String(el.dataset.pid));
+                if (post) post.comments = comments;
+                const listEl = document.querySelector(`[data-cmt-list="${el.dataset.pid}"]`);
+                if (listEl) listEl.innerHTML = _bpRenderCommentList(comments, el.dataset.pid);
+                showToast('Reply deleted');
+            } catch (err) { console.error('del-reply error:', err); showToast('Failed to delete', 'error'); }
         })();
         return;
     }
@@ -1197,22 +1269,19 @@ function _bpClick(e) {
         e.stopPropagation();
         if (!_bp.meId) return;
         (async () => {
-            const { data } = await window.supabase.from('posts').select('comments').eq('id', el.dataset.pid).single();
-            const comments = data?.comments || [];
-            const found = _bpFindNode(comments, el.dataset.rid);
-            if (!found) return;
-            const r = found.node;
-            const newText = await _showEditCommentModal(r.text);
-            if (newText === null) return;
-            r.text = newText.trim();
-            r.edited = true;
-            r.editedAt = new Date().toISOString();
-            await window.supabase.from('posts').update({ comments }).eq('id', el.dataset.pid);
-            const post = _bp.posts.find(p => String(p.id) === String(el.dataset.pid));
-            if (post) post.comments = comments;
-            const listEl = document.querySelector(`[data-cmt-list="${el.dataset.pid}"]`);
-            if (listEl) listEl.innerHTML = _bpRenderCommentList(comments, el.dataset.pid);
-            showToast('Reply updated');
+            try {
+                const current = await BLComments.refresh(el.dataset.pid);
+                const r = BLComments.find(current, el.dataset.rid);
+                if (!r) return;
+                const newText = await _showEditCommentModal(r.text);
+                if (newText === null || !newText.trim()) return;
+                const comments = await BLComments.edit(el.dataset.pid, el.dataset.rid, newText);
+                const post = _bp.posts.find(p => String(p.id) === String(el.dataset.pid));
+                if (post) post.comments = comments;
+                const listEl = document.querySelector(`[data-cmt-list="${el.dataset.pid}"]`);
+                if (listEl) listEl.innerHTML = _bpRenderCommentList(comments, el.dataset.pid);
+                showToast('Reply updated');
+            } catch (err) { console.error('edit-reply error:', err); showToast('Failed to edit', 'error'); }
         })();
         return;
     }
@@ -1245,30 +1314,14 @@ function _bpClick(e) {
     }
     if (op === 'share-post') {
         e.stopPropagation();
-        const pid = el.dataset.pid;
-        const shareUrl = window.location.origin + window.location.pathname + '?post=' + pid;
-        if (navigator.share) {
-            navigator.share({ title: 'BreedLink Post', url: shareUrl }).then(() => {}, () => {
-                navigator.clipboard.writeText(shareUrl).then(
-                    () => showToast('Post link copied!'),
-                    () => showToast('Post link: ' + shareUrl)
-                );
-            });
-        } else {
-            navigator.clipboard.writeText(shareUrl).then(
-                () => showToast('Post link copied!'),
-                () => showToast('Post link: ' + shareUrl)
-            );
-        }
+        window.sharePostLink(el.dataset.pid);
         return;
     }
 }
 
 async function _bpDeleteComment(postId, commentId) {
     try {
-        const { data } = await window.supabase.from('posts').select('comments').eq('id', postId).single();
-        const comments = (data?.comments || []).filter(c => String(c.id) !== String(commentId));
-        await window.supabase.from('posts').update({ comments }).eq('id', postId);
+        const comments = await BLComments.remove(postId, commentId);
         const post = _bp.posts.find(p => String(p.id) === String(postId));
         if (post) post.comments = comments;
         showToast('Comment deleted');
@@ -1281,19 +1334,12 @@ async function _bpDeleteComment(postId, commentId) {
 
 async function _bpEditComment(postId, commentId) {
     try {
-        const { data } = await window.supabase.from('posts').select('comments').eq('id', postId).single();
-        const c = (data?.comments || []).find(cm => String(cm.id) === String(commentId));
+        const current = await BLComments.refresh(postId);
+        const c = BLComments.find(current, commentId);
         if (!c) return;
         const newText = await _showEditCommentModal(c.text);
-        if (newText === null) return;
-        const editHistory = c.editHistory || [];
-        editHistory.push({ text: c.text, editedAt: new Date().toISOString() });
-        const comments = (data.comments || []).map(cm =>
-            String(cm.id) === String(commentId)
-                ? { ...cm, text: newText.trim(), edited: true, editedAt: new Date().toISOString(), editHistory }
-                : cm
-        );
-        await window.supabase.from('posts').update({ comments }).eq('id', postId);
+        if (newText === null || !newText.trim()) return;
+        const comments = await BLComments.edit(postId, commentId, newText);
         const post = _bp.posts.find(p => String(p.id) === String(postId));
         if (post) post.comments = comments;
         showToast('Comment updated');
@@ -1345,7 +1391,7 @@ async function _bpDeleteReview(reviewId, ratedUserId) {
 
 function _bpShowCommentHistory(postId, commentId) {
     const post = _bp.posts.find(p => String(p.id) === String(postId));
-    const c = post?.comments?.find(cm => String(cm.id) === String(commentId));
+    const c = BLComments.find(post?.comments, commentId);
     const history = c?.editHistory || [];
     if (!history.length) { showToast('No edit history available', 'info'); return; }
     const rows = history.map((h, i) => `
@@ -1498,20 +1544,9 @@ function _bpFindInReplies(replies, targetId, parent, parentArr) {
 async function _bpLikeComment(postId, commentId) {
     if (!_bp.meId) { showToast('Sign in to like comments', 'error'); return; }
     try {
-        const { data } = await window.supabase.from('posts').select('comments').eq('id', postId).single();
-        const comments = data?.comments || [];
-        const found = _bpFindNode(comments, commentId);
-        if (!found) return;
-        const c = found.node;
-        const likedBy = c.likedBy || [];
-        if (likedBy.includes(_bp.meId)) {
-            c.likedBy = likedBy.filter(id => id !== _bp.meId);
-            c.likes = Math.max(0, (c.likes || 1) - 1);
-        } else {
-            c.likedBy = [...likedBy, _bp.meId];
-            c.likes = (c.likes || 0) + 1;
-        }
-        await window.supabase.from('posts').update({ comments }).eq('id', postId);
+        const comments = await BLComments.toggleLike(postId, commentId);
+        const c = BLComments.find(comments, commentId);
+        if (!c) return;
         const post = _bp.posts.find(p => String(p.id) === String(postId));
         if (post) post.comments = comments;
         // Update button in-place
@@ -1523,20 +1558,9 @@ async function _bpLikeComment(postId, commentId) {
 async function _bpLikeReply(postId, commentId, replyId) {
     if (!_bp.meId) { showToast('Sign in to like', 'error'); return; }
     try {
-        const { data } = await window.supabase.from('posts').select('comments').eq('id', postId).single();
-        const comments = data?.comments || [];
-        const found = _bpFindNode(comments, replyId);
-        if (!found) return;
-        const r = found.node;
-        const likedBy = r.likedBy || [];
-        if (likedBy.includes(_bp.meId)) {
-            r.likedBy = likedBy.filter(id => id !== _bp.meId);
-            r.likes = Math.max(0, (r.likes || 1) - 1);
-        } else {
-            r.likedBy = [...likedBy, _bp.meId];
-            r.likes = (r.likes || 0) + 1;
-        }
-        await window.supabase.from('posts').update({ comments }).eq('id', postId);
+        const comments = await BLComments.toggleLike(postId, replyId);
+        const r = BLComments.find(comments, replyId);
+        if (!r) return;
         const post = _bp.posts.find(p => String(p.id) === String(postId));
         if (post) post.comments = comments;
         const btn = document.querySelector(`[data-op="like-reply"][data-pid="${postId}"][data-rid="${replyId}"]`);
@@ -1551,24 +1575,8 @@ async function _bpPostReply(postId, commentId, parentCid) {
     const text = inp.value.trim();
     if (!text) return;
     try {
-        const { data } = await window.supabase.from('posts').select('comments').eq('id', postId).single();
-        const comments = data?.comments || [];
-        // Find the target node (could be top-level comment or nested reply)
-        const found = _bpFindNode(comments, commentId);
-        if (!found) return;
-        const reply = {
-            id: Date.now(),
-            user_id: _bp.meId,
-            author: _bp.meName || 'You',
-            authorImg: _bp.meAvatar || '',
-            text,
-            likes: 0,
-            likedBy: [],
-            replies: [],
-            created_at: new Date().toISOString()
-        };
-        found.node.replies = [...(found.node.replies || []), reply];
-        await window.supabase.from('posts').update({ comments }).eq('id', postId);
+        // commentId can be a top-level comment or a nested reply
+        const comments = await BLComments.add(postId, text, commentId);
         const post = _bp.posts.find(p => String(p.id) === String(postId));
         if (post) post.comments = comments;
         inp.value = '';
@@ -1667,16 +1675,8 @@ async function _bpAddComment(postId) {
     const post = _bp.posts.find(p => String(p.id) === pid);
     if (!post) return;
 
-    const newCmt = {
-        id: Date.now(), user_id: _bp.meId,
-        author: _bp.meName || 'You', authorImg: _bp.meAvatar || '',
-        text, likes: 0, likedBy: [], replies: [],
-        created_at: new Date().toISOString()
-    };
-    const updated = [...(post.comments||[]), newCmt];
-
     try {
-        await window.supabase.from('posts').update({comments: updated}).eq('id', pid);
+        const updated = await BLComments.add(pid, text);
         post.comments = updated;
         inp.value = '';
         const listEl = document.querySelector(`[data-cmt-list="${pid}"]`);
@@ -1859,10 +1859,8 @@ function _bpOpenPostDetail(post) {
         if (!text) return;
         if (!_bp.meId) { showToast('Sign in to comment', 'error'); return; }
         inp.value = '';
-        const newCmt = { id: Date.now(), user_id: _bp.meId, author: _bp.meName||'You', authorImg: _bp.meAvatar||'', text, created_at: new Date().toISOString() };
-        const updated = [...(_post.comments||[]), newCmt];
         try {
-            await window.supabase.from('posts').update({comments: updated}).eq('id', post.id);
+            const updated = await BLComments.add(post.id, text);
             _post.comments = updated;
             // Also update in _bp.posts cache
             const bpPost = _bp.posts.find(p => String(p.id) === String(post.id));
@@ -1898,68 +1896,55 @@ function _bpOpenPostDetail(post) {
             const text = ri.value.trim();
             if (!text) return;
             ri.value = '';
-            const { data } = await window.supabase.from('posts').select('comments').eq('id', post.id).single();
-            const comments = data?.comments || [];
-            const idx = comments.findIndex(c => String(c.id) === String(cid));
-            if (idx !== -1) {
-                const reply = { id: Date.now(), user_id: _bp.meId, author: _bp.meName||'You', authorImg: _bp.meAvatar||'', text, created_at: new Date().toISOString() };
-                comments[idx].replies = [...(comments[idx].replies||[]), reply];
-                await window.supabase.from('posts').update({comments}).eq('id', post.id);
+            try {
+                const comments = await BLComments.add(post.id, text, cid);
                 _post.comments = comments;
                 const bpPost = _bp.posts.find(p => String(p.id) === String(post.id));
                 if (bpPost) bpPost.comments = comments;
                 renderComments(comments, document.getElementById('bspd-comments-list'));
                 showToast('Reply added!');
-            }
+            } catch (err) { console.error('post-reply error:', err); showToast('Failed to reply', 'error'); }
             return;
         }
         if (op === 'like-cmt') {
             if (!_bp.meId) return;
-            const { data } = await window.supabase.from('posts').select('comments').eq('id', post.id).single();
-            const comments = data?.comments || [];
-            const idx = comments.findIndex(c => String(c.id) === String(cid));
-            if (idx === -1) return;
-            const c = comments[idx];
-            const likedBy = c.likedBy || [];
-            if (likedBy.includes(_bp.meId)) { c.likedBy = likedBy.filter(id=>id!==_bp.meId); c.likes = Math.max(0,(c.likes||1)-1); }
-            else { c.likedBy = [...likedBy, _bp.meId]; c.likes = (c.likes||0)+1; }
-            comments[idx] = c;
-            await window.supabase.from('posts').update({comments}).eq('id', post.id);
-            _post.comments = comments;
-            renderComments(comments, document.getElementById('bspd-comments-list'));
+            try {
+                const comments = await BLComments.toggleLike(post.id, cid);
+                _post.comments = comments;
+                const bpPost = _bp.posts.find(p => String(p.id) === String(post.id));
+                if (bpPost) bpPost.comments = comments;
+                renderComments(comments, document.getElementById('bspd-comments-list'));
+            } catch (err) { console.error('like-cmt error:', err); showToast('Could not update like', 'error'); }
             return;
         }
         if (op === 'del-cmt') {
             if (!_bp.meId) return;
             if (!confirm('Delete this comment?')) return;
-            const { data } = await window.supabase.from('posts').select('comments').eq('id', post.id).single();
-            const comments = (data?.comments||[]).filter(c => String(c.id)!==String(cid));
-            await window.supabase.from('posts').update({comments}).eq('id', post.id);
-            _post.comments = comments;
-            const bpPost = _bp.posts.find(p => String(p.id) === String(post.id));
-            if (bpPost) bpPost.comments = comments;
-            renderComments(comments, document.getElementById('bspd-comments-list'));
-            showToast('Comment deleted');
+            try {
+                const comments = await BLComments.remove(post.id, cid);
+                _post.comments = comments;
+                const bpPost = _bp.posts.find(p => String(p.id) === String(post.id));
+                if (bpPost) bpPost.comments = comments;
+                renderComments(comments, document.getElementById('bspd-comments-list'));
+                showToast('Comment deleted');
+            } catch (err) { console.error('del-cmt error:', err); showToast('Failed to delete', 'error'); }
             return;
         }
         if (op === 'edit-cmt') {
             if (!_bp.meId) return;
-            const { data } = await window.supabase.from('posts').select('comments').eq('id', post.id).single();
-            const c = (data?.comments||[]).find(cm => String(cm.id)===String(cid));
-            if (!c) return;
-            const newText = await _showEditCommentModal(c.text);
-            if (newText === null) return;
-            const editHistory = c.editHistory || [];
-            editHistory.push({ text: c.text, editedAt: new Date().toISOString() });
-            const comments = (data.comments||[]).map(cm =>
-                String(cm.id)===String(cid) ? {...cm, text:newText.trim(), edited:true, editedAt:new Date().toISOString(), editHistory} : cm
-            );
-            await window.supabase.from('posts').update({comments}).eq('id', post.id);
-            _post.comments = comments;
-            const bpPost2 = _bp.posts.find(p => String(p.id) === String(post.id));
-            if (bpPost2) bpPost2.comments = comments;
-            renderComments(comments, document.getElementById('bspd-comments-list'));
-            showToast('Comment updated');
+            try {
+                const current = await BLComments.refresh(post.id);
+                const c = BLComments.find(current, cid);
+                if (!c) return;
+                const newText = await _showEditCommentModal(c.text);
+                if (newText === null || !newText.trim()) return;
+                const comments = await BLComments.edit(post.id, cid, newText);
+                _post.comments = comments;
+                const bpPost2 = _bp.posts.find(p => String(p.id) === String(post.id));
+                if (bpPost2) bpPost2.comments = comments;
+                renderComments(comments, document.getElementById('bspd-comments-list'));
+                showToast('Comment updated');
+            } catch (err) { console.error('edit-cmt error:', err); showToast('Failed to edit', 'error'); }
             return;
         }
         if (op === 'hist-cmt') {
@@ -2078,8 +2063,16 @@ window.addEventListener('breedlink:avatarChanged', function (e) {
 // If the user is not logged in, save the return URL and redirect to login.
 (function _bpHandlePostDeepLink() {
     const params = new URLSearchParams(window.location.search);
-    const postId = params.get('post');
-    if (!postId) return;
+    // Links shared before post.html existed (?post=<id>): open the post page instead
+    const oldLink = params.get('post');
+    if (oldLink && /^\d+$/.test(oldLink) && window.postShareUrl) {
+        window.location.replace(window.postShareUrl(oldLink));
+        return;
+    }
+    // ?openpost=<id> comes from the post page's "Like & comment" button:
+    // open the author's profile panel with that post on top
+    const postId = params.get('openpost');
+    if (!postId || !/^\d+$/.test(postId)) return;
 
     // Wait until auth + page are ready, then resolve the post's owner and open
     function tryOpen(attempts) {
@@ -2103,20 +2096,22 @@ window.addEventListener('breedlink:avatarChanged', function (e) {
         }
 
         window.supabase.from('posts').select('*').eq('id', postId).single().then(({ data: post, error }) => {
-            if (error || !post) { console.warn('Post deep-link: post not found', postId); return; }
+            if (error || !post) { showToast('This post is no longer available', 'error'); return; }
             const userId = post.user_id;
             if (!userId) return;
             // Open breeder profile, then once loaded open the post detail
             openBreederProfile(userId).then(() => {
                 // Small delay to let the panel render
                 setTimeout(() => {
-                    const p = _bp.posts.find(p => String(p.id) === String(postId));
+                    let p = _bp.posts.find(p => String(p.id) === String(postId));
+                    // Older posts are not in the panel's latest-30 list: add this one
+                    if (!p && String(_bp.userId) === String(userId)) { _bp.posts.push(post); p = post; }
                     if (p) _bpOpenPostDetail(p);
                 }, 400);
             }, err => console.warn('Post deep-link: openBreederProfile failed', err));
             // Clean up URL so refreshing doesn't re-trigger
             const cleanUrl = new URL(window.location.href);
-            cleanUrl.searchParams.delete('post');
+            cleanUrl.searchParams.delete('openpost');
             window.history.replaceState({}, '', cleanUrl.toString());
         });
     }

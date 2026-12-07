@@ -816,7 +816,8 @@ body {
   padding: 16px 28px;
   border-radius: 16px;
   box-shadow: 0 10px 30px rgba(0, 0, 0, 0.3);
-  z-index: 3000;
+  /* Above every modal so errors from a modal's Save button are visible */
+  z-index: 100000;
   animation: slideInRight 0.4s var(--transition-bounce);
   font-weight: 500;
   display: flex;

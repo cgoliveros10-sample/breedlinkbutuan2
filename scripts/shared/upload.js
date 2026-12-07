@@ -1,8 +1,10 @@
 // upload.js — BreedLink image/file upload helpers
 // Uses window.supabase.storage (from db.js); db.js owns all token refresh logic.
 
-// Private buckets use signed URLs; add 'messages' once its policies are updated.
-const PRIVATE_BUCKETS = ['documents'];
+// Private buckets use signed URLs (only the sender and receiver can open
+// message images; documents are for the owner and reviewers).
+const PRIVATE_BUCKETS = ['documents', 'messages'];
+const _signedCache = new Map(); // "bucket|stored" -> { url, until }
 
 const StorageAPI = {
 
@@ -51,6 +53,10 @@ const StorageAPI = {
         if (!this._isPrivate(bucket)) return stored;
         if (!window.supabase) throw new Error('Supabase not configured');
 
+        const key = bucket + '|' + stored;
+        const hit = _signedCache.get(key);
+        if (hit && hit.until > Date.now()) return hit.url;
+
         const path = this._toPath(bucket, stored);
         const store = window.supabase.storage.from(bucket);
 
@@ -60,7 +66,23 @@ const StorageAPI = {
 
         const { data, error } = await store.createSignedUrl(path, expiresIn);
         if (error) throw new Error(error.message || error.error || 'Could not open file');
-        return data.signedUrl || data.signedURL;
+        const url = data.signedUrl || data.signedURL;
+        // Reuse the link until shortly before it expires.
+        _signedCache.set(key, { url, until: Date.now() + Math.max(0, expiresIn - 120) * 1000 });
+        return url;
+    },
+
+    // Fills in <img data-private-src="..." data-bucket="..."> with signed URLs.
+    hydratePrivateImages(root) {
+        const imgs = (root || document).querySelectorAll('img[data-private-src]');
+        imgs.forEach(img => {
+            const stored = img.getAttribute('data-private-src');
+            const bucket = img.getAttribute('data-bucket') || 'messages';
+            img.removeAttribute('data-private-src');
+            this.getSignedUrl(bucket, stored)
+                .then(url => { img.src = url; })
+                .catch(() => { img.alt = 'Image unavailable'; img.classList.add('img-unavailable'); });
+        });
     },
 
     // Opens a stored file in a new tab through a signed URL.

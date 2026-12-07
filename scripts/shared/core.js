@@ -31,6 +31,58 @@ window.BL_ICON = (function () {
 // ===== END SIMPLE ICONS =====
 // core.js — Shared utilities and page bootstrap
 
+// ── Share an animal ───────────────────────────────────────────────────────
+// Link: pages/animal.html?id=<id> — a public page with the animal's details
+// that also works for people who are not logged in.
+window.animalShareUrl = function (id) {
+    const p = window.location.pathname;
+    const base = p.includes('/pages/') ? p.replace(/\/pages\/[^/]*$/, '/pages/') : p.replace(/[^/]*$/, '') + 'pages/';
+    return window.location.origin + base + 'animal.html?id=' + encodeURIComponent(id);
+};
+window.shareAnimal = async function (id, name) {
+    const url = window.animalShareUrl(id);
+    const title = (name ? name + ' on BreedLink' : 'BreedLink animal');
+    const toast = (m, t) => (typeof window.showToast === 'function' ? window.showToast(m, t) : alert(m));
+    if (navigator.share) {
+        try { await navigator.share({ title: title, text: 'Check out ' + (name || 'this animal') + ' on BreedLink', url: url }); return; }
+        catch (e) { if (e && e.name === 'AbortError') return; }
+    }
+    try { await navigator.clipboard.writeText(url); toast('Link copied! Anyone with it can see ' + (name || 'this animal') + '’s details.'); }
+    catch (_) { window.prompt('Copy this link:', url); }
+};
+
+// ── Share a post ──────────────────────────────────────────────────────────
+// Link: pages/post.html?id=<id> — a public page that shows the post, also to
+// people who are not logged in (the same link works from any page).
+window.postShareUrl = function (id) {
+    return window.animalShareUrl(id).replace(/animal\.html\?id=/, 'post.html?id=');
+};
+window.sharePostLink = async function (id) {
+    const url = window.postShareUrl(id);
+    const toast = (m, t) => (typeof window.showToast === 'function' ? window.showToast(m, t) : alert(m));
+    if (navigator.share) {
+        try { await navigator.share({ title: 'BreedLink post', url: url }); return; }
+        catch (e) { if (e && e.name === 'AbortError') return; }
+    }
+    try { await navigator.clipboard.writeText(url); toast('Post link copied!'); }
+    catch (_) { window.prompt('Copy this link:', url); }
+};
+
+// ── End-to-end message encryption (crypto.js) ─────────────────────────────
+// Loaded next to this file on every page. Use: const c = await window.BLCryptoReady;
+// (c is window.BLCrypto, or null if it could not load).
+window.BLCryptoReady = window.BLCryptoReady || new Promise(function (resolve) {
+    if (window.BLCrypto) return resolve(window.BLCrypto);
+    var me = document.currentScript && document.currentScript.src;
+    var src = me ? me.replace(/core\.js(\?.*)?$/, 'crypto.js')
+                 : (window.location.pathname.includes('/pages/') ? '../' : '') + 'scripts/shared/crypto.js';
+    var s = document.createElement('script');
+    s.src = src;
+    s.onload = function () { resolve(window.BLCrypto || null); };
+    s.onerror = function () { console.warn('crypto.js failed to load'); resolve(null); };
+    document.head.appendChild(s);
+});
+
 // ── Default avatar helper ─────────────────────────────────────────────────
 // Returns a self-contained SVG data-URL showing the user's initials.
 // Used everywhere a profile_picture is missing — no external request needed.
