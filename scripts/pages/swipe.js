@@ -213,7 +213,7 @@ function createCard(animal) {
     
     card.innerHTML = `
         ${animal.verification_status === 'verified' && window.VerifyUI ? `<div class="vbadge-on-card">${VerifyUI.badge(animal)}</div>` : ''}
-        <img class="card-image" src="${animal.image}" alt="${animal.name}" loading="lazy" onerror="this.src='https://images.unsplash.com/photo-1543466835-00a7907e9de1?w=400'">
+        <img class="card-image" src="${escapeHtml(animal.image)}" alt="${escapeHtml(animal.name)}" decoding="async" draggable="false" onerror="this.src='https://images.unsplash.com/photo-1543466835-00a7907e9de1?w=400'">
         <button class="info-btn" onclick="event.stopPropagation(); openPetDetailsDrawer(${animal.id})"><svg class="bl-icon" xmlns="http://www.w3.org/2000/svg" width="1.1em" height="1.1em" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="vertical-align:-0.15em;"><circle cx="12" cy="12" r="10"/><line x1="12" y1="16" x2="12" y2="12"/><line x1="12" y1="8" x2="12.01" y2="8"/></svg></button>
         <div class="card-content">
             <div class="card-header">
@@ -251,7 +251,8 @@ function onDragStart(e, card, animal) {
     
     card.style.transition = 'none';
     card.style.cursor = 'grabbing';
-    
+    card.classList.add('dragging');
+
     document.addEventListener('mousemove', onGlobalDragMove);
     document.addEventListener('mouseup', onGlobalDragEnd);
     document.addEventListener('touchmove', onGlobalDragMove, { passive: false });
@@ -262,12 +263,19 @@ function onGlobalDragMove(e) {
     if (!dragData) return;
     e.preventDefault();
     
-    const clientX = e.type.includes('mouse') ? e.clientX : e.touches[0].clientX;
-    dragData.currentX = clientX;
+    dragData.currentX = e.type.includes('mouse') ? e.clientX : e.touches[0].clientX;
+    // Paint at most once per frame instead of on every mouse/touch event
+    if (dragData.frame) return;
+    dragData.frame = requestAnimationFrame(_paintDrag);
+}
+
+function _paintDrag() {
+    if (!dragData) return;
+    dragData.frame = 0;
     const diff = dragData.currentX - dragData.startX;
     const rotate = diff * 0.05;
-    dragData.card.style.transform = `translateX(${diff}px) rotate(${rotate}deg)`;
-    
+    dragData.card.style.transform = `translate3d(${diff}px,0,0) rotate(${rotate}deg)`;
+
     if (diff > 50) {
         if (indicatorLike) indicatorLike.style.opacity = Math.min(diff / 150, 1);
         if (indicatorNope) indicatorNope.style.opacity = 0;
@@ -283,19 +291,20 @@ function onGlobalDragMove(e) {
 function onGlobalDragEnd() {
     if (!dragData) return;
     
+    if (dragData.frame) cancelAnimationFrame(dragData.frame);
     const diff = dragData.currentX - dragData.startX;
     const card = dragData.card;
     const animal = dragData.animal;
-    
-    card.style.transition = 'transform 0.3s ease';
-    
+
+    card.classList.remove('dragging');
+    card.style.cursor = 'grab';
+
     if (diff > 100) {
-        card.style.transform = 'translateX(1000px) rotate(30deg)';
-        setTimeout(() => handleSwipe('right', animal), 300);
+        _flyOut(card, 'right', animal);
     } else if (diff < -100) {
-        card.style.transform = 'translateX(-1000px) rotate(-30deg)';
-        setTimeout(() => handleSwipe('left', animal), 300);
+        _flyOut(card, 'left', animal);
     } else {
+        card.style.transition = 'transform 0.25s ease';
         card.style.transform = '';
     }
     
@@ -319,14 +328,69 @@ function swipe(direction) {
     const animalId = parseInt(topCard.getAttribute('data-id'));
     const animal = currentAnimals.find(a => a.id === animalId);
     if (!animal) return;
-    
-    isAnimating = true;
-    topCard.style.transition = 'transform 0.3s ease';
-    topCard.style.transform = direction === 'right' ? 'translateX(1000px) rotate(30deg)' : 'translateX(-1000px) rotate(-30deg)';
-    
-    setTimeout(() => handleSwipe(direction, animal), 300);
+
+    _flyOut(topCard, direction, animal);
 }
 
+// Animate the top card off screen, then show the next card straight away.
+// Saving the swipe happens in the background so the deck never waits on
+// the network.
+function _flyOut(card, direction, animal) {
+    isAnimating = true;
+    card.style.transition = 'transform 0.25s ease-out';
+    card.style.transform = direction === 'right'
+        ? 'translate3d(1000px,0,0) rotate(30deg)'
+        : 'translate3d(-1000px,0,0) rotate(-30deg)';
+    setTimeout(() => {
+        _advanceDeck(card, animal, direction);
+        isAnimating = false;
+        _swipeQueue = _swipeQueue
+            .then(() => handleSwipe(direction, animal))
+            .catch(err => {
+                console.error('Save swipe error:', err);
+                showToast('Could not save your last swipe', 'error');
+            });
+    }, 250);
+}
+
+let _swipeQueue = Promise.resolve();
+
+// Remove the swiped card and add one new card at the back of the stack,
+// instead of rebuilding (and re-downloading) every card.
+function _advanceDeck(card, animal, direction) {
+    currentAnimals = currentAnimals.filter(a => a.id !== animal.id);
+    if (direction === 'left' && !passed.find(a => a.id === animal.id)) passed.push(animal);
+    card.remove();
+
+    if (currentAnimals.length === 0) {
+        renderCards();
+    } else {
+        const shown = currentAnimals.slice(-3);
+        const back = shown[0];
+        if (back && !cardStack.querySelector(`[data-id="${back.id}"]`)) {
+            cardStack.insertBefore(createCard(back), cardStack.firstChild);
+        }
+        // Warm the image cache for the card after that
+        const next = currentAnimals[currentAnimals.length - 4];
+        if (next && next.image) { const img = new Image(); img.src = next.image; }
+    }
+
+    if (currentAnimals.length > 0) {
+        showPetDetails(currentAnimals[currentAnimals.length - 1].id);
+    } else {
+        const content = document.getElementById('petDetailsContent');
+        if (content) {
+            content.innerHTML = `
+                <div style="text-align: center; padding: 40px; color: var(--text-muted);">
+                    <p>No more animals to show</p>
+                    <button class="empty-btn primary" onclick="resetFilters()" style="margin-top: 20px;">Reset Filters</button>
+                </div>
+            `;
+        }
+    }
+}
+
+// Saves a swipe (runs in the background, one swipe at a time).
 async function handleSwipe(direction, animal) {
     // Record swipe in swipe_history
     try {
@@ -342,14 +406,16 @@ async function handleSwipe(direction, animal) {
     }
     
     if (direction === 'right') {
-        // Check if the other user already liked this animal
+        // Mutual match: has this animal's owner already liked ANY of my animals?
+        // (Their like row points at one of my animals, never at their own, so
+        // we must not filter by animal_id here.)
         const { data: existingMatch } = await window.supabase
             .from('matches')
             .select('id,status')
             .eq('user_id', animal.user_id)
             .eq('matched_user_id', currentUserId)
-            .eq('animal_id', animal.id)
-            .single();
+            .limit(1)
+            .maybeSingle();
         
         if (existingMatch) {
             // It's a match! Update both matches
@@ -403,35 +469,11 @@ async function handleSwipe(direction, animal) {
             await loadMatches();
         }
         
-        // Log activity
-        await User.logActivity('swipe_right', 'animal', animal.id, { name: animal.name });
-        
+        // Log activity (not awaited: nothing depends on it)
+        User.logActivity('swipe_right', 'animal', animal.id, { name: animal.name });
+
     } else {
-        // Track passed animals locally for the session
-        if (!passed.find(a => a.id === animal.id)) {
-            passed.push(animal);
-        }
-        // Log activity for left swipe
-        await User.logActivity('swipe_left', 'animal', animal.id, { name: animal.name });
-    }
-    
-    currentAnimals = currentAnimals.filter(a => a.id !== animal.id);
-    renderCards();
-    isAnimating = false;
-    
-    if (currentAnimals.length > 0 && currentAnimals[currentAnimals.length - 1]) {
-        showPetDetails(currentAnimals[currentAnimals.length - 1].id);
-    } else {
-        const panel = document.getElementById('petDetailsPanel');
-        const content = document.getElementById('petDetailsContent');
-        if (panel && content) {
-            content.innerHTML = `
-                <div style="text-align: center; padding: 40px; color: var(--text-muted);">
-                    <p>No more animals to show</p>
-                    <button class="empty-btn primary" onclick="resetFilters()" style="margin-top: 20px;">Reset Filters</button>
-                </div>
-            `;
-        }
+        User.logActivity('swipe_left', 'animal', animal.id, { name: animal.name });
     }
 }
 

@@ -192,6 +192,17 @@
 .breed-card:nth-last-child(2) { z-index: 2; transform: scale(0.95) translateY(10px); opacity: 0.8; }
 .breed-card:nth-last-child(3) { z-index: 1; transform: scale(0.9) translateY(20px); opacity: 0.6; }
 
+/* Cards behind the top one slide forward smoothly when it is swiped away
+   (dragging and the fly-out set their own inline transition) */
+.breed-card { transition: transform 0.25s ease, opacity 0.25s ease; }
+.breed-card:nth-last-child(1) { opacity: 1; }
+
+/* While dragging: no hover zoom, and a lighter shadow (big blurred
+   shadows are expensive to repaint on every frame) */
+.breed-card.dragging { box-shadow: 0 8px 24px var(--shadow-hover); }
+.breed-card.dragging .card-image,
+.breed-card.dragging:hover .card-image { transform: none; transition: none; }
+
 .info-btn {
   position: absolute;
   top: 15px;
