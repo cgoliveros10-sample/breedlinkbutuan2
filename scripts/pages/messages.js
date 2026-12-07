@@ -499,13 +499,15 @@ function renderMessages(userId) {
         ? '<img class="msg-avatar' + hideCls + '" src="' + cAvatar + '" alt="' + escHtml(cName) + '" data-initials="' + escHtml(cInitials) + '" onerror="this.style.display=\'none\';var p=document.createElement(\'div\');p.className=\'msg-avatar' + hideCls + ' avatar-initials\';p.textContent=this.dataset.initials;this.parentNode.insertBefore(p,this);">'
         : '<div class="msg-avatar' + hideCls + ' avatar-initials">' + cInitials + '</div>'
     ) : '';
+    // Message images are private: the real link is filled in after render.
     const bubbleContent = msg.type === 'image'
-      ? '<img class="msg-image" src="' + msg.src + '" alt="Image" onclick="openLightbox(\'' + msg.src + '\')" loading="lazy">'
+      ? '<img class="msg-image" data-bucket="messages" data-private-src="' + escHtml(msg.src) + '" alt="Image" onclick="if(this.src)openLightbox(this.src)">'
       : escHtml(msg.text) + '<span class="msg-time">' + formatTime(msg.ts) + (isSent ? ' <span class="msg-status">✓</span>' : '') + '</span>';
     html += '<div class="message-row ' + (isSent ? 'sent' : 'received') + '">' + avatarHtml + '<div class="message-bubble">' + bubbleContent + '</div></div>';
   });
   area.innerHTML = html;
   area.scrollTop = area.scrollHeight;
+  if (window.StorageAPI) StorageAPI.hydratePrivateImages(area);
 }
 
 /* ===================================================
@@ -620,14 +622,9 @@ async function handleImageUpload(input) {
   showToast('Uploading image…');
   let imageUrl = null;
   try {
-    const uid_val = await MessagesApp.getCurrentUserId();
-    const path = uid_val + '/' + Date.now() + '_' + file.name;
-    const { data } = await window.supabase.storage.from('messages').upload(path, file);
-    if (data) {
-      const { data: urlData } = window.supabase.storage.from('messages').getPublicUrl(path);
-      imageUrl = urlData && urlData.publicUrl ? urlData.publicUrl : null;
-    }
-  } catch (err) { console.error('[Messages] image upload error:', err); showToast('Image upload failed'); return; }
+    // Private bucket: this returns the file path, opened later through a signed link.
+    imageUrl = await window.StorageAPI.uploadMessageImage(file);
+  } catch (err) { console.error('[Messages] image upload error:', err); showToast(err && err.message ? err.message : 'Image upload failed'); return; }
   if (!imageUrl) { showToast('Image upload failed'); return; }
 
   const tempId = uidLocal();

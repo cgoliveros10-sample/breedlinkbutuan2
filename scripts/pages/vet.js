@@ -142,33 +142,93 @@
     };
   }
 
+  // ── Review queue: each card shows the owner (photo + profile), the
+  //    listing's photos, its details and its health documents.
+  const EMPTY_QUEUE = '<div class="vet-empty"><strong>No requests waiting</strong>New verification requests will show up here.</div>';
+  const docList = v => (Array.isArray(v) ? v : []).filter(Boolean).map((d, i) => typeof d === 'string'
+    ? { url: d, name: 'Document ' + (i + 1), type: '' } : d);
+  function docButtons(docs) {
+    return `<div class="vet-docs">${docs.map((d, i) => {
+      const isImg = /^image\//.test(d.type || '') || /\.(jpe?g|png|webp)$/i.test(d.url || '');
+      return `<button type="button" class="vet-doc${isImg ? ' is-img' : ''}" data-doc="${esc(d.url)}" title="Open ${esc(d.name || 'document')}">
+        ${isImg ? '' : '<span class="vet-doc-pdf">PDF</span>'}<span class="vet-doc-name">${esc(d.name || 'Document ' + (i + 1))}</span></button>`;
+    }).join('')}</div>`;
+  }
+
   async function queue() {
     const { data: reqs } = await sb.from('verification_requests').select('*').eq('status', 'pending').order('created_at');
-    if (!reqs || !reqs.length) { view.innerHTML = '<div class="vet-empty"><strong>No requests waiting</strong>New verification requests will show up here.</div>'; return; }
-    const html = [];
-    for (const r of reqs) {
-      const table = r.target_type === 'animal' ? 'animals' : 'posts';
-      const { data: t } = await sb.from(table).select('*').eq('id', r.target_id).single();
-      const { data: o } = await sb.from('profiles').select('name').eq('id', r.owner_id).single();
-      if (!t) continue;
-      const docs = (t.health_documents || []).map((d, i) => `<a href="#" data-doc="${esc(d.url || d)}">${esc(d.name || 'Document ' + (i + 1))}</a>`).join(' · ') || (r.target_type === 'animal' ? 'No documents attached' : '');
-      const title = r.target_type === 'animal' ? `${esc(t.name)} (${esc(t.breed)}, ${esc(t.age)})` : esc((t.text || 'Post').slice(0, 80));
-      const img = t.image_url || (Array.isArray(t.images) && t.images[0]) || '';
-      html.push(`<div class="vet-card"><div class="vet-row">${img ? `<img src="${esc(img)}" alt="">` : ''}<div>
-        <div class="vet-title">${title}</div><div class="vet-meta"><span class="vet-tag">${r.target_type}</span>Owner: ${esc(o && o.name)}</div><div class="vet-meta">
-        ${r.target_type === 'animal' ? `<div>Vaccinated: ${t.is_vaccinated ? 'Yes' : 'No'} · Dewormed: ${t.is_dewormed ? 'Yes' : 'No'}</div>` : ''}
-        <div>${docs}</div></div></div></div>
+    if (!reqs || !reqs.length) { view.innerHTML = EMPTY_QUEUE; return; }
+
+    // Load everything in parallel (one query per table, not one per request).
+    const ids = type => [...new Set(reqs.filter(r => r.target_type === type).map(r => r.target_id))];
+    const animalIds = ids('animal'), postIds = ids('post');
+    const ownerIds = [...new Set(reqs.map(r => r.owner_id).filter(Boolean))];
+    const [{ data: animals }, { data: posts }, { data: owners }] = await Promise.all([
+      animalIds.length ? sb.from('animals').select('*').in('id', animalIds) : { data: [] },
+      postIds.length ? sb.from('posts').select('*').in('id', postIds) : { data: [] },
+      ownerIds.length ? sb.from('profiles').select('id,name,profile_picture,location,account_type,is_verified,created_at').in('id', ownerIds) : { data: [] },
+    ]);
+    const byId = list => new Map((list || []).map(x => [String(x.id), x]));
+    const A = byId(animals), P = byId(posts), O = byId(owners);
+    const typeLabel = { breeder: 'Breeder', enthusiast: 'Pet Lover', vet: 'Veterinarian' };
+
+    const html = reqs.map(r => {
+      const isAnimal = r.target_type === 'animal';
+      const t = (isAnimal ? A : P).get(String(r.target_id));
+      if (!t) return '';
+      const o = O.get(String(r.owner_id)) || { id: r.owner_id, name: 'Unknown owner' };
+
+      const avatar = o.profile_picture
+        ? `<img class="vet-avatar" src="${esc(o.profile_picture)}" alt="" onerror="this.style.visibility='hidden'">`
+        : `<div class="vet-avatar vet-avatar-i">${esc(initials(o.name))}</div>`;
+      const photos = (isAnimal ? [t.image_url, ...(Array.isArray(t.image_urls) ? t.image_urls : [])] : (Array.isArray(t.images) ? t.images : []))
+        .filter(Boolean).filter((v, i, a) => a.indexOf(v) === i).slice(0, 8);
+      const title = isAnimal ? esc(t.name || 'Unnamed animal') : esc((t.text || 'Post').split('\n')[0].slice(0, 80));
+      const link = isAnimal ? `animal.html?id=${encodeURIComponent(t.id)}` : `profile.html?user=${encodeURIComponent(o.id)}`;
+      const yn = v => v ? '<strong class="vet-yes">Yes</strong>' : '<strong class="vet-no">No</strong>';
+      const facts = isAnimal ? [
+        [t.breed, 'Breed'], [t.gender, 'Gender'], [t.age, 'Age'], [t.color, 'Color'],
+      ].filter(f => f[0]).map(([v, k]) => `<span><em>${k}</em> ${esc(v)}</span>`).join('')
+        + `<span><em>Vaccinated</em> ${yn(t.is_vaccinated)}</span><span><em>Dewormed</em> ${yn(t.is_dewormed)}</span>`
+        + (t.last_vet_check ? `<span><em>Last vet check</em> ${esc(new Date(t.last_vet_check).toLocaleDateString())}</span>` : '')
+        + (t.parent_sire ? `<span><em>Sire</em> ${esc(t.parent_sire)}</span>` : '')
+        + (t.parent_dam ? `<span><em>Dam</em> ${esc(t.parent_dam)}</span>` : '')
+        : '';
+      const docs = docList(t.health_documents);
+
+      return `<div class="vet-card vet-applicant" data-card="${r.id}">
+        <div class="vet-row">${avatar}<div style="flex:1;min-width:0;">
+          <div class="vet-title">${title}</div>
+          <div class="vet-meta"><span class="vet-tag">${isAnimal ? 'animal' : 'post'}</span>Requested ${ago(r.created_at)} · <a href="${link}" target="_blank" rel="noopener">Open ${isAnimal ? 'listing' : 'post'} ↗</a></div>
+          <div class="vet-meta">Owner: <a class="vet-name-link" href="profile.html?user=${esc(o.id)}" target="_blank" rel="noopener">${esc(o.name)}</a>${o.is_verified ? ' ✓' : ''}
+            ${o.account_type ? ' · ' + esc(typeLabel[o.account_type] || o.account_type) : ''}${o.location ? ' · ' + esc(o.location) : ''}${o.created_at ? ' · Member since ' + new Date(o.created_at).toLocaleDateString([], { month: 'short', year: 'numeric' }) : ''}</div>
+        </div></div>
+        ${photos.length ? `<div class="vet-photos">${photos.map(src => `<img src="${esc(src)}" alt="" loading="lazy" data-photo="${esc(src)}">`).join('')}</div>` : ''}
+        ${facts ? `<div class="vet-facts">${facts}</div>` : ''}
+        ${!isAnimal && t.text ? `<div class="vet-meta vet-bio">${esc(t.text).slice(0, 500)}</div>` : ''}
+        ${isAnimal && t.description ? `<div class="vet-meta vet-bio">${esc(t.description).slice(0, 300)}</div>` : ''}
+        ${isAnimal ? `<h4 class="vet-subhead">Health documents</h4>${docs.length ? docButtons(docs) : '<div class="vet-meta">No documents attached</div>'}` : ''}
         <input id="why-${r.id}" placeholder="Reason (required to reject)">
-        <div class="vet-actions"><button class="vet-approve" data-a="${r.id}">Approve</button><button class="vet-reject" data-r="${r.id}">Reject</button></div></div>`);
-    }
-    view.innerHTML = html.join('') || '<div class="vet-empty"><strong>No requests waiting</strong>New verification requests will show up here.</div>';
+        <div class="vet-actions"><button class="vet-approve" data-a="${r.id}">Approve</button><button class="vet-reject" data-r="${r.id}">Reject</button></div></div>`;
+    }).join('');
+
+    view.innerHTML = html || EMPTY_QUEUE;
+    hydrateDocs();
     view.onclick = e => {
-      if (e.target.dataset.doc) { e.preventDefault(); openHealthDoc(e.target); return; }
-      if (e.target.dataset.a) act('review_verification', { _req: e.target.dataset.a, _approve: true, _reason: null });
-      if (e.target.dataset.r) {
-        const why = document.getElementById('why-' + e.target.dataset.r).value.trim();
-        if (!why) return alert('Enter a reason before rejecting.');
-        act('review_verification', { _req: e.target.dataset.r, _approve: false, _reason: why });
+      const ph = e.target.closest('[data-photo]');
+      if (ph) { if (typeof window.openLightbox === 'function') window.openLightbox(ph.dataset.photo); return; }
+      const t = e.target.closest('button'); if (!t) return;
+      if (t.dataset.doc) return openDoc(t);
+      if (t.dataset.a) return act('review_verification', { _req: t.dataset.a, _approve: true, _reason: null }, t);
+      if (t.dataset.r) {
+        const input = document.getElementById('why-' + t.dataset.r);
+        const why = input.value.trim();
+        if (!why) {
+          input.classList.add('vet-need'); input.placeholder = 'Please enter a reason to reject';
+          input.addEventListener('input', () => input.classList.remove('vet-need'), { once: true });
+          input.focus(); return;
+        }
+        act('review_verification', { _req: t.dataset.r, _approve: false, _reason: why }, t);
       }
     };
   }

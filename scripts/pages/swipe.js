@@ -433,25 +433,9 @@ async function handleSwipe(direction, animal) {
                     status: 'matched'
                 }, { onConflict: 'user_id,matched_user_id,animal_id' });
             
-            // Create notifications
-            await window.supabase
-                .from('notifications')
-                .insert([
-                    {
-                        user_id: currentUserId,
-                        type: 'match',
-                        reference_id: animal.id,
-                        title: 'New Match!',
-                        message: `You matched with ${animal.owner}'s ${animal.name}!`
-                    },
-                    {
-                        user_id: animal.user_id,
-                        type: 'match',
-                        reference_id: animal.id,
-                        title: 'New Match!',
-                        message: `${currentUserProfile?.name} matched with your ${animal.name}!`
-                    }
-                ]);
+            // Notify both people (the server checks the match and writes the text)
+            const { error: notifyErr } = await window.supabase.rpc('notify_match', { _animal: animal.id });
+            if (notifyErr) console.warn('Match notification:', notifyErr.message || notifyErr);
             
             showMatchAnimation(animal);
             await loadMatches();

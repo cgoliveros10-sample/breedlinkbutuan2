@@ -2123,7 +2123,7 @@ function renderMessages(contactId) {
             if (msg.image) {
                 return `
                     <div class="message ${msg.sender === 'me' ? 'sent' : 'received'}">
-                        <div class="message-bubble"><img src="${msg.image}" style="max-width: 200px; border-radius: 12px;" onclick="openLightbox('${msg.image}')"></div>
+                        <div class="message-bubble"><img data-bucket="messages" data-private-src="${escapeHtml(msg.image)}" alt="Image" style="max-width: 200px; border-radius: 12px;" onclick="if(this.src)openLightbox(this.src)"></div>
                     </div>
                 `;
             }
@@ -2133,6 +2133,7 @@ function renderMessages(contactId) {
                 </div>
             `;
         }).join('');
+        if (window.StorageAPI) StorageAPI.hydratePrivateImages(container);
     }
     container.scrollTop = container.scrollHeight;
 }
