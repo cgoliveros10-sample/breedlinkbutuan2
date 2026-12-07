@@ -714,23 +714,8 @@ async function addComment(postId, overrideText) {
     if (text) {
         const post = posts.find(p => String(p.id) === String(postId));
         if (post) {
-            const newComment = {
-                id: Date.now(),
-                user_id: currentUserId,
-                author: profileData.name,
-                authorImg: profileData.profileImg,
-                text: text,
-                time: new Date().toISOString(),
-                created_at: new Date().toISOString(),
-                likes: 0,
-                likedBy: [],
-                replies: []
-            };
-            
-            const updatedComments = [...(post.comments || []), newComment];
-            
             try {
-                await updatePostPublic(postId, { comments: updatedComments });
+                const updatedComments = await BLComments.add(postId, text);
                 post.comments = updatedComments;
                 renderPosts();
                 showToast('Comment added!');
@@ -824,17 +809,8 @@ async function saveCommentEdit() {
     if (newText && newText.value.trim()) {
         const post = posts.find(p => p.id === currentComment.postId);
         if (post) {
-            const updatedComments = (post.comments || []).map(c => {
-                if (c.id === currentComment.commentId) {
-                    const editHistory = c.editHistory || [];
-                    editHistory.push({ text: c.text, editedAt: new Date().toISOString() });
-                    return { ...c, text: newText.value.trim(), edited: true, editedAt: new Date().toISOString(), editHistory };
-                }
-                return c;
-            });
-            
             try {
-                await updatePostPublic(currentComment.postId, { comments: updatedComments });
+                const updatedComments = await BLComments.edit(currentComment.postId, currentComment.commentId, newText.value);
                 post.comments = updatedComments;
                 renderPosts();
                 showToast('Comment updated');
@@ -854,13 +830,12 @@ async function showCommentEditHistory(postId, commentId) {
     let post = posts.find(p => String(p.id) === String(postId));
     let c;
     if (post) {
-        c = (post.comments || []).find(cm => String(cm.id) === String(commentId));
+        c = BLComments.find(post.comments, commentId);
     }
     // If not found locally (e.g. bppd context), fetch from Supabase
     if (!c) {
         try {
-            const { data } = await window.supabase.from('posts').select('comments').eq('id', postId).single();
-            c = (data?.comments || []).find(cm => String(cm.id) === String(commentId));
+            c = BLComments.find(await BLComments.refresh(postId), commentId);
         } catch(e) {}
     }
     if (!c || !c.editHistory || !c.editHistory.length) { showToast('No edit history found'); return; }
@@ -892,9 +867,8 @@ async function deleteComment(postId, commentId) {
     if (confirm('Delete this comment?')) {
         const post = posts.find(p => p.id === postId);
         if (post) {
-            const updatedComments = (post.comments || []).filter(c => c.id !== commentId);
             try {
-                await updatePostPublic(postId, { comments: updatedComments });
+                const updatedComments = await BLComments.remove(postId, commentId);
                 post.comments = updatedComments;
                 renderPosts();
                 showToast('Comment deleted');
@@ -2343,22 +2317,8 @@ async function toggleDetailCommentLike(postId, commentId) {
     if (!user) { showToast('Please sign in', 'error'); return; }
     let post = posts.find(p => String(p.id) === String(postId));
     if (!post) return;
-    const comments = post.comments || [];
-    const idx = comments.findIndex(c => String(c.id) === String(commentId));
-    if (idx === -1) return;
-    const c = comments[idx];
-    const likedBy = c.likedBy || [];
-    if (likedBy.includes(user.id)) {
-        c.likedBy = likedBy.filter(id => id !== user.id);
-        c.likes = Math.max(0, (c.likes || 1) - 1);
-    } else {
-        c.likedBy = [...likedBy, user.id];
-        c.likes = (c.likes || 0) + 1;
-    }
-    comments[idx] = c;
-    post.comments = comments;
     try {
-        await updatePostPublic(postId, { comments });
+        post.comments = await BLComments.toggleLike(postId, commentId);
         const sideEl = document.getElementById('postDetailSide');
         if (sideEl) _renderPostDetailSide(sideEl, post);
     } catch(err) { console.error('toggleDetailCommentLike error:', err); }
@@ -2384,21 +2344,8 @@ async function postDetailReply(postId, commentId) {
     if (!text) return;
     let post = posts.find(p => String(p.id) === String(postId));
     if (!post) return;
-    const comments = post.comments || [];
-    const idx = comments.findIndex(c => String(c.id) === String(commentId));
-    if (idx === -1) return;
-    const reply = {
-        id: Date.now(),
-        user_id: user.id,
-        author: profileData.name || user.email,
-        authorImg: profileData.profileImg || '',
-        text,
-        created_at: new Date().toISOString()
-    };
-    comments[idx].replies = [...(comments[idx].replies || []), reply];
-    post.comments = comments;
     try {
-        await updatePostPublic(postId, { comments });
+        post.comments = await BLComments.add(postId, text, commentId);
         inp.value = '';
         showToast('Reply added!');
         const sideEl = document.getElementById('postDetailSide');
@@ -2412,9 +2359,8 @@ async function deleteDetailComment(postId, commentId) {
     if (!confirm('Delete this comment?')) return;
     let post = posts.find(p => String(p.id) === String(postId));
     if (!post) return;
-    post.comments = (post.comments || []).filter(c => String(c.id) !== String(commentId));
     try {
-        await updatePostPublic(postId, { comments: post.comments });
+        post.comments = await BLComments.remove(postId, commentId);
         showToast('Comment deleted');
         const sideEl = document.getElementById('postDetailSide');
         if (sideEl) _renderPostDetailSide(sideEl, post);
@@ -3045,18 +2991,7 @@ async function addBreederPostComment(userId, postId, overrideText) {
     const user = User.getUser();
     if (!user) { showToast('Please sign in to comment', 'error'); return; }
     try {
-        const { data: postData } = await window.supabase.from('posts').select('*').eq('id', postId).single();
-        if (!postData) { showToast('Post not found', 'error'); return; }
-        const newComment = {
-            id: Date.now(),
-            user_id: user.id,
-            author: profileData.name || user.email,
-            authorImg: profileData.profileImg || '',
-            text: text,
-            created_at: new Date().toISOString()
-        };
-        const updatedComments = [...(postData.comments || []), newComment];
-        await updatePostPublic(postId, { comments: updatedComments });
+        await BLComments.add(postId, text);
         if (input) input.value = '';
         showToast('Comment added!');
         if (!overrideText) openBreederProfile(userId); // only re-render modal if not from detail panel
@@ -3279,17 +3214,7 @@ async function addSavedPostComment(postId) {
             post = data;
         }
         if (!post) { showToast('Post not found', 'error'); return; }
-        const newComment = {
-            id: Date.now(),
-            user_id: user.id,
-            author: profileData.name || user.email,
-            authorImg: profileData.profileImg || '',
-            text: text,
-            created_at: new Date().toISOString()
-        };
-        const updatedComments = [...(post.comments || []), newComment];
-        await updatePostPublic(postId, { comments: updatedComments });
-        post.comments = updatedComments;
+        post.comments = await BLComments.add(postId, text);
         input.value = '';
         showToast('Comment added!');
         _savedPostsCache = null; // force re-fetch so new comment shows
@@ -3511,22 +3436,7 @@ async function toggleSavedCommentLike(postId, commentId) {
     const user = User.getUser();
     if (!user) { showToast('Please sign in', 'error'); return; }
     try {
-        const { data } = await window.supabase.from('posts').select('comments').eq('id', postId).single();
-        const comments = data?.comments || [];
-        const idx = comments.findIndex(c => String(c.id) === String(commentId));
-        if (idx === -1) return;
-        const c = comments[idx];
-        const likedBy = c.likedBy || [];
-        const alreadyLiked = likedBy.includes(user.id);
-        if (alreadyLiked) {
-            c.likedBy = likedBy.filter(id => id !== user.id);
-            c.likes = Math.max(0, (c.likes || 1) - 1);
-        } else {
-            c.likedBy = [...likedBy, user.id];
-            c.likes = (c.likes || 0) + 1;
-        }
-        comments[idx] = c;
-        await updatePostPublic(postId, { comments });
+        await BLComments.toggleLike(postId, commentId);
         _savedPostsCache = null; // force re-fetch so updated like count shows
         renderSavedPosts();
     } catch(err) { console.error('toggleSavedCommentLike error:', err); }
@@ -3548,20 +3458,7 @@ async function addSavedCommentReply(postId, commentId) {
     const text = inp.value.trim();
     if (!text) return;
     try {
-        const { data } = await window.supabase.from('posts').select('comments').eq('id', postId).single();
-        const comments = data?.comments || [];
-        const idx = comments.findIndex(c => String(c.id) === String(commentId));
-        if (idx === -1) return;
-        const reply = {
-            id: Date.now(),
-            user_id: user.id,
-            author: profileData.name || user.email,
-            authorImg: profileData.profileImg || '',
-            text,
-            created_at: new Date().toISOString()
-        };
-        comments[idx].replies = [...(comments[idx].replies || []), reply];
-        await updatePostPublic(postId, { comments });
+        await BLComments.add(postId, text, commentId);
         inp.value = '';
         showToast('Reply added!');
         _savedPostsCache = null; // force re-fetch so new reply shows
@@ -3574,9 +3471,7 @@ async function deleteSavedComment(postId, commentId) {
     if (!user) return;
     if (!confirm('Delete this comment?')) return;
     try {
-        const { data } = await window.supabase.from('posts').select('comments').eq('id', postId).single();
-        const comments = (data?.comments || []).filter(c => String(c.id) !== String(commentId));
-        await updatePostPublic(postId, { comments });
+        await BLComments.remove(postId, commentId);
         showToast('Comment deleted');
         _savedPostsCache = null; // force re-fetch so deleted comment disappears
         renderSavedPosts();
@@ -3587,12 +3482,7 @@ async function deleteSavedReply(postId, commentId, replyId) {
     const user = User.getUser();
     if (!user) return;
     try {
-        const { data } = await window.supabase.from('posts').select('comments').eq('id', postId).single();
-        const comments = data?.comments || [];
-        const idx = comments.findIndex(c => String(c.id) === String(commentId));
-        if (idx === -1) return;
-        comments[idx].replies = (comments[idx].replies || []).filter(r => String(r.id) !== String(replyId));
-        await updatePostPublic(postId, { comments });
+        await BLComments.remove(postId, replyId);
         showToast('Reply deleted');
         _savedPostsCache = null; // force re-fetch so deleted reply disappears
         renderSavedPosts();
@@ -3773,74 +3663,53 @@ function openBPPostDetail(userId, postId, imagesJson) {
             const text = ri.value.trim();
             if (!text) return;
             ri.value = '';
-            const { data } = await window.supabase.from('posts').select('comments').eq('id', pid).single();
-            const comments = data?.comments || [];
-            const idx = comments.findIndex(c => String(c.id) === String(cid));
-            if (idx !== -1) {
-                const rep = { id: Date.now(), user_id: currentUser.id, author: currentUser.name||currentUser.email||'You', authorImg: currentUser.avatar || (profileData && profileData.profileImg) || '', text, created_at: new Date().toISOString() };
-                comments[idx].replies = [...(comments[idx].replies||[]), rep];
-                await window.supabase.from('posts').update({comments}).eq('id', pid);
-                // Update the cache in breederPosts if accessible
+            try {
+                const comments = await BLComments.add(pid, text, cid);
                 renderComments({comments}, listEl);
                 showToast('Reply added!');
-            }
+            } catch (err) { console.error('_bppdPostReply error:', err); showToast('Failed to reply', 'error'); }
         };
         window._bppdLikeCmt = async (pid, cid) => {
             if (!currentUser) { showToast('Sign in to like', 'error'); return; }
-            const { data } = await window.supabase.from('posts').select('comments').eq('id', pid).single();
-            const comments = data?.comments || [];
-            const idx = comments.findIndex(c => String(c.id) === String(cid));
-            if (idx === -1) return;
-            const c = comments[idx];
-            const lb = c.likedBy || [];
-            if (lb.includes(currentUser.id)) { c.likedBy = lb.filter(id=>id!==currentUser.id); c.likes = Math.max(0,(c.likes||1)-1); }
-            else { c.likedBy = [...lb, currentUser.id]; c.likes = (c.likes||0)+1; }
-            comments[idx] = c;
-            await window.supabase.from('posts').update({comments}).eq('id', pid);
-            const btn = document.getElementById('bppd-cmt-like-'+cid);
-            if (btn) btn.innerHTML = `${BL_ICON.heart((c.likedBy||[]).includes(currentUser?.id))} ${c.likes||0}`;
+            try {
+                const comments = await BLComments.toggleLike(pid, cid);
+                const c = BLComments.find(comments, cid);
+                const btn = document.getElementById('bppd-cmt-like-'+cid);
+                if (btn && c) btn.innerHTML = `${BL_ICON.heart((c.likedBy||[]).includes(currentUser?.id))} ${c.likes||0}`;
+            } catch (err) { console.error('_bppdLikeCmt error:', err); showToast('Could not update like', 'error'); }
         };
         window._bppdEditReply = async (pid, cid, rid) => {
             if (!currentUser) return;
-            const { data } = await window.supabase.from('posts').select('comments').eq('id', pid).single();
-            const comments = data?.comments || [];
-            const comment = comments.find(c => String(c.id) === String(cid));
-            if (!comment) return;
-            const reply = (comment.replies || []).find(r => String(r.id) === String(rid));
-            if (!reply) return;
-            const newText = await _showEditCommentModal(reply.text);
-            if (newText === null) return;
-            reply.text = newText.trim();
-            reply.edited = true;
-            reply.editedAt = new Date().toISOString();
-            await window.supabase.from('posts').update({comments}).eq('id', pid);
-            renderComments({comments}, listEl);
-            showToast('Reply updated');
+            try {
+                const reply = BLComments.find(await BLComments.refresh(pid), rid);
+                if (!reply) return;
+                const newText = await _showEditCommentModal(reply.text);
+                if (newText === null || !newText.trim()) return;
+                const comments = await BLComments.edit(pid, rid, newText);
+                renderComments({comments}, listEl);
+                showToast('Reply updated');
+            } catch (err) { console.error('_bppdEditReply error:', err); showToast('Failed to edit', 'error'); }
         };
         window._bppdDelCmt = async (pid, cid) => {
             if (!currentUser) return;
             if (!confirm('Delete this comment?')) return;
-            const { data } = await window.supabase.from('posts').select('comments').eq('id', pid).single();
-            const comments = (data?.comments||[]).filter(c => String(c.id)!==String(cid));
-            await window.supabase.from('posts').update({comments}).eq('id', pid);
-            renderComments({comments}, listEl);
-            showToast('Comment deleted');
+            try {
+                const comments = await BLComments.remove(pid, cid);
+                renderComments({comments}, listEl);
+                showToast('Comment deleted');
+            } catch (err) { console.error('_bppdDelCmt error:', err); showToast('Failed to delete', 'error'); }
         };
         window._bppdEditCmt = async (pid, cid) => {
             if (!currentUser) return;
-            const { data } = await window.supabase.from('posts').select('comments').eq('id', pid).single();
-            const c = (data?.comments||[]).find(cm => String(cm.id)===String(cid));
-            if (!c) return;
-            const newText = await _showEditCommentModal(c.text);
-            if (newText === null) return;
-            const editHistory = c.editHistory || [];
-            editHistory.push({ text: c.text, editedAt: new Date().toISOString() });
-            const updatedComments = (data.comments||[]).map(cm =>
-                String(cm.id)===String(cid) ? {...cm, text: newText.trim(), edited: true, editedAt: new Date().toISOString(), editHistory} : cm
-            );
-            await window.supabase.from('posts').update({comments: updatedComments}).eq('id', pid);
-            renderComments({comments: updatedComments}, listEl);
-            showToast('Comment updated');
+            try {
+                const c = BLComments.find(await BLComments.refresh(pid), cid);
+                if (!c) return;
+                const newText = await _showEditCommentModal(c.text);
+                if (newText === null || !newText.trim()) return;
+                const comments = await BLComments.edit(pid, cid, newText);
+                renderComments({comments}, listEl);
+                showToast('Comment updated');
+            } catch (err) { console.error('_bppdEditCmt error:', err); showToast('Failed to edit', 'error'); }
         };
     }
 
@@ -3956,15 +3825,7 @@ function openBPPostDetail(userId, postId, imagesJson) {
         if (!user) { showToast('Sign in to comment', 'error'); return; }
         input.value = '';
         try {
-            const { data: postData } = await window.supabase.from('posts').select('comments').eq('id', pid).single();
-            const newCmt = {
-                id: Date.now(), user_id: user.id,
-                author: profileData?.name || user.email || 'You',
-                authorImg: profileData?.profileImg || '',
-                text, created_at: new Date().toISOString()
-            };
-            const updatedComments = [...(postData?.comments||[]), newCmt];
-            await window.supabase.from('posts').update({comments: updatedComments}).eq('id', pid);
+            await BLComments.add(pid, text);
             showToast('Comment added!');
             // Refresh comments inline
             const { data } = await window.supabase.from('posts').select('comments,likes').eq('id', pid).single();

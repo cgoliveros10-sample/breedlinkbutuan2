@@ -52,12 +52,9 @@ var currentStep = 1;
       _emailTimer = setTimeout(async function() {
         try {
           const { data, error } = await window.supabase
-            .from('profiles')
-            .select('id')
-            .filter('contact->>email', 'eq', val)
-            .maybeSingle();
+            .rpc('email_taken', { _email: val });
           if (error) { el.style.display = 'none'; return; }
-          if (data) {
+          if (data === true) {
             _emailAvail = false;
             el.textContent = 'Email already registered';
             el.style.color = '#dc2626';
@@ -162,11 +159,8 @@ var currentStep = 1;
       if (_emailAvail === null) {
         try {
           const { data, error } = await window.supabase
-            .from('profiles')
-            .select('id')
-            .filter('contact->>email', 'eq', email)
-            .maybeSingle();
-          _emailAvail = error ? true : !data;
+            .rpc('email_taken', { _email: email });
+          _emailAvail = error ? true : data !== true;
         } catch(e) { _emailAvail = true; }
       }
       if (!_emailAvail) {
