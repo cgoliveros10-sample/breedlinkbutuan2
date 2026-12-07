@@ -51,6 +51,23 @@ window.shareAnimal = async function (id, name) {
     catch (_) { window.prompt('Copy this link:', url); }
 };
 
+// ── Share a post ──────────────────────────────────────────────────────────
+// Link: pages/post.html?id=<id> — a public page that shows the post, also to
+// people who are not logged in (the same link works from any page).
+window.postShareUrl = function (id) {
+    return window.animalShareUrl(id).replace(/animal\.html\?id=/, 'post.html?id=');
+};
+window.sharePostLink = async function (id) {
+    const url = window.postShareUrl(id);
+    const toast = (m, t) => (typeof window.showToast === 'function' ? window.showToast(m, t) : alert(m));
+    if (navigator.share) {
+        try { await navigator.share({ title: 'BreedLink post', url: url }); return; }
+        catch (e) { if (e && e.name === 'AbortError') return; }
+    }
+    try { await navigator.clipboard.writeText(url); toast('Post link copied!'); }
+    catch (_) { window.prompt('Copy this link:', url); }
+};
+
 // ── End-to-end message encryption (crypto.js) ─────────────────────────────
 // Loaded next to this file on every page. Use: const c = await window.BLCryptoReady;
 // (c is window.BLCrypto, or null if it could not load).

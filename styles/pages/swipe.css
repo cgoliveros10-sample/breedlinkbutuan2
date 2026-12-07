@@ -162,6 +162,9 @@
   margin-bottom: 25px;
   perspective: 1000px;
   overflow: hidden;
+  /* Same rounding as the cards: the square edge otherwise cut the card's
+     shadow into gray wedges at all 4 corners */
+  border-radius: 24px;
 }
 
 .card-stack {

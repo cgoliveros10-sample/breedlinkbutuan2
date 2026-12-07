@@ -1190,9 +1190,17 @@ function _bpClick(e) {
         _bpAddComment(el.dataset.pid); return;
     }
     if (op === 'animal') {
+        const aid = parseInt(el.dataset.aid);
+        // The details drawer only exists on the swipe page; elsewhere open the animal page
+        const hasDrawer = document.getElementById('petDetailsPanel') &&
+            (typeof openPetDetailsDrawer === 'function' || typeof showPetDetails === 'function');
+        if (!hasDrawer) {
+            window.location.href = window.animalShareUrl ? window.animalShareUrl(aid) : 'animal.html?id=' + aid;
+            return;
+        }
         closeBreederProfile();
-        if (typeof openPetDetailsDrawer === "function") openPetDetailsDrawer(parseInt(el.dataset.aid));
-        else if (typeof showPetDetails === "function") showPetDetails(parseInt(el.dataset.aid));
+        if (typeof openPetDetailsDrawer === 'function') openPetDetailsDrawer(aid);
+        else showPetDetails(aid);
         return;
     }
     if (op === 'star-filter') {
@@ -1304,21 +1312,7 @@ function _bpClick(e) {
     }
     if (op === 'share-post') {
         e.stopPropagation();
-        const pid = el.dataset.pid;
-        const shareUrl = window.location.origin + window.location.pathname + '?post=' + pid;
-        if (navigator.share) {
-            navigator.share({ title: 'BreedLink Post', url: shareUrl }).then(() => {}, () => {
-                navigator.clipboard.writeText(shareUrl).then(
-                    () => showToast('Post link copied!'),
-                    () => showToast('Post link: ' + shareUrl)
-                );
-            });
-        } else {
-            navigator.clipboard.writeText(shareUrl).then(
-                () => showToast('Post link copied!'),
-                () => showToast('Post link: ' + shareUrl)
-            );
-        }
+        window.sharePostLink(el.dataset.pid);
         return;
     }
 }
@@ -2067,8 +2061,16 @@ window.addEventListener('breedlink:avatarChanged', function (e) {
 // If the user is not logged in, save the return URL and redirect to login.
 (function _bpHandlePostDeepLink() {
     const params = new URLSearchParams(window.location.search);
-    const postId = params.get('post');
-    if (!postId) return;
+    // Links shared before post.html existed (?post=<id>): open the post page instead
+    const oldLink = params.get('post');
+    if (oldLink && /^\d+$/.test(oldLink) && window.postShareUrl) {
+        window.location.replace(window.postShareUrl(oldLink));
+        return;
+    }
+    // ?openpost=<id> comes from the post page's "Like & comment" button:
+    // open the author's profile panel with that post on top
+    const postId = params.get('openpost');
+    if (!postId || !/^\d+$/.test(postId)) return;
 
     // Wait until auth + page are ready, then resolve the post's owner and open
     function tryOpen(attempts) {
@@ -2092,20 +2094,22 @@ window.addEventListener('breedlink:avatarChanged', function (e) {
         }
 
         window.supabase.from('posts').select('*').eq('id', postId).single().then(({ data: post, error }) => {
-            if (error || !post) { console.warn('Post deep-link: post not found', postId); return; }
+            if (error || !post) { showToast('This post is no longer available', 'error'); return; }
             const userId = post.user_id;
             if (!userId) return;
             // Open breeder profile, then once loaded open the post detail
             openBreederProfile(userId).then(() => {
                 // Small delay to let the panel render
                 setTimeout(() => {
-                    const p = _bp.posts.find(p => String(p.id) === String(postId));
+                    let p = _bp.posts.find(p => String(p.id) === String(postId));
+                    // Older posts are not in the panel's latest-30 list: add this one
+                    if (!p && String(_bp.userId) === String(userId)) { _bp.posts.push(post); p = post; }
                     if (p) _bpOpenPostDetail(p);
                 }, 400);
             }, err => console.warn('Post deep-link: openBreederProfile failed', err));
             // Clean up URL so refreshing doesn't re-trigger
             const cleanUrl = new URL(window.location.href);
-            cleanUrl.searchParams.delete('post');
+            cleanUrl.searchParams.delete('openpost');
             window.history.replaceState({}, '', cleanUrl.toString());
         });
     }

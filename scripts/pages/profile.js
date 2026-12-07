@@ -781,20 +781,7 @@ function focusComment(postId) {
 }
 
 function sharePost(postId) {
-    const shareUrl = window.location.origin + window.location.pathname + '?post=' + postId;
-    if (navigator.share) {
-        navigator.share({ title: 'BreedLink Post', url: shareUrl }).then(() => {}, () => {
-            navigator.clipboard.writeText(shareUrl).then(
-                () => showToast('Link copied!'),
-                () => showToast('Post link: ' + shareUrl)
-            );
-        });
-    } else {
-        navigator.clipboard.writeText(shareUrl).then(
-            () => showToast('Link copied to clipboard!'),
-            () => showToast('Post link: ' + shareUrl)
-        );
-    }
+    window.sharePostLink(postId);
 }
 
 function editComment(postId, commentId, currentText) {
@@ -1505,8 +1492,10 @@ async function saveContact() {
     const location = document.getElementById('contactLocationInput')?.value.trim();
     const address = (document.getElementById('contactAddressInput')?.value || '').trim().slice(0, 150);
 
-    if (!email || !phone || !location) {
-        showToast('Please fill in email, phone and location (address is optional)', 'error');
+    // Only email is required; phone and location can be filled in one at a time
+    if (!email) {
+        showToast('Please enter an email', 'error');
+        document.getElementById('contactEmailInput')?.focus();
         return;
     }
 
