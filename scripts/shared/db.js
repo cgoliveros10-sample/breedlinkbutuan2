@@ -18,6 +18,76 @@
 const SUPABASE_URL      = '%%SUPABASE_URL%%';
 const SUPABASE_ANON_KEY = '%%SUPABASE_ANON_KEY%%';
 console.log('Config loaded');
+
+// shared-session.js — one login for every tab
+// The app keeps the login in sessionStorage, which belongs to a single tab, so
+// a link opened in a new tab started logged out. This keeps a shared copy in
+// localStorage: a new tab picks it up before any other script runs, token
+// refreshes update it, and logging out (in any tab) removes it everywhere.
+(function () {
+    const SHARED = 'breedlink_shared_session';
+    const KEYS = ['breedlink_token', 'breedlink_refresh_token', 'breedlink_user'];
+    const ss = window.sessionStorage, ls = window.localStorage;
+    const P = Storage.prototype;
+    const get = P.getItem, set = P.setItem, remove = P.removeItem, clear = P.clear;
+
+    const expired = token => {
+        try { return JSON.parse(atob(token.split('.')[1])).exp * 1000 < Date.now() + 60000; }
+        catch (e) { return true; }
+    };
+    const readShared = () => { try { return JSON.parse(get.call(ls, SHARED) || 'null'); } catch (e) { return null; } };
+    const writeShared = () => {
+        const token = get.call(ss, 'breedlink_token');
+        if (!token) return;
+        set.call(ls, SHARED, JSON.stringify({
+            token,
+            refresh: get.call(ss, 'breedlink_refresh_token') || (readShared() || {}).refresh || '',
+            user: get.call(ss, 'breedlink_user') || '',
+        }));
+    };
+    const forgetShared = () => {
+        remove.call(ls, SHARED);
+        remove.call(ls, 'breedlink_refresh_token');
+    };
+    // A valid token being removed means the user logged out (or deleted the
+    // account). An expired one is just cleanup, so other tabs stay logged in.
+    const isLogout = () => {
+        const t = get.call(ss, 'breedlink_token');
+        return !!t && !expired(t);
+    };
+
+    P.setItem = function (key, value) {
+        set.call(this, key, value);
+        if (this === ss && KEYS.includes(key)) writeShared();
+    };
+    P.removeItem = function (key) {
+        if (this === ss && key === 'breedlink_token' && isLogout()) forgetShared();
+        remove.call(this, key);
+    };
+    P.clear = function () {
+        if (this === ss && isLogout()) forgetShared();
+        clear.call(this);
+    };
+
+    // New tab (or a tab whose login went stale): adopt the shared login.
+    const shared = readShared();
+    if (shared && shared.token && !expired(shared.token) && get.call(ss, 'breedlink_token') !== shared.token) {
+        set.call(ss, 'breedlink_token', shared.token);
+        if (shared.refresh) set.call(ss, 'breedlink_refresh_token', shared.refresh);
+        if (shared.user) set.call(ss, 'breedlink_user', shared.user);
+    }
+
+    // Logged out in another tab: log out here too.
+    window.addEventListener('storage', e => {
+        if (e.key === SHARED && !e.newValue && get.call(ss, 'breedlink_token')) {
+            KEYS.forEach(k => remove.call(ss, k));
+            location.reload();
+        }
+    });
+
+    window.__blSharedSession = { read: readShared, expired };
+})();
+
 // wait.js - Waits for Supabase to be ready
 (function() {
     window.waitForSupabase = function() {
@@ -51,7 +121,11 @@ console.log('Config loaded');
     }
 
     function getRefreshToken() {
-        return sessionStorage.getItem('breedlink_refresh_token')
+        // The shared copy holds the newest refresh token (another tab may have
+        // refreshed already, and Supabase replaces the token on every refresh).
+        const shared = window.__blSharedSession && window.__blSharedSession.read();
+        return (shared && shared.refresh)
+            || sessionStorage.getItem('breedlink_refresh_token')
             || localStorage.getItem('breedlink_refresh_token')
             || '';
     }
@@ -761,4 +835,17 @@ console.log('Config loaded');
 
     window.supabaseReady = true;
     console.log('Supabase client ready (fetch-based, proactive token refresh + race-safe)');
+
+    // New tab opened after the shared login's 1-hour token expired: renew it
+    // once with the refresh token, then reload so the page opens logged in.
+    (function restoreExpiredSharedLogin() {
+        const s = window.__blSharedSession && window.__blSharedSession.read();
+        if (getToken() || !s || !s.refresh || sessionStorage.getItem('breedlink_restore_tried')) return;
+        sessionStorage.setItem('breedlink_restore_tried', '1');
+        refreshAccessToken().then(ok => {
+            if (!ok) return;
+            if (s.user && !sessionStorage.getItem('breedlink_user')) sessionStorage.setItem('breedlink_user', s.user);
+            location.reload();
+        });
+    })();
 })();

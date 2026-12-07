@@ -51,7 +51,7 @@
       <div class="vet-row">${avatar}<div style="flex:1;min-width:0;">
         <div class="vet-title">${opts.title || esc(p.name)}</div>
         <div class="vet-meta">${opts.subtitle || ''}</div>
-        <div class="vet-meta"><a href="profile.html?user=${esc(p.id)}" target="_blank" rel="noopener">View ${esc(p.name)}'s profile ↗</a>${p.location ? ' · ' + esc(p.location) : ''}</div>
+        <div class="vet-meta"><a href="profile.html?user=${esc(p.id)}">View ${esc(p.name)}'s profile</a>${p.location ? ' · ' + esc(p.location) : ''}</div>
         <div class="vet-meta">Licence: <strong>${esc(p.license_no || 'not given')}</strong>${p.vet_applied_at ? ' · Applied ' + ago(p.vet_applied_at) : ''} · Member since ${new Date(p.created_at).toLocaleDateString([], { month: 'short', year: 'numeric' })}</div>
         ${p.bio ? `<div class="vet-meta vet-bio">${esc(p.bio).slice(0, 220)}</div>` : ''}
       </div></div>
@@ -124,7 +124,7 @@
         ? `<img class="vet-avatar vet-avatar-sm" src="${esc(p.profile_picture)}" alt="">`
         : `<div class="vet-avatar vet-avatar-sm vet-avatar-i">${esc(initials(p.name))}</div>`;
       return `<div class="vet-card"><div class="vet-row">${avatar}<div>
-        <div class="vet-title"><a class="vet-name-link" href="profile.html?user=${esc(p.id)}" target="_blank" rel="noopener">${esc(p.name)}</a>${p.id === me.id ? ' (you)' : ''}</div>
+        <div class="vet-title"><a class="vet-name-link" href="profile.html?user=${esc(p.id)}">${esc(p.name)}</a>${p.id === me.id ? ' (you)' : ''}</div>
         <div class="vet-meta"><span class="vet-tag">${roleLabel[p.clinic_role] || 'Vet'}</span>Licence: ${esc(p.license_no || 'not given')}</div></div></div>
         ${btns.length ? `<div class="vet-actions">${btns.join('')}</div>` : ''}</div>`;
     }).join('');
@@ -199,8 +199,8 @@
       return `<div class="vet-card vet-applicant" data-card="${r.id}">
         <div class="vet-row">${avatar}<div style="flex:1;min-width:0;">
           <div class="vet-title">${title}</div>
-          <div class="vet-meta"><span class="vet-tag">${isAnimal ? 'animal' : 'post'}</span>Requested ${ago(r.created_at)} · <a href="${link}" target="_blank" rel="noopener">Open ${isAnimal ? 'listing' : 'post'} ↗</a></div>
-          <div class="vet-meta">Owner: <a class="vet-name-link" href="profile.html?user=${esc(o.id)}" target="_blank" rel="noopener">${esc(o.name)}</a>${o.is_verified ? ' ✓' : ''}
+          <div class="vet-meta"><span class="vet-tag">${isAnimal ? 'animal' : 'post'}</span>Requested ${ago(r.created_at)} · <a href="${link}">Open ${isAnimal ? 'listing' : 'post'}</a></div>
+          <div class="vet-meta">Owner: <a class="vet-name-link" href="profile.html?user=${esc(o.id)}">${esc(o.name)}</a>${o.is_verified ? ' ✓' : ''}
             ${o.account_type ? ' · ' + esc(typeLabel[o.account_type] || o.account_type) : ''}${o.location ? ' · ' + esc(o.location) : ''}${o.created_at ? ' · Member since ' + new Date(o.created_at).toLocaleDateString([], { month: 'short', year: 'numeric' }) : ''}</div>
         </div></div>
         ${photos.length ? `<div class="vet-photos">${photos.map(src => `<img src="${esc(src)}" alt="" loading="lazy" data-photo="${esc(src)}">`).join('')}</div>` : ''}
