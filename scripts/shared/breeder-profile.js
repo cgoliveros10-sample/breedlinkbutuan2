@@ -102,7 +102,7 @@ function _ensureEditCommentModal() {
           font-size:18px;cursor:pointer;color:#6b7280;border-radius:50%;
           width:34px;height:34px;display:flex;align-items:center;justify-content:center;line-height:1;
           transition:background .2s;
-      " onmouseover="this.style.background='#fee2e2';this.style.color='#ef4444'" onmouseout="this.style.background='#f3f4f6';this.style.color='#6b7280'">×</button>
+      " onmouseover="this.style.background='#fee2e2';this.style.color='#ef4444'" onmouseout="this.style.background='#f3f4f6';this.style.color='#6b7280'" aria-label="Close"><svg class="bl-x" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg></button>
       <h3 style="margin:0 0 20px;font-size:22px;font-weight:700;color:#2E6B4E;padding-right:40px;">Edit Comment</h3>
       <textarea id="bpEditCommentText" rows="3" placeholder="Edit your comment..." style="
           width:100%;box-sizing:border-box;
@@ -208,7 +208,7 @@ function _ensureRateModal() {
           background:#f3f4f6;border:none;font-size:18px;
           cursor:pointer;color:#6b7280;border-radius:50%;
           width:34px;height:34px;display:flex;
-          align-items:center;justify-content:center;line-height:1;">×</button>
+          align-items:center;justify-content:center;line-height:1;" aria-label="Close"><svg class="bl-x" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg></button>
 
       <!-- header -->
       <div style="text-align:center;margin-bottom:20px;">
@@ -701,7 +701,7 @@ function _bpDraw() {
   <div style="position:relative;height:clamp(120px,32vw,180px);background:url('${_esc(cover)}') center/cover no-repeat;border-radius:20px 20px 0 0;overflow:hidden;">
     <div style="position:absolute;inset:0;background:linear-gradient(180deg,rgba(0,0,0,0.0) 40%,rgba(0,0,0,0.45) 100%);"></div>
     <!-- Close button — inside the card, top-right of cover -->
-    <button onclick="closeBreederProfile()" style="position:absolute;top:12px;right:12px;z-index:10;background:rgba(0,0,0,0.45);backdrop-filter:blur(4px);-webkit-backdrop-filter:blur(4px);border:none;color:white;width:34px;height:34px;border-radius:50%;font-size:20px;cursor:pointer;display:flex;align-items:center;justify-content:center;line-height:1;transition:background .2s;box-shadow:0 2px 8px rgba(0,0,0,0.25);" onmouseover="this.style.background='rgba(220,38,38,0.85)'" onmouseout="this.style.background='rgba(0,0,0,0.45)'">×</button>
+    <button onclick="closeBreederProfile()" style="position:absolute;top:12px;right:12px;z-index:10;background:rgba(0,0,0,0.45);backdrop-filter:blur(4px);-webkit-backdrop-filter:blur(4px);border:none;color:white;width:34px;height:34px;border-radius:50%;font-size:20px;cursor:pointer;display:flex;align-items:center;justify-content:center;line-height:1;transition:background .2s;box-shadow:0 2px 8px rgba(0,0,0,0.25);" onmouseover="this.style.background='rgba(220,38,38,0.85)'" onmouseout="this.style.background='rgba(0,0,0,0.45)'" aria-label="Close"><svg class="bl-x" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg></button>
   </div>
 
   <!-- BODY -->
@@ -1403,7 +1403,7 @@ function _bpShowCommentHistory(postId, commentId) {
     overlay.style.cssText = 'position:fixed;inset:0;z-index:9999;background:rgba(0,0,0,0.55);display:flex;align-items:center;justify-content:center;padding:16px;';
     overlay.innerHTML = `
         <div style="background:#fff;border-radius:18px;max-width:420px;width:100%;max-height:70vh;overflow-y:auto;padding:22px;box-shadow:0 20px 60px rgba(0,0,0,0.3);position:relative;">
-            <button onclick="this.closest('[style*=fixed]').remove()" style="position:absolute;top:14px;right:14px;background:#f3f4f6;border:none;width:30px;height:30px;border-radius:50%;font-size:16px;cursor:pointer;display:flex;align-items:center;justify-content:center;">×</button>
+            <button onclick="this.closest('[style*=fixed]').remove()" style="position:absolute;top:14px;right:14px;background:#f3f4f6;border:none;width:30px;height:30px;border-radius:50%;font-size:16px;cursor:pointer;display:flex;align-items:center;justify-content:center;" aria-label="Close"><svg class="bl-x" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg></button>
             <h4 style="margin:0 0 14px;font-size:15px;font-weight:700;color:#111827;">Edit History</h4>
             ${rows}
             <div style="padding:8px 0 0;margin-top:4px;">
@@ -1784,7 +1784,7 @@ function _bpOpenPostDetail(post) {
 
     overlay.innerHTML = `
         <div style="display:flex;width:92vw;max-width:960px;max-height:90vh;background:var(--surface-white);border-radius:20px;overflow:hidden;position:relative;box-shadow:0 30px 80px rgba(0,0,0,0.5);">
-            <button id="bspd-close" style="position:absolute;top:14px;right:14px;z-index:10;background:rgba(0,0,0,0.45);border:none;color:white;width:34px;height:34px;border-radius:50%;font-size:20px;cursor:pointer;display:flex;align-items:center;justify-content:center;line-height:1;">×</button>
+            <button id="bspd-close" style="position:absolute;top:14px;right:14px;z-index:10;background:rgba(0,0,0,0.45);border:none;color:white;width:34px;height:34px;border-radius:50%;font-size:20px;cursor:pointer;display:flex;align-items:center;justify-content:center;line-height:1;" aria-label="Close"><svg class="bl-x" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg></button>
             <div id="bspd-media" style="flex:1;min-width:0;background:#000;display:flex;align-items:center;justify-content:center;position:relative;max-height:90vh;overflow:hidden;"></div>
             <div id="bspd-side" style="width:340px;flex-shrink:0;display:flex;flex-direction:column;border-left:1px solid var(--border-light);max-height:90vh;overflow:hidden;background:var(--surface-white);">
                 <div style="display:flex;align-items:center;gap:12px;padding:14px 16px;border-bottom:1px solid var(--border-light);flex-shrink:0;">
@@ -1954,7 +1954,7 @@ function _bpOpenPostDetail(post) {
             const rows = history.map((h, i) => `<div style="padding:7px 0;border-bottom:1px solid #f3f4f6;"><div style="font-size:10px;color:#9ca3af;">Edit ${i+1} — ${new Date(h.editedAt).toLocaleString()}</div><div style="font-size:13px;color:#374151;margin-top:2px;">${_esc(h.text)}</div></div>`).join('');
             const ov = document.createElement('div');
             ov.style.cssText = 'position:fixed;inset:0;z-index:9999;background:rgba(0,0,0,0.55);display:flex;align-items:center;justify-content:center;padding:16px;';
-            ov.innerHTML = `<div style="background:#fff;border-radius:18px;max-width:400px;width:100%;max-height:65vh;overflow-y:auto;padding:20px;box-shadow:0 20px 60px rgba(0,0,0,0.3);position:relative;"><button onclick="this.closest('[style*=fixed]').remove()" style="position:absolute;top:12px;right:12px;background:#f3f4f6;border:none;width:28px;height:28px;border-radius:50%;font-size:15px;cursor:pointer;">×</button><h4 style="margin:0 0 12px;font-size:14px;font-weight:700;">Edit History</h4>${rows}<div style="padding:8px 0 0;"><div style="font-size:10px;color:#9ca3af;">Current</div><div style="font-size:13px;color:#111;font-weight:600;margin-top:2px;">${_esc(c2?.text||'')}</div></div></div>`;
+            ov.innerHTML = `<div style="background:#fff;border-radius:18px;max-width:400px;width:100%;max-height:65vh;overflow-y:auto;padding:20px;box-shadow:0 20px 60px rgba(0,0,0,0.3);position:relative;"><button onclick="this.closest('[style*=fixed]').remove()" style="position:absolute;top:12px;right:12px;background:#f3f4f6;border:none;width:28px;height:28px;border-radius:50%;font-size:15px;cursor:pointer;" aria-label="Close"><svg class="bl-x" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg></button><h4 style="margin:0 0 12px;font-size:14px;font-weight:700;">Edit History</h4>${rows}<div style="padding:8px 0 0;"><div style="font-size:10px;color:#9ca3af;">Current</div><div style="font-size:13px;color:#111;font-weight:600;margin-top:2px;">${_esc(c2?.text||'')}</div></div></div>`;
             ov.addEventListener('click', e => { if (e.target===ov) ov.remove(); });
             document.body.appendChild(ov);
             return;

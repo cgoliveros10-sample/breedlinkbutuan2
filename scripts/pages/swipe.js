@@ -941,7 +941,7 @@ window._openSwipePetLightbox = function(startIdx) {
         const next = imgs.length > 1 ? `<button id="spl-next" style="position:absolute;right:16px;top:50%;transform:translateY(-50%);background:rgba(255,255,255,0.15);border:none;color:white;width:44px;height:44px;border-radius:50%;font-size:24px;cursor:pointer;display:flex;align-items:center;justify-content:center;backdrop-filter:blur(4px);">›</button>` : '';
         const dots = imgs.length > 1 ? `<div style="position:absolute;bottom:20px;left:50%;transform:translateX(-50%);display:flex;gap:8px;">${imgs.map((_,i)=>`<div style="width:8px;height:8px;border-radius:50%;background:${i===idx?'white':'rgba(255,255,255,0.35)'};transition:background .2s;"></div>`).join('')}</div>` : '';
         lb.innerHTML = `
-            <button id="spl-close" style="position:absolute;top:16px;right:16px;z-index:10;background:rgba(255,255,255,0.15);border:none;color:white;width:40px;height:40px;border-radius:50%;font-size:22px;cursor:pointer;display:flex;align-items:center;justify-content:center;backdrop-filter:blur(4px);">×</button>
+            <button id="spl-close" style="position:absolute;top:16px;right:16px;z-index:10;background:rgba(255,255,255,0.15);border:none;color:white;width:40px;height:40px;border-radius:50%;font-size:22px;cursor:pointer;display:flex;align-items:center;justify-content:center;backdrop-filter:blur(4px);" aria-label="Close"><svg class="bl-x" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg></button>
             <img src="${escapeHtml(imgs[idx])}" style="max-width:90vw;max-height:88vh;object-fit:contain;border-radius:8px;box-shadow:0 20px 60px rgba(0,0,0,0.6);" onerror="this.style.display='none'">
             ${prev}${next}${dots}
             <div style="position:absolute;top:20px;left:50%;transform:translateX(-50%);color:rgba(255,255,255,0.7);font-size:13px;font-weight:600;">${imgs.length > 1 ? (idx+1) + ' / ' + imgs.length : ''}</div>
@@ -995,7 +995,7 @@ async function showDocuments(animalId) {
         modal.innerHTML = `
             <div style="background:var(--surface-white);border-radius:24px;padding:28px;max-width:440px;width:90%;position:relative;">
                 <button onclick="document.getElementById('docsQuickModal').remove();document.body.style.overflow='';"
-                    style="position:absolute;top:14px;right:14px;background:none;border:none;font-size:22px;cursor:pointer;color:var(--text-muted);">×</button>
+                    style="position:absolute;top:14px;right:14px;background:none;border:none;font-size:22px;cursor:pointer;color:var(--text-muted);" aria-label="Close"><svg class="bl-x" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg></button>
                 <h3 style="margin-bottom:16px;">Health Documents — ${escapeHtml(data.name)}</h3>
                 <div style="display:flex;flex-direction:column;gap:10px;">
                     ${docs.map(doc => `

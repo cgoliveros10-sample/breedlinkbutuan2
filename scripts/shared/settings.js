@@ -249,7 +249,7 @@
   panel.innerHTML = `
     <div class="sp-header">
       <h3>Account Settings</h3>
-      <button class="sp-close-btn" onclick="closeSettingsPanel()">✕</button>
+      <button class="sp-close-btn" onclick="closeSettingsPanel()" aria-label="Close"><svg class="bl-x" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg></button>
     </div>
     <div class="sp-body">
 

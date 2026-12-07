@@ -85,7 +85,7 @@
         background:rgba(107,128,112,0.12); border:none;
         width:32px; height:32px; border-radius:50%; font-size:15px; cursor:pointer;
         color:#6b8070; display:flex; align-items:center; justify-content:center;
-        transition:background 0.2s;" onmouseover="this.style.background='rgba(46,107,78,0.15)'" onmouseout="this.style.background='rgba(107,128,112,0.12)'">✕</button>
+        transition:background 0.2s;" onmouseover="this.style.background='rgba(46,107,78,0.15)'" onmouseout="this.style.background='rgba(107,128,112,0.12)'" aria-label="Close"><svg class="bl-x" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg></button>
     </div>
 
     <div style="padding:28px 36px 32px;">
@@ -170,7 +170,7 @@
             style="width:100%;padding:16px 50px 16px 20px;border:2px solid var(--border-light,#e2ece6);border-radius:16px;font-size:15px;outline:none;font-family:inherit;box-sizing:border-box;background:var(--bg-primary,#f8fdf9);color:var(--text-primary,#1a2e1f);transition:all 0.3s;"
             onfocus="this.style.borderColor='var(--green-primary,#2E6B4E)';this.style.boxShadow='0 0 0 4px rgba(46,107,78,0.1)'"
             onblur="this.style.borderColor='var(--border-light,#e2ece6)';this.style.boxShadow='none'">
-          <button type="button" onclick="toggleFpPw('fpNewPw',this)" style="position:absolute;right:14px;top:50%;transform:translateY(-50%);background:none;border:none;cursor:pointer;font-size:18px;"><svg class="bl-icon" xmlns="http://www.w3.org/2000/svg" width="1.1em" height="1.1em" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="vertical-align:-0.15em;"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg></button>
+          <button type="button" aria-label="Show password" onclick="toggleFpPw('fpNewPw',this)" style="position:absolute;right:14px;top:50%;transform:translateY(-50%);background:none;border:none;cursor:pointer;font-size:18px;"><svg class="bl-icon" xmlns="http://www.w3.org/2000/svg" width="1.1em" height="1.1em" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="vertical-align:-0.15em;"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg></button>
         </div>
         <label style="font-size:13px;font-weight:600;color:var(--text-primary,#1a2e1f);display:block;margin-bottom:8px;text-transform:uppercase;letter-spacing:0.5px;">Confirm Password</label>
         <div style="position:relative;margin-bottom:4px;">
@@ -178,7 +178,7 @@
             style="width:100%;padding:16px 50px 16px 20px;border:2px solid var(--border-light,#e2ece6);border-radius:16px;font-size:15px;outline:none;font-family:inherit;box-sizing:border-box;background:var(--bg-primary,#f8fdf9);color:var(--text-primary,#1a2e1f);transition:all 0.3s;"
             onfocus="this.style.borderColor='var(--green-primary,#2E6B4E)';this.style.boxShadow='0 0 0 4px rgba(46,107,78,0.1)'"
             onblur="this.style.borderColor='var(--border-light,#e2ece6)';this.style.boxShadow='none'">
-          <button type="button" onclick="toggleFpPw('fpConfirmPw',this)" style="position:absolute;right:14px;top:50%;transform:translateY(-50%);background:none;border:none;cursor:pointer;font-size:18px;"><svg class="bl-icon" xmlns="http://www.w3.org/2000/svg" width="1.1em" height="1.1em" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="vertical-align:-0.15em;"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg></button>
+          <button type="button" aria-label="Show password" onclick="toggleFpPw('fpConfirmPw',this)" style="position:absolute;right:14px;top:50%;transform:translateY(-50%);background:none;border:none;cursor:pointer;font-size:18px;"><svg class="bl-icon" xmlns="http://www.w3.org/2000/svg" width="1.1em" height="1.1em" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="vertical-align:-0.15em;"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg></button>
         </div>
         <div id="fpPwError" style="display:none;color:#dc2626;font-size:12px;margin-bottom:8px;"></div>
         <button onclick="saveForgotPassword()" id="fpSavePwBtn" style="width:100%;padding:17px;margin-top:12px;background:linear-gradient(135deg,var(--green-primary,#2E6B4E),var(--green-secondary,#3D8C6A));color:white;border:none;border-radius:16px;font-size:15px;font-weight:600;cursor:pointer;font-family:inherit;box-shadow:0 10px 30px rgba(46,107,78,0.3);transition:all 0.3s;">
