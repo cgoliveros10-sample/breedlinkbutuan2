@@ -1961,7 +1961,11 @@ async function loadMessages(contactId) {
             .order('created_at', { ascending: true });
         
         if (error) throw error;
-        
+
+        // Decrypt end-to-end encrypted texts (scripts/shared/crypto.js)
+        const blc = window.BLCryptoReady ? await window.BLCryptoReady : null;
+        if (blc && blc.supported) await blc.decryptRows(data || [], currentUserId);
+
         messengerMessages[contactId] = (data || []).map(msg => ({
             id: msg.id,
             sender: msg.sender_id === currentUserId ? 'me' : 'them',
@@ -1996,12 +2000,23 @@ async function sendMessageToApi(contactId, text, file) {
 
 async function saveMessage(contactId, text, imageUrl) {
     try {
+        // Encrypt end-to-end when both people have keys (scripts/shared/crypto.js)
+        let storedText = text || '';
+        const blc = window.BLCryptoReady ? await window.BLCryptoReady : null;
+        if (storedText && blc && blc.supported) {
+            if (!(await blc.ensureKey(currentUserId, { prompt: true }))) {
+                showToast('Unlock secure messages to send');
+                return;
+            }
+            storedText = (await blc.encryptFor(currentUserId, contactId, storedText)) || storedText;
+        }
+
         const { data, error } = await window.supabase
             .from('messages')
             .insert({
                 sender_id: currentUserId,
                 receiver_id: contactId,
-                text: text || '',
+                text: storedText,
                 image_url: imageUrl,
                 is_read: false
             })

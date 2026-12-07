@@ -797,6 +797,12 @@
     try {
       const { error } = await window.supabase.auth.updateUser({ password: newPw });
       if (error) throw error;
+      // Re-lock the message encryption key with the new password.
+      try {
+        const blc = window.BLCryptoReady ? await window.BLCryptoReady : null;
+        const u = blc ? (await window.supabase.auth.getUser()).data.user : null;
+        if (blc && u) await blc.onPasswordChanged(u.id, newPw);
+      } catch (e) { console.warn('Message key update failed (non-fatal):', e); }
       setStatus('sp-pw-status', 'Password updated successfully!', 'success');
       _spPwOtpVerified = false;
       document.getElementById('sp-new-pw').value = '';

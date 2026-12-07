@@ -31,6 +31,21 @@ window.BL_ICON = (function () {
 // ===== END SIMPLE ICONS =====
 // core.js — Shared utilities and page bootstrap
 
+// ── End-to-end message encryption (crypto.js) ─────────────────────────────
+// Loaded next to this file on every page. Use: const c = await window.BLCryptoReady;
+// (c is window.BLCrypto, or null if it could not load).
+window.BLCryptoReady = window.BLCryptoReady || new Promise(function (resolve) {
+    if (window.BLCrypto) return resolve(window.BLCrypto);
+    var me = document.currentScript && document.currentScript.src;
+    var src = me ? me.replace(/core\.js(\?.*)?$/, 'crypto.js')
+                 : (window.location.pathname.includes('/pages/') ? '../' : '') + 'scripts/shared/crypto.js';
+    var s = document.createElement('script');
+    s.src = src;
+    s.onload = function () { resolve(window.BLCrypto || null); };
+    s.onerror = function () { console.warn('crypto.js failed to load'); resolve(null); };
+    document.head.appendChild(s);
+});
+
 // ── Default avatar helper ─────────────────────────────────────────────────
 // Returns a self-contained SVG data-URL showing the user's initials.
 // Used everywhere a profile_picture is missing — no external request needed.
