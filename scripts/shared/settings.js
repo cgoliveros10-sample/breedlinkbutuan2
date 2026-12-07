@@ -406,8 +406,9 @@
         <!-- Normal state (request deletion) -->
         <div id="sp-normal-delete-area">
           <div class="sp-delete-info">
-            Your account will be <strong>scheduled for deletion</strong>. You have <strong>7 days</strong> to
-            recover it by logging back in. After 7 days, your data will be permanently removed.
+            Your account will be <strong>scheduled for deletion</strong> and your animals, posts and comments
+            are hidden right away. You have <strong>7 days</strong> to recover it by logging back in. After 7 days,
+            everything is permanently removed: your profile, listings, posts, messages, photos and documents.
           </div>
           <label class="sp-label">Confirm with your password</label>
           <form onsubmit="return false;" autocomplete="on"><input type="text" name="username" autocomplete="username" style="display:none;" aria-hidden="true">
