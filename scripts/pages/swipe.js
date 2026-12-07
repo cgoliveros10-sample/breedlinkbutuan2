@@ -845,9 +845,12 @@ async function showPetDetails(animalId) {
                 Message
             </button>
         </div>
-        <div style="padding:0 16px 12px;">
-            <button class="message-owner-btn" onclick="openBreederProfile('${animal.user_id}')" style="background:var(--bg-secondary);color:var(--text-primary);margin:0;width:100%;">
+        <div style="display:flex;gap:8px;padding:0 16px 12px;">
+            <button class="message-owner-btn" onclick="openBreederProfile('${animal.user_id}')" style="background:var(--bg-secondary);color:var(--text-primary);margin:0;flex:1;">
                 See Full Profile
+            </button>
+            <button class="message-owner-btn" onclick="shareAnimal(${Number(animal.id)}, ${escapeHtml(JSON.stringify(String(animal.name || '')))})" style="background:var(--bg-secondary);color:var(--text-primary);margin:0;flex:1;" title="Copy a link anyone can open">
+                Share
             </button>
         </div>
         
@@ -1077,24 +1080,44 @@ function _populateFilterDropdowns() {
         breedSelect.appendChild(otherGroup);
     }
 
-    const clinicSelect = document.getElementById('clinicSelect');
-    if (clinicSelect) {
-        const keep = clinicSelect.value;
-        const clinics = new Set();
-        (_allSwipeAnimals.length ? _allSwipeAnimals : currentAnimals).forEach(a => {
-            if (a.preferredClinic) clinics.add(a.preferredClinic);
-        });
-        clinicSelect.innerHTML = '<option value="">All Clinics</option>';
-        [...clinics].sort((a, b) => a.localeCompare(b)).forEach(name => {
-            const opt = document.createElement('option');
-            opt.value = name;
-            opt.textContent = name;
-            clinicSelect.appendChild(opt);
-        });
-        clinicSelect.value = clinics.has(keep) ? keep : '';
-    }
-
+    _populateClinicOptions();
     _populateBreedOptions();
+}
+
+// Clinic filter: every approved clinic, plus any clinic named on a listing
+// (verified-by or preferred clinic). "Any verified clinic" = vet-verified only.
+async function _populateClinicOptions() {
+    const clinicSelect = document.getElementById('clinicSelect');
+    if (!clinicSelect) return;
+    const byKey = new Map();
+    const add = n => { const s = String(n || '').trim(); if (s && !byKey.has(s.toLowerCase())) byKey.set(s.toLowerCase(), s); };
+    (_allSwipeAnimals.length ? _allSwipeAnimals : currentAnimals).forEach(a => {
+        if (a.verification_status === 'verified') add(a.verified_clinic);
+        add(a.preferredClinic);
+    });
+    try {
+        const names = window.VerifyUI ? await VerifyUI.loadClinics() : [];
+        names.forEach(add);
+    } catch (_) { /* clinic list is optional */ }
+
+    const keep = clinicSelect.value;
+    clinicSelect.innerHTML = '<option value="">All Clinics</option><option value="__verified">Any verified clinic</option>';
+    [...byKey.values()].sort((a, b) => a.localeCompare(b)).forEach(name => {
+        const opt = document.createElement('option');
+        opt.value = name;
+        opt.textContent = name;
+        clinicSelect.appendChild(opt);
+    });
+    clinicSelect.value = keep === '__verified' || byKey.has(keep.toLowerCase()) ? keep : '';
+}
+
+function _matchesClinic(a, clinic) {
+    if (!clinic) return true;
+    const verified = a.verification_status === 'verified';
+    if (clinic === '__verified') return verified;
+    const c = clinic.toLowerCase();
+    return (verified && String(a.verified_clinic || '').trim().toLowerCase() === c)
+        || String(a.preferredClinic || '').trim().toLowerCase() === c;
 }
 
 function _matchesTypeCategory(a, animalType, category) {
@@ -1192,7 +1215,7 @@ function applyFilters() {
     currentAnimals = source.filter(a => {
         if (!_matchesTypeCategory(a, animalType, category)) return false;
         if (breed && String(a.breed || '').trim().toLowerCase() !== breed) return false;
-        if (clinic && (a.preferredClinic || '') !== clinic) return false;
+        if (!_matchesClinic(a, clinic)) return false;
         return true;
     });
 

@@ -524,6 +524,7 @@ function renderAnimals() {
                     <button class="animal-btn view-btn" onclick="viewAnimal(${animal.id})">${BL_ICON.eye()}</button>
                     <button class="animal-btn edit-btn" onclick="editAnimal(${animal.id})">${BL_ICON.edit()}</button>
                     <button class="animal-btn delete-btn" onclick="deleteAnimal(${animal.id})">${BL_ICON.trash()}</button>
+                    <button class="animal-btn share-btn" title="Share" aria-label="Share ${escapeHtml(animal.name)}" onclick="shareAnimal(${Number(animal.id)}, ${escapeHtml(JSON.stringify(String(animal.name || '')))})"><svg class="bl-icon" xmlns="http://www.w3.org/2000/svg" width="1.1em" height="1.1em" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="vertical-align:-0.15em;"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><line x1="8.59" y1="13.51" x2="15.42" y2="17.49"/><line x1="15.41" y1="6.51" x2="8.59" y2="10.49"/></svg></button>
                 </div>
             <div class="animal-info">
                 <div class="animal-name">${escapeHtml(animal.name)}</div>
@@ -1076,6 +1077,7 @@ function viewAnimal(animalId) {
             ` : ''}
             <div class="view-modal-actions">
                 <button class="btn-close-view" onclick="closeModal('viewAnimalModal')">Close</button>
+                <button class="btn-close-view" onclick="shareAnimal(${Number(animal.id)}, ${escapeHtml(JSON.stringify(String(animal.name || '')))})">Share</button>
                 ${isEditMode ? `<button class="btn-edit" onclick="closeModal('viewAnimalModal'); editAnimal(${animal.id})">Edit Animal</button>` : `<button class="btn-edit" onclick="closeModal('viewAnimalModal'); editAnimal(${animal.id})">Edit Animal</button>`}
             </div>
         </div>

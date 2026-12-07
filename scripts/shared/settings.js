@@ -215,6 +215,27 @@
       margin-top: 8px;
     }
     .sp-btn-cancel-delete:hover { background: #f0fdf4; border-color: #166534; }
+
+    /* ── Account type ── */
+    .sp-acct-types { display: grid; gap: 8px; margin-bottom: 12px; }
+    .sp-acct-type {
+      display: flex; align-items: center; justify-content: space-between; gap: 10px;
+      padding: 12px 14px; border: 2px solid #dde8df; border-radius: 12px; background: #fff;
+      cursor: pointer; text-align: left; font-family: inherit; transition: border-color 0.2s, box-shadow 0.2s, background 0.2s;
+    }
+    .sp-acct-type:hover { border-color: #b9d3c1; }
+    .sp-acct-type.current { background: #f0f7f2; border-color: #a7c9b2; }
+    .sp-acct-type.selected { border-color: var(--green-primary, #2e6b4e); box-shadow: 0 0 0 3px rgba(46,107,78,0.12); }
+    .sp-acct-name { display: block; font-weight: 700; font-size: 14px; color: #1a2e1f; }
+    .sp-acct-desc { display: block; font-size: 12px; color: #5a7a63; margin-top: 2px; }
+    .sp-acct-badge {
+      flex-shrink: 0; font-size: 10px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.05em;
+      color: #2e6b4e; background: #dff0e5; padding: 3px 8px; border-radius: 50px;
+    }
+    .sp-acct-badge.pending { color: #92400e; background: #fef3c7; }
+    .sp-acct-note { font-size: 12px; color: #5a7a63; line-height: 1.5; margin-bottom: 10px; }
+    .sp-acct-note:empty { display: none; }
+    .sp-acct-warn { font-size: 12px; color: #9b6060; background: #fff5f5; border: 1px solid #fecaca; border-radius: 10px; padding: 10px 12px; margin-bottom: 10px; line-height: 1.5; }
   `;
   document.head.appendChild(style);
 
@@ -349,6 +370,19 @@
         </div>
       </div>
 
+      <!-- Account Type -->
+      <div class="sp-section">
+        <div class="sp-section-title">Account Type</div>
+        <div class="sp-acct-types" id="sp-acct-types">
+          <button type="button" class="sp-acct-type" data-type="breeder"><span><span class="sp-acct-name">Breeder</span><span class="sp-acct-desc">List your animals and find breeding matches</span></span></button>
+          <button type="button" class="sp-acct-type" data-type="enthusiast"><span><span class="sp-acct-name">Pet Lover</span><span class="sp-acct-desc">Browse animals and connect with breeders</span></span></button>
+          <button type="button" class="sp-acct-type" data-type="vet"><span><span class="sp-acct-name">Veterinarian</span><span class="sp-acct-desc">Verify listings for your clinic · needs approval</span></span></button>
+        </div>
+        <div class="sp-acct-note" id="sp-acct-note"></div>
+        <div id="sp-acct-action"></div>
+        <div class="sp-status" id="sp-acct-status"></div>
+      </div>
+
       <!-- Delete Account -->
       <div class="sp-section">
         <div class="sp-section-title" style="color:#dc2626;">Delete Account</div>
@@ -412,8 +446,110 @@
     if (typeof window.settingsResetUnameStep === 'function') window.settingsResetUnameStep();
     if (typeof window.settingsResetEmailStep === 'function') window.settingsResetEmailStep();
     if (typeof window.settingsResetPwStep === 'function') window.settingsResetPwStep();
+    loadAccountType();
     await checkPendingDeletion();
   };
+
+  // ── Account type ────────────────────────────────────────────────────────────
+  // Breeder ⇄ Pet Lover switch instantly. Veterinarian needs an application
+  // with licence documents (VerifyUI.vetApplicationForm); the account becomes
+  // a vet account once a clinic or BreedLink admin approves it.
+  const ACCT_LABEL = { breeder: 'Breeder', enthusiast: 'Pet Lover', vet: 'Veterinarian' };
+  let _acct = null;
+
+  async function loadAccountType() {
+    const note = document.getElementById('sp-acct-note');
+    try {
+      const { data: { user } } = await window.supabase.auth.getUser();
+      if (!user) return;
+      const { data } = await window.supabase.from('profiles')
+        .select('account_type,vet_status,clinic_name,clinic_role').eq('id', user.id).single();
+      _acct = data || null;
+      drawAccountType(null);
+    } catch (e) {
+      if (note) note.textContent = 'Could not load your account type.';
+    }
+  }
+
+  function drawAccountType(selected) {
+    if (!_acct) return;
+    const cur = _acct.account_type || 'breeder';
+    const vs = _acct.vet_status || 'none';
+    const clinic = _acct.clinic_name || 'your clinic';
+    document.querySelectorAll('#sp-acct-types .sp-acct-type').forEach(function (b) {
+      const t = b.dataset.type;
+      b.classList.toggle('current', t === cur);
+      b.classList.toggle('selected', t === selected);
+      const old = b.querySelector('.sp-acct-badge'); if (old) old.remove();
+      let badge = '';
+      if (t === cur) badge = '<span class="sp-acct-badge">Current</span>';
+      else if (t === 'vet' && vs === 'pending') badge = '<span class="sp-acct-badge pending">Pending</span>';
+      if (badge) b.insertAdjacentHTML('beforeend', badge);
+    });
+
+    const note = document.getElementById('sp-acct-note');
+    note.textContent =
+      vs === 'pending' ? (_acct.clinic_role === 'owner'
+        ? 'Your new clinic “' + clinic + '” is waiting for BreedLink admin approval.'
+        : 'Your request to join ' + clinic + ' is waiting for the clinic to accept you.')
+      : vs === 'approved' ? 'You are an approved vet at ' + clinic + '.'
+      : vs === 'rejected' ? 'Your last vet application was not accepted. You can apply again.'
+      : '';
+
+    const action = document.getElementById('sp-acct-action');
+    action.innerHTML = '';
+    clearStatus('sp-acct-status');
+    if (!selected) return;
+
+    if (selected === 'vet') {
+      if (vs === 'pending' || vs === 'approved') return;
+      if (!window.VerifyUI || !VerifyUI.vetApplicationForm) {
+        action.innerHTML = '<div class="sp-acct-note">Open Settings from your profile or the Breeders page to apply as a vet.</div>';
+        return;
+      }
+      action.innerHTML = '<div class="sp-acct-note">Send your licence and clinic details. Your account switches to Veterinarian once it\'s approved.</div><div id="sp-vet-form"></div>';
+      VerifyUI.vetApplicationForm(document.getElementById('sp-vet-form'), {
+        classes: { input: 'sp-input', label: 'sp-label', btn: 'sp-btn sp-btn-primary' },
+        onSubmitted: function (r) {
+          Object.assign(_acct, { vet_status: 'pending', clinic_name: r.clinic, clinic_role: r.joining ? 'vet' : 'owner' });
+          setTimeout(function () { drawAccountType(null); }, 1800);
+        },
+      });
+      return;
+    }
+
+    // Breeder / Pet Lover
+    if (selected === cur && vs !== 'pending') return;
+    let warn = '';
+    if (vs === 'approved') warn = 'You\'ll leave ' + clinic + ' and can no longer verify listings.' + (_acct.clinic_role === 'owner' ? ' As the clinic owner, you can only do this when no other vets are in your clinic.' : '');
+    else if (vs === 'pending') warn = 'This cancels your vet application.';
+    action.innerHTML = (warn ? '<div class="sp-acct-warn">' + warn + '</div>' : '') +
+      '<button type="button" class="sp-btn sp-btn-primary" id="sp-acct-switch">' +
+      (selected === cur ? 'Cancel vet application' : 'Switch to ' + ACCT_LABEL[selected]) + '</button>';
+    document.getElementById('sp-acct-switch').onclick = async function () {
+      const btn = this;
+      btn.disabled = true; btn.textContent = 'Switching…';
+      const { error } = await window.supabase.rpc('change_account_type', { _type: selected });
+      if (error) {
+        setStatus('sp-acct-status', error.message || 'Could not change account type.', 'error');
+        btn.disabled = false; btn.textContent = 'Switch to ' + ACCT_LABEL[selected];
+        return;
+      }
+      Object.assign(_acct, { account_type: selected, vet_status: 'none', clinic_name: null, clinic_role: null });
+      try {
+        const u = JSON.parse(sessionStorage.getItem('breedlink_user') || 'null');
+        if (u) { u.accountType = selected; sessionStorage.setItem('breedlink_user', JSON.stringify(u)); }
+        if (window.User && window.User.current) window.User.current.accountType = selected;
+      } catch (_) {}
+      drawAccountType(null);
+      setStatus('sp-acct-status', 'Your account is now ' + ACCT_LABEL[selected] + '.', 'success');
+    };
+  }
+
+  document.getElementById('sp-acct-types').addEventListener('click', function (e) {
+    const b = e.target.closest('.sp-acct-type');
+    if (b && _acct) drawAccountType(b.dataset.type);
+  });
 
   window.closeSettingsPanel = function () {
     overlay.classList.remove('open');

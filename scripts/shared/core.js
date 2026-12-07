@@ -31,6 +31,26 @@ window.BL_ICON = (function () {
 // ===== END SIMPLE ICONS =====
 // core.js — Shared utilities and page bootstrap
 
+// ── Share an animal ───────────────────────────────────────────────────────
+// Link: pages/animal.html?id=<id> — a public page with the animal's details
+// that also works for people who are not logged in.
+window.animalShareUrl = function (id) {
+    const p = window.location.pathname;
+    const base = p.includes('/pages/') ? p.replace(/\/pages\/[^/]*$/, '/pages/') : p.replace(/[^/]*$/, '') + 'pages/';
+    return window.location.origin + base + 'animal.html?id=' + encodeURIComponent(id);
+};
+window.shareAnimal = async function (id, name) {
+    const url = window.animalShareUrl(id);
+    const title = (name ? name + ' on BreedLink' : 'BreedLink animal');
+    const toast = (m, t) => (typeof window.showToast === 'function' ? window.showToast(m, t) : alert(m));
+    if (navigator.share) {
+        try { await navigator.share({ title: title, text: 'Check out ' + (name || 'this animal') + ' on BreedLink', url: url }); return; }
+        catch (e) { if (e && e.name === 'AbortError') return; }
+    }
+    try { await navigator.clipboard.writeText(url); toast('Link copied! Anyone with it can see ' + (name || 'this animal') + '’s details.'); }
+    catch (_) { window.prompt('Copy this link:', url); }
+};
+
 // ── End-to-end message encryption (crypto.js) ─────────────────────────────
 // Loaded next to this file on every page. Use: const c = await window.BLCryptoReady;
 // (c is window.BLCrypto, or null if it could not load).
