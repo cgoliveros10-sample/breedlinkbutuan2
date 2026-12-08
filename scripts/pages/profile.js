@@ -498,14 +498,14 @@ function renderPosts() {
                 <span style="font-size:11px;color:var(--text-muted);cursor:pointer;" onclick="openPostDetail(${post.id})">View all comments</span>
             </div>
             <div class="post-actions">
-                <button class="${post.liked ? 'liked' : ''}" onclick="toggleLike(${post.id})">
+                <button class="bl-post-btn ${post.liked ? 'liked' : ''}" onclick="toggleLike(${post.id})">
                     ${post.liked ? 'Liked' : 'Like'}
                 </button>
-                <button onclick="openPostDetail(${post.id})">Comment</button>
-                <button class="${post.saved ? 'saved' : ''}" onclick="toggleSave(${post.id})">
+                <button class="bl-post-btn" onclick="openPostDetail(${post.id})">Comment</button>
+                <button class="bl-post-btn ${post.saved ? 'saved' : ''}" onclick="toggleSave(${post.id})">
                     ${post.saved ? 'Saved' : 'Save'}
                 </button>
-                <button onclick="sharePost(${post.id})">Share</button>
+                <button class="bl-post-btn" onclick="sharePost(${post.id})">Share</button>
             </div>
         </div>`;
     }).join('');
