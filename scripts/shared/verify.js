@@ -243,10 +243,15 @@ window.VerifyUI = {
     a.href = base + 'vet.html';
     a.dataset.label = canReview ? 'Vet Panel' : 'Apply as Vet';
     paint(a, await pendingCount());
+    if (dd.querySelector('.vet-panel-link')) return; // added while we were waiting
     const anchor = dd.querySelector('.profile-dropdown-divider');
     dd.insertBefore(a, anchor || dd.firstChild);
   }
-  const run = () => addPanelLink().catch(e => console.warn('[VerifyUI] failed', e));
+  // One attempt at a time: the 2.5s retry waits for a slow first attempt instead of racing it
+  let inFlight = null;
+  const run = () => inFlight || (inFlight = addPanelLink()
+    .catch(e => console.warn('[VerifyUI] failed', e))
+    .finally(() => { inFlight = null; }));
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', run);
   else run();
   // second try in case login state settles after page load (now also refreshes the count)
