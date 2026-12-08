@@ -1427,22 +1427,9 @@ body {
 }
 
 /* ===== POST ACTIONS ===== */
-.post-actions button:first-child.liked,
-.post-actions button:first-child.liked:hover {
-  background: var(--like);
-  color: white;
-  box-shadow: 0 4px 15px rgba(76, 175, 80, 0.3);
-}
-
+/* Colors for Like / Save live in the POST BUTTONS block at the end of this file */
 .post-actions button:first-child.liked {
   animation: likePop 0.4s var(--transition-bounce);
-}
-
-.post-actions button:nth-child(3).saved,
-.post-actions button:nth-child(3).saved:hover {
-  background: #D4A017;
-  color: white;
-  box-shadow: 0 4px 15px rgba(212, 160, 23, 0.3);
 }
 
 /* ===== COMMENT ANIMATIONS ===== */
@@ -2353,4 +2340,38 @@ button.vreq-btn:disabled{opacity:.6;cursor:not-allowed;transform:none}
     inset: -8px;
     border-radius: 50%;
   }
+}
+/* ===== POST BUTTONS (Like / Comment / Save / Share): one calm white style everywhere ===== */
+/* .post-actions .bl-post-btn beats profile.css's ".post-actions button" (border:none, shadow) */
+.bl-post-btn,
+.post-actions .bl-post-btn {
+  flex: 1;
+  padding: 9px 6px;
+  background: #fff;
+  color: #374151;
+  border: 1px solid #e5e7eb;
+  border-radius: 12px;
+  box-shadow: none;
+  font-size: 12px;
+  font-weight: 600;
+  white-space: nowrap;
+  cursor: pointer;
+  transition: background .15s, border-color .15s, color .15s;
+}
+.bl-post-btn:hover,
+.post-actions .bl-post-btn:hover {
+  background: #f3f4f6;
+  color: #111827;
+  border-color: #d1d5db;
+}
+/* Liked / Saved: same white button, green text and border so the state still shows */
+.bl-post-btn.is-on,
+.post-actions .bl-post-btn.liked,
+.post-actions .bl-post-btn.saved,
+.post-actions .bl-post-btn.liked:hover,
+.post-actions .bl-post-btn.saved:hover {
+  background: #fff;
+  color: #2E6B4E;
+  border-color: #2E6B4E;
+  box-shadow: none;
 }

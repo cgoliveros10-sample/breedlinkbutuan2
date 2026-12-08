@@ -727,8 +727,8 @@ function _bpDraw() {
           style="padding:7px 10px;background:#fffbeb;color:#d97706;border:1.5px solid #fde68a;border-radius:50px;font-weight:700;cursor:pointer;font-size:11px;white-space:nowrap;flex-shrink:0;">
           ★ Rate
         </button>
-        <button id="opMsgBtn"
-          style="padding:7px 10px;background:#1d4ed8;color:white;border:none;border-radius:50px;font-weight:700;cursor:pointer;font-size:11px;white-space:nowrap;box-shadow:0 3px 10px rgba(29,78,216,0.3);flex-shrink:0;">
+        <button id="opMsgBtn" aria-label="Message"
+          style="width:44px;height:44px;min-height:44px;padding:0;display:flex;align-items:center;justify-content:center;background:#1d4ed8;color:white;border:none;border-radius:50%;cursor:pointer;font-size:15px;box-shadow:0 3px 10px rgba(29,78,216,0.3);flex-shrink:0;">
           ${BL_ICON.comment()}
         </button>
       </div>` : `<div style="padding-bottom:6px;"><span style="font-size:11px;background:#f0fdf4;color:#2E6B4E;padding:5px 12px;border-radius:50px;font-weight:600;border:1px solid #bbf7d0;">Your Profile</span></div>`}
@@ -766,7 +766,7 @@ function _bpDraw() {
         ? `<span style="font-size:14px;font-weight:800;color:#92400e;flex-shrink:0;">${avgR}</span>
            <span style="font-size:11px;color:#b45309;white-space:nowrap;">(${_bp.ratings.length} review${_bp.ratings.length!==1?'s':''})</span>
            <span style="font-size:10px;color:#b45309;margin-left:auto;white-space:nowrap;">tap to view →</span>`
-        : `<span style="font-size:11px;color:#b45309;font-style:italic;white-space:nowrap;">No reviews yet${!isOwnProfile?' — be the first!':''}</span>`}
+        : `<span style="font-size:11px;color:#b45309;font-style:italic;">No reviews yet${!isOwnProfile?' — be the first!':''}</span>`}
     </div>
 
     <!-- BIO -->
@@ -865,8 +865,8 @@ function _bpUpdateRatingStrip() {
 function _bpTabStyle(id) {
     const active = id === _bp.tab;
     return active
-        ? 'flex:1;padding:8px 4px;border:none;border-radius:9px;font-size:10.5px;font-weight:700;cursor:pointer;background:#ffffff;color:#2E6B4E;transition:all .2s;box-shadow:0 1px 6px rgba(0,0,0,0.1);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;'
-        : 'flex:1;padding:8px 4px;border:none;border-radius:9px;font-size:10.5px;font-weight:600;cursor:pointer;background:transparent;color:#6b7280;transition:all .2s;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;';
+        ? 'flex:1 0 auto;padding:8px 10px;border:none;border-radius:9px;font-size:10.5px;font-weight:700;cursor:pointer;background:#ffffff;color:#2E6B4E;transition:all .2s;box-shadow:0 1px 6px rgba(0,0,0,0.1);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;'
+        : 'flex:1 0 auto;padding:8px 10px;border:none;border-radius:9px;font-size:10.5px;font-weight:600;cursor:pointer;background:transparent;color:#6b7280;transition:all .2s;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;';
 }
 
 function _bpTabHTML() {
@@ -904,26 +904,10 @@ function _bpPostsHTML() {
     <span data-like-count="${pid}">${p.likes||0}</span> likes • <span data-cmt-count="${pid}">${cmts.length}</span> comments
   </div>
   <div style="display:flex;gap:6px;margin-bottom:10px;">
-    <button data-op="like" data-pid="${pid}"
-      style="flex:1;padding:9px 6px;background:${liked?'#4CAF50':'#E8F5E9'};color:${liked?'white':'#4CAF50'};border:none;border-radius:12px;cursor:pointer;font-size:12px;font-weight:600;white-space:nowrap;box-shadow:0 2px 6px rgba(0,0,0,0.08);transition:all .2s;"
-      onmouseover="if(!this.dataset.liked){this.style.background='#4CAF50';this.style.color='white';}" onmouseout="if(!this.dataset.liked){this.style.background='#E8F5E9';this.style.color='#4CAF50';}">
-      ${liked?'Liked':'Like'}
-    </button>
-    <button data-op="toggle-cmt" data-pid="${pid}"
-      style="flex:1;padding:9px 6px;background:#E3F2FD;color:#3B9AE1;border:none;border-radius:12px;cursor:pointer;font-size:12px;font-weight:600;white-space:nowrap;box-shadow:0 2px 6px rgba(0,0,0,0.08);transition:all .2s;"
-      onmouseover="this.style.background='#3B9AE1';this.style.color='white';" onmouseout="this.style.background='#E3F2FD';this.style.color='#3B9AE1';">
-      Comment
-    </button>
-    <button data-op="save-post" data-pid="${pid}"
-      style="flex:1;padding:9px 6px;background:${_bp.savedIds&&_bp.savedIds.has(pid)?'#D97706':'#FEF3C7'};color:${_bp.savedIds&&_bp.savedIds.has(pid)?'white':'#D97706'};border:none;border-radius:12px;cursor:pointer;font-size:12px;font-weight:600;white-space:nowrap;box-shadow:0 2px 6px rgba(0,0,0,0.08);transition:all .2s;"
-      onmouseover="this.style.background='#D97706';this.style.color='white';" onmouseout="this.style.background=_bp.savedIds&&_bp.savedIds.has(this.dataset.pid)?'#D97706':'#FEF3C7';this.style.color=_bp.savedIds&&_bp.savedIds.has(this.dataset.pid)?'white':'#D97706';">
-      ${_bp.savedIds&&_bp.savedIds.has(pid)?'Saved':'Save'}
-    </button>
-    <button data-op="share-post" data-pid="${pid}"
-      style="flex:1;padding:9px 6px;background:linear-gradient(135deg,#C97C5D,#E5B567);color:white;border:none;border-radius:12px;cursor:pointer;font-size:12px;font-weight:600;white-space:nowrap;box-shadow:0 2px 6px rgba(201,124,93,0.25);transition:all .2s;"
-      onmouseover="this.style.boxShadow='0 4px 14px rgba(201,124,93,0.45)';" onmouseout="this.style.boxShadow='0 2px 6px rgba(201,124,93,0.25)';">
-      Share
-    </button>
+    <button data-op="like" data-pid="${pid}" class="bl-post-btn${liked?' is-on':''}">${liked?'Liked':'Like'}</button>
+    <button data-op="toggle-cmt" data-pid="${pid}" class="bl-post-btn">Comment</button>
+    <button data-op="save-post" data-pid="${pid}" class="bl-post-btn${_bp.savedIds&&_bp.savedIds.has(pid)?' is-on':''}">${_bp.savedIds&&_bp.savedIds.has(pid)?'Saved':'Save'}</button>
+    <button data-op="share-post" data-pid="${pid}" class="bl-post-btn">Share</button>
   </div>
   <div data-cmt-box="${pid}" style="display:none;margin-top:10px;">
     <div data-cmt-list="${pid}">${_bpRenderCommentList(cmts, pid)}</div>
@@ -1604,8 +1588,7 @@ async function _bpToggleSave(pid, btn) {
         }
         if (btn) {
             const saved = _bp.savedIds.has(pid);
-            btn.style.background = saved ? '#D97706' : '#FEF3C7';
-            btn.style.color = saved ? 'white' : '#D97706';
+            btn.classList.toggle('is-on', !!saved);
             btn.textContent = saved ? 'Saved' : 'Save';
         }
         // Clear the saved posts panel cache so it re-fetches next render
@@ -1643,7 +1626,7 @@ async function _bpToggleLike(postId) {
             await window.supabase.from('posts').update({likes: n}).eq('id', pid);
             post.likes = n;
             _bp.likedIds.delete(pid);
-            if (btn) { btn.style.background='#E8F5E9'; btn.style.color='#4CAF50'; btn.style.fontWeight='600'; btn.textContent='Like'; }
+            if (btn) { btn.classList.remove('is-on'); btn.textContent='Like'; }
         } else {
             const {error} = await window.supabase.from('likes').insert({user_id: _bp.meId, post_id: Number(pid)});
             if (error && error.code !== '23505') throw error;
@@ -1651,7 +1634,7 @@ async function _bpToggleLike(postId) {
             await window.supabase.from('posts').update({likes: n}).eq('id', pid);
             post.likes = n;
             _bp.likedIds.add(pid);
-            if (btn) { btn.style.background='#4CAF50'; btn.style.color='white'; btn.style.fontWeight='600'; btn.textContent='Liked'; }
+            if (btn) { btn.classList.add('is-on'); btn.textContent='Liked'; }
         }
         // Update the meta line count
         const metaCount = document.querySelector(`[data-like-count="${pid}"]`);
