@@ -130,7 +130,7 @@
     </div>
     <div class="swipe-right">
       <div class="pet-details-panel" id="petDetailsPanel">
-        <button class="close-details" onclick="closePetDetails()">×</button>
+        <button class="close-details" onclick="closePetDetails()" aria-label="Close"><svg class="bl-x" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg></button>
         <div class="pet-details-content" id="petDetailsContent">
           <div style="text-align: center; padding: 40px; color: var(--text-muted);">
             <p>Select a breeder to see details here</p>
@@ -161,7 +161,7 @@
   <div class="pet-drawer-backdrop" id="petDrawerBackdrop" onclick="closePetDetails()"></div>
   <div class="document-modal" id="documentModal">
     <div class="document-content">
-      <button class="modal-close" onclick="closeDocumentModal()">×</button>
+      <button class="modal-close" onclick="closeDocumentModal()" aria-label="Close"><svg class="bl-x" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg></button>
       <h3>Health Records & Documents</h3>
       <div class="documents-grid" id="documentsGrid"></div>
     </div>
@@ -189,7 +189,7 @@
     <!-- Close button — now rendered inside the card by _bpDraw(); kept hidden for legacy JS refs -->
     <button onclick="closeBreederProfile()"
       id="breederProfileCloseBtn"
-      style="display:none;position:absolute;top:-9999px;pointer-events:none;visibility:hidden;">×</button>
+      style="display:none;position:absolute;top:-9999px;pointer-events:none;visibility:hidden;" aria-label="Close"><svg class="bl-x" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg></button>
     <!-- Centered scrollable panel -->
     <div style="position:relative;z-index:1;width:100%;max-width:620px;max-height:calc(100vh - 40px);max-height:calc(100dvh - 40px);border-radius:22px;overflow-y:auto;overflow-x:hidden;-webkit-overflow-scrolling:touch;overscroll-behavior:contain;box-shadow:0 20px 60px rgba(0,0,0,0.4);">
       <div id="ownerProfileBody" style="min-width:0;border-radius:22px;overflow:hidden;"></div>

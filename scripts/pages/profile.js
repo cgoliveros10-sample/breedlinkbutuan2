@@ -97,7 +97,7 @@ function renderPostImagePreview(container, input) {
         img.style.cssText = `width:100%;height:${count === 1 ? 'auto' : '180px'};object-fit:${count === 1 ? 'contain' : 'cover'};display:block;max-height:${count === 1 ? '380px' : '220px'};background:#000;`;
 
         const removeBtn = document.createElement('button');
-        removeBtn.innerHTML = '×';
+        removeBtn.innerHTML = '<svg class="bl-x" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg>';
         removeBtn.title = 'Remove';
         removeBtn.style.cssText = 'position:absolute;top:6px;right:6px;width:26px;height:26px;border-radius:50%;background:rgba(0,0,0,0.65);color:white;border:none;cursor:pointer;font-size:16px;display:flex;align-items:center;justify-content:center;line-height:1;transition:background .2s;';
         removeBtn.onmouseover = () => removeBtn.style.background = 'rgba(220,38,38,0.85)';
@@ -149,14 +149,20 @@ function previewAnimalDocuments(input, containerId) {
     pendingAnimalDocuments = Array.from(input.files);
     container.innerHTML = '';
     
-    pendingAnimalDocuments.forEach((file, index) => {
+    pendingAnimalDocuments.forEach(file => {
         const docDiv = document.createElement('div');
         docDiv.className = 'document-preview-item';
         docDiv.innerHTML = `
             <div class="doc-icon"></div>
             <div class="doc-name">${escapeHtml(file.name)}</div>
-            <button class="remove-doc-btn" onclick="this.parentElement.remove(); pendingAnimalDocuments.splice(${index}, 1)">×</button>
+            <button type="button" class="remove-doc-btn" aria-label="Remove ${escapeHtml(file.name)}">×</button>
         `;
+        // Remove this exact file (positions shift after each removal)
+        docDiv.querySelector('.remove-doc-btn').addEventListener('click', e => {
+            e.stopPropagation(); // don't reopen the file picker behind it
+            docDiv.remove();
+            pendingAnimalDocuments = pendingAnimalDocuments.filter(f => f !== file);
+        });
         container.appendChild(docDiv);
     });
 }
@@ -833,7 +839,7 @@ async function showCommentEditHistory(postId, commentId) {
         <div style="background:#fff;border-radius:20px;max-width:420px;width:100%;max-height:80vh;display:flex;flex-direction:column;overflow:hidden;box-shadow:0 20px 60px rgba(0,0,0,0.4);">
             <div style="display:flex;align-items:center;justify-content:space-between;padding:16px 18px;border-bottom:1px solid #f3f4f6;flex-shrink:0;">
                 <h3 style="margin:0;font-size:16px;font-weight:800;color:#111827;">Edit History</h3>
-                <button onclick="this.closest('[style*=fixed]').remove()" style="background:#f3f4f6;border:none;width:34px;height:34px;border-radius:50%;font-size:18px;cursor:pointer;color:#6b7280;display:flex;align-items:center;justify-content:center;">×</button>
+                <button onclick="this.closest('[style*=fixed]').remove()" style="background:#f3f4f6;border:none;width:34px;height:34px;border-radius:50%;font-size:18px;cursor:pointer;color:#6b7280;display:flex;align-items:center;justify-content:center;" aria-label="Close"><svg class="bl-x" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg></button>
             </div>
             <div style="overflow-y:auto;padding:14px 18px;display:flex;flex-direction:column;gap:10px;">
                 ${c.editHistory.map((h, i) => `
@@ -1194,7 +1200,7 @@ function editAnimal(animalId) {
                 ${animal.health_documents.map((doc, idx) => `
                     <div style="display:inline-flex;align-items:center;gap:6px;padding:6px 12px;background:var(--green-light);color:var(--green-primary);border-radius:50px;font-size:12px;font-weight:600;border:1px solid var(--green-primary);">
                         ${escapeHtml(doc.name || 'Document')}
-                        <button onclick="removeAnimalDoc(${animalId}, ${idx})" style="background:none;border:none;color:#d64242;cursor:pointer;font-size:14px;padding:0;line-height:1;" title="Remove">×</button>
+                        <button onclick="removeAnimalDoc(${animalId}, ${idx})" style="background:none;border:none;color:#d64242;cursor:pointer;font-size:14px;padding:0;line-height:1;" title="Remove" aria-label="Remove document"><svg class="bl-x" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg></button>
                     </div>
                 `).join('')}
             </div>` : '<p style="font-size:12px;color:var(--text-muted);margin-bottom:8px;">No documents yet.</p>'}
@@ -1681,7 +1687,7 @@ async function openMyReviewsPanel() {
           <div style="max-width:500px;width:100%;background:#fff;border-radius:22px;position:relative;margin:20px auto;box-shadow:0 20px 60px rgba(0,0,0,0.3);z-index:1;overflow:hidden;">
             <div style="display:flex;align-items:center;justify-content:space-between;padding:18px 20px 12px;border-bottom:1px solid var(--border-light);">
               <h3 style="margin:0;font-size:17px;font-weight:800;color:var(--text-primary);">My Reviews</h3>
-              <button onclick="closeMyReviewsPanel()" style="background:#f3f4f6;border:none;width:34px;height:34px;border-radius:50%;font-size:18px;cursor:pointer;color:var(--text-muted);display:flex;align-items:center;justify-content:center;line-height:1;">×</button>
+              <button onclick="closeMyReviewsPanel()" style="background:#f3f4f6;border:none;width:34px;height:34px;border-radius:50%;font-size:18px;cursor:pointer;color:var(--text-muted);display:flex;align-items:center;justify-content:center;line-height:1;" aria-label="Close"><svg class="bl-x" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg></button>
             </div>
             <div id="myReviewsListHeader" style="padding:12px 18px 0;"></div>
             <div id="myReviewsFilterBar" style="padding:0 18px;"></div>
@@ -1888,7 +1894,7 @@ function showBioModal() {
         modal.style.display = 'flex';
         modal.innerHTML = `
             <div class="modal-content" style="max-width: 500px;">
-                <button class="modal-close" onclick="this.closest('.modal').remove(); document.body.style.overflow = '';">×</button>
+                <button class="modal-close" onclick="this.closest('.modal').remove(); document.body.style.overflow = '';" aria-label="Close"><svg class="bl-x" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg></button>
                 <h3>About Me</h3>
                 <div style="line-height: 1.8; color: var(--text-primary);">${bioContent.innerHTML}</div>
                 <div class="modal-buttons" style="margin-top: 20px;">
@@ -2657,7 +2663,7 @@ async function _legacyOpenBreederProfile(userId) {
                 <!-- Sticky header with close button — never scrolls away -->
                 <div style="display:flex;align-items:center;justify-content:space-between;padding:14px 18px;border-bottom:1px solid var(--border-light);flex-shrink:0;background:var(--surface-white);z-index:2;">
                     <span style="font-weight:700;font-size:15px;color:var(--text-primary);">Breeder Profile</span>
-                    <button onclick="_legacyCloseBreederProfile()" style="background:#f3f4f6;border:none;font-size:20px;cursor:pointer;color:var(--text-muted);border-radius:50%;width:34px;height:34px;display:flex;align-items:center;justify-content:center;transition:background .2s;" onmouseover="this.style.background='#e5e7eb'" onmouseout="this.style.background='#f3f4f6'">×</button>
+                    <button onclick="_legacyCloseBreederProfile()" style="background:#f3f4f6;border:none;font-size:20px;cursor:pointer;color:var(--text-muted);border-radius:50%;width:34px;height:34px;display:flex;align-items:center;justify-content:center;transition:background .2s;" onmouseover="this.style.background='#e5e7eb'" onmouseout="this.style.background='#f3f4f6'" aria-label="Close"><svg class="bl-x" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg></button>
                 </div>
                 <!-- Scrollable content area -->
                 <div id="breederProfileContent" style="overflow-y:auto;flex:1;-webkit-overflow-scrolling:touch;overscroll-behavior:contain;"></div>
@@ -3131,7 +3137,7 @@ async function renderSavedPosts() {
                     <input type="text" id="reply-text-${c.id}" placeholder="Write a reply…" style="flex:1;padding:6px 10px;border:1.5px solid var(--border-light);border-radius:50px;font-size:12px;outline:none;" onkeypress="if(event.key==='Enter') addSavedCommentReply(${postId},'${c.id}')">
                     <button onclick="addSavedCommentReply(${postId},'${c.id}')" style="background:var(--green-primary);color:white;border:none;border-radius:50px;padding:5px 10px;font-size:11px;font-weight:700;cursor:pointer;">Reply</button>
                   </div>
-                  ${(c.replies||[]).length>0?`<div style="margin-top:6px;margin-left:8px;">${(c.replies||[]).map(r=>`<div style="display:flex;gap:8px;margin-bottom:6px;align-items:flex-start;"><div style="width:22px;height:22px;border-radius:50%;overflow:hidden;flex-shrink:0;background:var(--border-light);display:flex;align-items:center;justify-content:center;font-size:10px;font-weight:700;color:#6b7280;">${r.authorImg?`<img src="${escapeHtml(r.authorImg)}" style="width:100%;height:100%;object-fit:cover;">`:escapeHtml((r.author||'?').charAt(0))}</div><div style="background:#e9f5ee;border-radius:10px;padding:5px 9px;flex:1;"><span style="font-size:11px;font-weight:700;color:var(--green-primary);">${escapeHtml(r.author||'User')}</span><span style="font-size:11px;color:var(--text-secondary);display:block;">${escapeHtml(r.text||'')}</span></div>${savedUser&&String(r.user_id)===String(savedUser.id)?`<button onclick="deleteSavedReply(${postId},'${c.id}','${r.id}')" style="background:none;border:none;cursor:pointer;font-size:10px;color:#ef4444;padding:0;align-self:center;">✕</button>`:''}</div>`).join('')}</div>`:''
+                  ${(c.replies||[]).length>0?`<div style="margin-top:6px;margin-left:8px;">${(c.replies||[]).map(r=>`<div style="display:flex;gap:8px;margin-bottom:6px;align-items:flex-start;"><div style="width:22px;height:22px;border-radius:50%;overflow:hidden;flex-shrink:0;background:var(--border-light);display:flex;align-items:center;justify-content:center;font-size:10px;font-weight:700;color:#6b7280;">${r.authorImg?`<img src="${escapeHtml(r.authorImg)}" style="width:100%;height:100%;object-fit:cover;">`:escapeHtml((r.author||'?').charAt(0))}</div><div style="background:#e9f5ee;border-radius:10px;padding:5px 9px;flex:1;"><span style="font-size:11px;font-weight:700;color:var(--green-primary);">${escapeHtml(r.author||'User')}</span><span style="font-size:11px;color:var(--text-secondary);display:block;">${escapeHtml(r.text||'')}</span></div>${savedUser&&String(r.user_id)===String(savedUser.id)?`<button onclick="deleteSavedReply(${postId},'${c.id}','${r.id}')" style="background:none;border:none;cursor:pointer;font-size:10px;color:#ef4444;padding:0;align-self:center;" aria-label="Delete reply"><svg class="bl-x" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg></button>`:''}</div>`).join('')}</div>`:''
                 }
                 </div>
               </div>`;
@@ -3778,7 +3784,7 @@ function openBPPostDetail(userId, postId, imagesJson) {
     // Build the panel shell
     overlay.innerHTML = `
         <div id="bppdInner" style="display:flex;flex-direction:row;width:96vw;max-width:960px;max-height:94vh;background:var(--surface-white);border-radius:20px;overflow:hidden;position:relative;box-shadow:0 30px 80px rgba(0,0,0,0.5);">
-            <button onclick="document.getElementById('bpPostDetailOverlay').remove(); document.body.style.overflow='';" style="position:absolute;top:10px;right:10px;z-index:10;background:rgba(0,0,0,0.55);border:none;color:white;width:34px;height:34px;border-radius:50%;font-size:20px;cursor:pointer;display:flex;align-items:center;justify-content:center;line-height:1;">×</button>
+            <button onclick="document.getElementById('bpPostDetailOverlay').remove(); document.body.style.overflow='';" style="position:absolute;top:10px;right:10px;z-index:10;background:rgba(0,0,0,0.55);border:none;color:white;width:34px;height:34px;border-radius:50%;font-size:20px;cursor:pointer;display:flex;align-items:center;justify-content:center;line-height:1;" aria-label="Close"><svg class="bl-x" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg></button>
             <!-- Left: media -->
             <div id="bppdMedia" style="flex:1;min-width:0;background:#000;display:flex;align-items:center;justify-content:center;position:relative;max-height:94vh;overflow:hidden;"></div>
             <!-- Right: info + comments -->

@@ -1416,7 +1416,29 @@ body {
 .doc-name {
     font-size: 12px;
     color: var(--text-primary);
+    min-width: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
 }
+
+.document-preview-item { max-width: 100%; }
+/* The × is drawn with two lines so it sits exactly in the middle of the
+   circle (the text character's position depends on the font) */
+.remove-doc-btn { flex-shrink: 0; padding: 0; position: relative; font-size: 0; color: transparent; }
+.remove-doc-btn::before,
+.remove-doc-btn::after {
+    content: '';
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    width: 10px;
+    height: 2px;
+    border-radius: 1px;
+    background: #fff;
+    transform: translate(-50%, -50%) rotate(45deg);
+}
+.remove-doc-btn::after { transform: translate(-50%, -50%) rotate(-45deg); }
 
 .remove-doc-btn {
     background: var(--pass);
@@ -2328,4 +2350,9 @@ body {
 .post-card:hover::before,
 .animal-card:hover::before {
   transform: scaleX(0);
+}
+
+/* Touch screens: document-chip remove button a bit bigger for fingers */
+@media (pointer: coarse), (max-width: 768px) {
+  .remove-doc-btn { width: 28px; height: 28px; }
 }

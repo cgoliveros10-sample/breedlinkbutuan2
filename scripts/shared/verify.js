@@ -104,7 +104,7 @@ window.VerifyUI = {
     function drawChips() {
       chips.innerHTML = files.map((f, i) => `<div class="vapp-file" ${f.preview ? `style="background-image:url('${f.preview}')"` : ''} title="${esc(f.file.name)}">
         ${f.preview ? '' : '<span class="vapp-pdf">PDF</span>'}<span class="vapp-name">${esc(f.file.name)}</span>
-        <button type="button" data-i="${i}" aria-label="Remove ${esc(f.file.name)}">×</button></div>`).join('');
+        <button type="button" data-i="${i}" aria-label="Remove ${esc(f.file.name)}"><svg class="bl-x" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg></button></div>`).join('');
     }
     chips.addEventListener('click', e => {
       const i = e.target.dataset.i; if (i == null) return;

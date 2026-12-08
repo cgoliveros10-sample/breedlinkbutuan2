@@ -1696,13 +1696,35 @@ body {
     min-height: 44px;
   }
 
+  /* Buttons with their own fixed size (icons, round ×, chips): the 44px
+     minimum above would stretch them into tall ovals */
   .message-btn,
   .profile-btn,
   .info-btn,
   .close-details,
   .sp-close-btn,
   .post-menu,
-  .animal-btn {
+  .animal-btn,
+  .hamburger-btn,
+  .mobile-drawer-close,
+  .modal-close,
+  .remove-doc-btn,
+  .match-message-btn,
+  .messages-modal-close,
+  .msg-modal-close,
+  .back-to-list,
+  .chat-action-btn,
+  .toolbar-btn,
+  .send-btn,
+  .close-info-btn,
+  .emoji-btn-item,
+  .search-clear,
+  .bl-search-clear,
+  .password-toggle,
+  .crop-ratio-btn,
+  #cropResetBtn,
+  button:has(> .bl-x),
+  button[style*="height"] {
     min-height: 0;
   }
   
@@ -2299,3 +2321,36 @@ button.vreq-btn:focus-visible{outline:3px solid rgba(46,107,78,.4);outline-offse
 button.vreq-btn:disabled{opacity:.6;cursor:not-allowed;transform:none}
 .vbadge-count{display:inline-block;min-width:18px;padding:0 6px;margin-left:6px;border-radius:50px;background:var(--pass);color:#fff;font-size:11px;font-weight:700;text-align:center;line-height:18px}
 .vbadge-post{margin-top:4px;display:inline-block}
+
+
+/* ===== Close / remove icon (×) =====
+   Drawn as two lines so it sits in the exact middle of its button on every
+   device (a typed × moves with each phone's or computer's font). Takes the
+   button's text color, and its size follows the button's font-size. */
+.bl-x {
+  display: block;
+  width: 1em;
+  height: 1em;
+  margin: auto;
+  flex-shrink: 0;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2.2;
+  stroke-linecap: round;
+  pointer-events: none;
+}
+
+/* Touch screens: small close/toggle buttons keep their look but get an
+   invisible tap area 8px past each edge (about 44px, a fingertip) */
+@media (pointer: coarse), (max-width: 768px) {
+  .msg-modal-close, .mobile-drawer-close { position: relative; }
+  .modal-close::after,
+  .msg-modal-close::after,
+  .mobile-drawer-close::after,
+  .password-toggle::after {
+    content: '';
+    position: absolute;
+    inset: -8px;
+    border-radius: 50%;
+  }
+}

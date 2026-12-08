@@ -92,7 +92,7 @@
 <!-- BreedLink Messages Modal — injected by messages-loader.js -->
 <div class="messages-modal-overlay" id="messagesModalOverlay" style="display:none;">
   <div class="messages-modal">
-    <button class="messages-modal-close" onclick="closeMessagesModal()" aria-label="Close messages window">×</button>
+    <button class="messages-modal-close" onclick="closeMessagesModal()" aria-label="Close messages window"><svg class="bl-x" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg></button>
     <main class="messages-page">
       <aside class="conversations-sidebar" id="conversationsSidebar">
         <div class="sidebar-header">
@@ -102,7 +102,7 @@
           <div class="sidebar-search">
             <span class="search-icon"><svg class="bl-icon" xmlns="http://www.w3.org/2000/svg" width="1.1em" height="1.1em" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="vertical-align:-0.15em;"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg></span>
             <input type="text" id="sidebarSearch" placeholder="Search conversations..." oninput="filterConversations(this.value)">
-            <button class="search-clear" id="searchClear" onclick="clearSearch()" style="display:none;">✕</button>
+            <button class="search-clear" id="searchClear" onclick="clearSearch()" style="display:none;" aria-label="Clear search"><svg class="bl-x" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg></button>
           </div>
           <div class="filter-tabs">
             <button class="filter-tab active" onclick="setFilter('all', this)">All</button>
@@ -138,7 +138,7 @@
             </div>
             <div class="chat-header-actions">
               <button class="chat-action-btn" onclick="viewProfile()" title="View Profile"><svg class="bl-icon" xmlns="http://www.w3.org/2000/svg" width="1.1em" height="1.1em" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="vertical-align:-0.15em;"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg></button>
-              <button class="chat-action-btn" onclick="toggleChatInfo()" title="Info"></button>
+              <button class="chat-action-btn" onclick="toggleChatInfo()" title="Info" aria-label="Chat info"><svg class="bl-icon" xmlns="http://www.w3.org/2000/svg" width="1.1em" height="1.1em" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="vertical-align:-0.15em;"><circle cx="12" cy="12" r="10"/><line x1="12" y1="16" x2="12" y2="12"/><line x1="12" y1="8" x2="12.01" y2="8"/></svg></button>
             </div>
           </div>
           <div class="messages-area" id="messagesArea"></div>
@@ -165,7 +165,7 @@
       </section>
 
       <aside class="chat-info-panel" id="chatInfoPanel" style="display: none;">
-        <button class="close-info-btn" onclick="toggleChatInfo()">✕</button>
+        <button class="close-info-btn" onclick="toggleChatInfo()" aria-label="Close"><svg class="bl-x" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg></button>
         <div class="info-avatar-section">
           <div class="info-avatar" id="infoAvatar"></div>
           <h3 id="infoName">—</h3>
@@ -189,7 +189,7 @@
   <div class="msg-modal-content">
     <div class="msg-modal-header">
       <h3>Start New Conversation</h3>
-      <button class="msg-modal-close" onclick="closeNewChat()">✕</button>
+      <button class="msg-modal-close" onclick="closeNewChat()" aria-label="Close"><svg class="bl-x" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg></button>
     </div>
     <div class="new-chat-search">
       <input type="text" id="newChatSearchInput" placeholder="Search breeders or matches..." oninput="searchNewChatContacts(this.value)">
@@ -203,7 +203,7 @@
   <div class="msg-modal-content small">
     <div class="msg-modal-header">
       <h3>Delete Conversation</h3>
-      <button class="msg-modal-close" onclick="closeDeleteModal()">✕</button>
+      <button class="msg-modal-close" onclick="closeDeleteModal()" aria-label="Close"><svg class="bl-x" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg></button>
     </div>
     <p style="color: var(--text-secondary); margin-bottom: 24px; font-size: 15px;">Are you sure you want to delete this conversation? This cannot be undone.</p>
     <div class="msg-modal-actions">
@@ -218,7 +218,7 @@
 
 <!-- Image Lightbox -->
 <div class="lightbox" id="lightbox" style="display:none;" onclick="closeLightbox()">
-  <button class="lightbox-close" onclick="closeLightbox()">✕</button>
+  <button class="lightbox-close" onclick="closeLightbox()" aria-label="Close"><svg class="bl-x" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg></button>
   <img id="lightboxImg" src="" alt="Preview">
 </div>
 <!-- END BreedLink Messages Modal -->

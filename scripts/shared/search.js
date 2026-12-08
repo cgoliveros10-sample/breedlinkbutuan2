@@ -249,7 +249,7 @@
           border-radius:22px;position:relative;margin:0 auto;
           box-shadow:0 20px 60px rgba(0,0,0,0.35);z-index:1;display:flex;flex-direction:column;">
           <button onclick="closeBreederProfile()" id="breederProfileCloseBtn"
-            style="display:none;position:absolute;top:-9999px;pointer-events:none;visibility:hidden;">×</button>
+            style="display:none;position:absolute;top:-9999px;pointer-events:none;visibility:hidden;" aria-label="Close"><svg class="bl-x" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg></button>
           <div style="background:#fff;border-radius:22px;overflow-y:auto;overflow-x:hidden;
             -webkit-overflow-scrolling:touch;overscroll-behavior:contain;flex:1;min-height:0;">
             <div id="ownerProfileBody" style="border-radius:22px;overflow:hidden;min-width:0;"></div>
@@ -308,7 +308,7 @@
       <div class="bl-search-bar" id="blSearchBar" role="search" aria-label="Search">
         <span class="bl-search-icon"><svg class="bl-icon" xmlns="http://www.w3.org/2000/svg" width="1.1em" height="1.1em" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="vertical-align:-0.15em;"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg></span>
         <input type="text" id="blSearchInput" placeholder="Search by name or username…" autocomplete="off" aria-label="Search breeders">
-        <button class="bl-search-clear" id="blSearchClear" aria-label="Clear search">✕</button>
+        <button class="bl-search-clear" id="blSearchClear" aria-label="Clear search"><svg class="bl-x" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg></button>
       </div>
       <div class="bl-search-results" id="blSearchResults" role="listbox"></div>
     `;
