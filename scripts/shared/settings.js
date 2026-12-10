@@ -453,7 +453,7 @@
 
   // ── Account type ────────────────────────────────────────────────────────────
   // Breeder ⇄ Pet Lover switch instantly. Veterinarian needs an application
-  // with licence documents (VerifyUI.vetApplicationForm); the account becomes
+  // with license documents (VerifyUI.vetApplicationForm); the account becomes
   // a vet account once a clinic or BreedLink admin approves it.
   const ACCT_LABEL = { breeder: 'Breeder', enthusiast: 'Pet Lover', vet: 'Veterinarian' };
   let _acct = null;
@@ -508,7 +508,7 @@
         action.innerHTML = '<div class="sp-acct-note">Open Settings from your profile or the Breeders page to apply as a vet.</div>';
         return;
       }
-      action.innerHTML = '<div class="sp-acct-note">Send your licence and clinic details. Your account switches to Veterinarian once it\'s approved.</div><div id="sp-vet-form"></div>';
+      action.innerHTML = '<div class="sp-acct-note">Send your license and clinic details. Your account switches to Veterinarian once it\'s approved.</div><div id="sp-vet-form"></div>';
       VerifyUI.vetApplicationForm(document.getElementById('sp-vet-form'), {
         classes: { input: 'sp-input', label: 'sp-label', btn: 'sp-btn sp-btn-primary' },
         onSubmitted: function (r) {
@@ -1024,7 +1024,7 @@
 
   window.settingsCancelDeletion = async function () {
     const btn = document.querySelector('.sp-btn-cancel-delete');
-    btn.disabled = true; btn.textContent = 'Cancelling...';
+    btn.disabled = true; btn.textContent = 'Canceling...';
     clearStatus('sp-cancel-status');
     try {
       const { data: { user } } = await window.supabase.auth.getUser();
@@ -1034,7 +1034,7 @@
         .update({ deletion_requested_at: null, deletion_deadline: null, is_deleted: false })
         .eq('id', user.id);
       if (error) throw error;
-      setStatus('sp-cancel-status', 'Deletion cancelled. Your account is safe!', 'success');
+      setStatus('sp-cancel-status', 'Deletion canceled. Your account is safe!', 'success');
       setTimeout(() => { showNormalDeleteArea(); clearStatus('sp-cancel-status'); }, 1800);
     } catch (err) {
       setStatus('sp-cancel-status', '' + (err.message || 'Failed to cancel. Try again.'), 'error');
