@@ -764,7 +764,7 @@ function updateInfoPanel(contact) {
 function viewProfile() {
   if (!MessagesApp.activeId) return;
   const userId = MessagesApp.activeId;
-  const isMessagesPage = window.location.pathname.split('/').pop() === 'messages.html';
+  const isMessagesPage = window.location.pathname.split('/').pop().replace(/\.html$/, '') === 'messages';
 
   if (isMessagesPage) {
     // On messages.html, navigate directly — no modal to close.
@@ -898,7 +898,7 @@ function closeMessagesModal() {
 
   // On messages.html the modal IS the page — closing it would leave a blank
   // screen. Redirect to the home page instead.
-  const isMessagesPage = window.location.pathname.split('/').pop() === 'messages.html';
+  const isMessagesPage = window.location.pathname.split('/').pop().replace(/\.html$/, '') === 'messages';
   if (isMessagesPage) {
     MessagesApp.stopPolling();
     window.location.href = '../index.html';
@@ -992,7 +992,7 @@ function _messagesInit() {
   const overlay = document.getElementById('messagesModalOverlay');
   if (overlay) overlay.addEventListener('click', function(e) { if (e.target === this) closeMessagesModal(); });
 
-  if (window.location.pathname.split('/').pop() === 'messages.html') openMessagesModal();
+  if (window.location.pathname.split('/').pop().replace(/\.html$/, '') === 'messages') openMessagesModal();
 
   const params = new URLSearchParams(window.location.search);
   const openId = params.get('open');

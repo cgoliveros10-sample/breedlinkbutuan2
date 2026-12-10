@@ -239,7 +239,7 @@
     if (document.querySelector('script[data-bl-messages-js]')) return;
     // messages.html already has the overlay in its static HTML and loads
     // messages.js directly — injecting it again would run _messagesInit twice.
-    if (window.location.pathname.split('/').pop() === 'messages.html') return;
+    if (window.location.pathname.split('/').pop().replace(/\.html$/, '') === 'messages') return;
     const script = document.createElement('script');
     script.src = prefix + 'scripts/pages/messages.js';
     script.setAttribute('data-bl-messages-js', '1');
@@ -255,7 +255,7 @@
   --------------------------------------------------- */
   function startNavBadgePoller() {
     // Don't run on messages.html — the full system handles it there.
-    if (window.location.pathname.split('/').pop() === 'messages.html') return;
+    if (window.location.pathname.split('/').pop().replace(/\.html$/, '') === 'messages') return;
 
     async function refreshBadge() {
       try {
