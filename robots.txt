@@ -2,9 +2,13 @@ User-agent: *
 Allow: /
 # Only private, per-user pages are excluded. Login / sign-up stay crawlable
 # so search engines and safe-browsing scanners can see the full site.
-Disallow: /pages/verify-otp.html
-Disallow: /pages/email-action.html
-Disallow: /pages/messages.html
-Disallow: /pages/profile.html
+Disallow: /verify-otp
+Disallow: /pages/verify-otp
+Disallow: /email-action
+Disallow: /pages/email-action
+Disallow: /messages
+Disallow: /pages/messages
+Disallow: /profile
+Disallow: /pages/profile
 
-Sitemap: https://breedlinkbutuan2.vercel.app/sitemap.xml
+Sitemap: https://breedlinkbutuan.site/sitemap.xml
