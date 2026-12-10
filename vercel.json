@@ -9,54 +9,35 @@
       "permanent": true
     },
     {
-      "source": "/login",
-      "destination": "/pages/login",
-      "permanent": false
+      "source": "/pages/:page(about|animal|email-action|login|messages|post|privacy|profile|signup|swipe|terms|verify-otp|vet)",
+      "destination": "/:page",
+      "permanent": true
     },
     {
-      "source": "/signup",
-      "destination": "/pages/signup",
-      "permanent": false
+      "source": "/pages/:page(about|animal|email-action|login|messages|post|privacy|profile|signup|swipe|terms|verify-otp|vet).html",
+      "destination": "/:page",
+      "permanent": true
+    },
+    {
+      "source": "/:page(about|animal|email-action|login|messages|post|privacy|profile|signup|swipe|terms|verify-otp|vet).html",
+      "destination": "/:page",
+      "permanent": true
     },
     {
       "source": "/breeders",
-      "destination": "/pages/swipe",
-      "permanent": false
-    },
-    {
-      "source": "/profile",
-      "destination": "/pages/profile",
-      "permanent": false
-    },
-    {
-      "source": "/about",
-      "destination": "/pages/about",
-      "permanent": false
-    },
-    {
-      "source": "/messages",
-      "destination": "/pages/messages",
-      "permanent": false
-    },
-    {
-      "source": "/vet",
-      "destination": "/pages/vet",
+      "destination": "/swipe",
       "permanent": false
     },
     {
       "source": "/vet-panel",
-      "destination": "/pages/vet",
+      "destination": "/vet",
       "permanent": false
-    },
+    }
+  ],
+  "rewrites": [
     {
-      "source": "/privacy",
-      "destination": "/pages/privacy",
-      "permanent": false
-    },
-    {
-      "source": "/terms",
-      "destination": "/pages/terms",
-      "permanent": false
+      "source": "/:page(about|animal|email-action|login|messages|post|privacy|profile|signup|swipe|terms|verify-otp|vet)",
+      "destination": "/pages/:page.html"
     }
   ],
   "headers": [

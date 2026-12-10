@@ -203,7 +203,7 @@ const User = {
                     options: {
                         // emailRedirectTo is not used when OTP mode is active,
                         // but we keep it as fallback for magic-link mode
-                        emailRedirectTo: window.location.origin + window.location.pathname.replace(/\/pages\/.*$/, '/') + 'pages/email-action.html',
+                        emailRedirectTo: window.location.origin + window.location.pathname.replace(/\/pages\/.*$/, '/').replace(/[^\/]*$/, '') + 'pages/email-action.html',
                         data: {
                             name: userData.name,
                             account_type: userData.accountType,
@@ -1225,7 +1225,7 @@ window.AccountSettings = {
         if (!sessionUser) throw new Error('Session expired. Please log in again.');
         const { error } = await window.supabase.auth.updateUser(
             { email: newEmail },
-            { emailRedirectTo: window.location.origin + window.location.pathname.replace(/\/pages\/.*$/, '/') + 'pages/email-action.html' }
+            { emailRedirectTo: window.location.origin + window.location.pathname.replace(/\/pages\/.*$/, '/').replace(/[^\/]*$/, '') + 'pages/email-action.html' }
         );
         if (error) throw error;
         // Optimistically update local profile
