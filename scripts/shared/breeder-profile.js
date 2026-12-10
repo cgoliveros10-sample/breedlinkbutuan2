@@ -139,7 +139,7 @@ function _closeEditCommentModal() {
     if (m) m.style.display = 'none';
 }
 
-// Returns a Promise that resolves with the new text or null if cancelled
+// Returns a Promise that resolves with the new text or null if canceled
 function _showEditCommentModal(currentText) {
     _ensureEditCommentModal();
     const modal = document.getElementById('bpEditCommentModal');

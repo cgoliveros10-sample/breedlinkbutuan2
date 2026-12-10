@@ -93,12 +93,12 @@ function defaultAvatar(name) {
         ? (parts[0][0] + parts[parts.length - 1][0]).toUpperCase()
         : n.slice(0, 2).toUpperCase();
 
-    // Pick a colour from a small palette based on the first char code
-    const colours = ['#2E6B4E','#3B7A57','#1A5276','#6C3483','#784212','#B03A2E','#117864','#1F618D'];
-    const colour = colours[(n.charCodeAt(0) || 0) % colours.length];
+    // Pick a color from a small palette based on the first char code
+    const colors = ['#2E6B4E','#3B7A57','#1A5276','#6C3483','#784212','#B03A2E','#117864','#1F618D'];
+    const color = colors[(n.charCodeAt(0) || 0) % colors.length];
 
     const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="200" height="200" viewBox="0 0 200 200">` +
-        `<circle cx="100" cy="100" r="100" fill="${colour}"/>` +
+        `<circle cx="100" cy="100" r="100" fill="${color}"/>` +
         `<text x="100" y="100" dy="0.35em" text-anchor="middle" ` +
         `font-family="system-ui,sans-serif" font-size="80" font-weight="700" fill="white">${initials}</text>` +
         `</svg>`;

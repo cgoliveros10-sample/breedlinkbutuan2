@@ -25,7 +25,7 @@
   };
   let current;
 
-  // ── Applicant card: photo, profile link, details and licence documents ──
+  // ── Applicant card: photo, profile link, details and license documents ──
   const APPLICANT_COLS = 'id,name,profile_picture,location,bio,license_no,vet_documents,vet_applied_at,created_at,clinic_name,clinic_role,vet_status';
   const initials = n => String(n || '?').trim().split(/\s+/).map(w => w[0]).slice(0, 2).join('').toUpperCase();
   const ago = ts => {
@@ -52,13 +52,13 @@
         <div class="vet-title">${opts.title || esc(p.name)}</div>
         <div class="vet-meta">${opts.subtitle || ''}</div>
         <div class="vet-meta"><a href="profile.html?user=${esc(p.id)}">View ${esc(p.name)}'s profile</a>${p.location ? ' · ' + esc(p.location) : ''}</div>
-        <div class="vet-meta">Licence: <strong>${esc(p.license_no || 'not given')}</strong>${p.vet_applied_at ? ' · Applied ' + ago(p.vet_applied_at) : ''} · Member since ${new Date(p.created_at).toLocaleDateString([], { month: 'short', year: 'numeric' })}</div>
+        <div class="vet-meta">License: <strong>${esc(p.license_no || 'not given')}</strong>${p.vet_applied_at ? ' · Applied ' + ago(p.vet_applied_at) : ''} · Member since ${new Date(p.created_at).toLocaleDateString([], { month: 'short', year: 'numeric' })}</div>
         ${p.bio ? `<div class="vet-meta vet-bio">${esc(p.bio).slice(0, 220)}</div>` : ''}
       </div></div>
       ${docHtml}
       <div class="vet-actions">${opts.buttons}</div></div>`;
   }
-  // Load image thumbnails for licence documents (private bucket → signed URLs).
+  // Load image thumbnails for license documents (private bucket → signed URLs).
   async function hydrateDocs() {
     if (!window.StorageAPI) return;
     await Promise.all([...view.querySelectorAll('.vet-doc.is-img')].map(async b => {
@@ -125,7 +125,7 @@
         : `<div class="vet-avatar vet-avatar-sm vet-avatar-i">${esc(initials(p.name))}</div>`;
       return `<div class="vet-card"><div class="vet-row">${avatar}<div>
         <div class="vet-title"><a class="vet-name-link" href="profile.html?user=${esc(p.id)}">${esc(p.name)}</a>${p.id === me.id ? ' (you)' : ''}</div>
-        <div class="vet-meta"><span class="vet-tag">${roleLabel[p.clinic_role] || 'Vet'}</span>Licence: ${esc(p.license_no || 'not given')}</div></div></div>
+        <div class="vet-meta"><span class="vet-tag">${roleLabel[p.clinic_role] || 'Vet'}</span>License: ${esc(p.license_no || 'not given')}</div></div></div>
         ${btns.length ? `<div class="vet-actions">${btns.join('')}</div>` : ''}</div>`;
     }).join('');
 

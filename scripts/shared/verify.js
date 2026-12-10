@@ -43,7 +43,7 @@ window.VerifyUI = {
 
   /**
    * Vet application form (used by the Vet Panel and Account Settings).
-   * One step: clinic, licence number, licence/ID files. Files upload in
+   * One step: clinic, license number, license/ID files. Files upload in
    * parallel to the private 'documents' bucket, then apply_as_vet runs.
    *   opts.classes  { input, label, btn } to match the host page's design
    *   opts.onSubmitted({ clinic, joining })  called after success
@@ -59,9 +59,9 @@ window.VerifyUI = {
       <input class="${cls.input}" id="${id}-clinic" list="${id}-list" placeholder="Search or type your clinic name" autocomplete="off" maxlength="120">
       <datalist id="${id}-list"></datalist>
       <div class="vapp-hint" id="${id}-mode">Pick your clinic to ask to join it, or type a new name to register a clinic.</div>
-      <label class="${cls.label}" for="${id}-lic">Licence number</label>
-      <input class="${cls.input}" id="${id}-lic" placeholder="PRC licence number" maxlength="60" autocomplete="off">
-      <label class="${cls.label}">Licence or ID (photo or PDF)</label>
+      <label class="${cls.label}" for="${id}-lic">License number</label>
+      <input class="${cls.input}" id="${id}-lic" placeholder="PRC license number" maxlength="60" autocomplete="off">
+      <label class="${cls.label}">License or ID (photo or PDF)</label>
       <label class="vapp-drop" id="${id}-drop" for="${id}-files" tabindex="0">
         <strong>+ Add photos or PDF</strong><span>Up to 5 files · 10 MB each · drag &amp; drop works too</span>
       </label>
@@ -120,8 +120,8 @@ window.VerifyUI = {
     go.addEventListener('click', async () => {
       const clinic = clinicIn.value.trim(), lic = licIn.value.trim();
       if (!clinic) { status('Enter your clinic name.', 'error'); clinicIn.focus(); return; }
-      if (!lic) { status('Enter your licence number.', 'error'); licIn.focus(); return; }
-      if (!files.length) { status('Attach a photo or PDF of your licence or ID.', 'error'); return; }
+      if (!lic) { status('Enter your license number.', 'error'); licIn.focus(); return; }
+      if (!files.length) { status('Attach a photo or PDF of your license or ID.', 'error'); return; }
       if (!window.StorageAPI) { status('Uploads are not available on this page. Please open your profile page and try again.', 'error'); return; }
       const label = go.textContent;
       go.disabled = true;
