@@ -37,7 +37,7 @@
   "rewrites": [
     {
       "source": "/:page(about|animal|email-action|login|messages|post|privacy|profile|signup|swipe|terms|verify-otp|vet)",
-      "destination": "/pages/:page.html"
+      "destination": "/pages/:page"
     }
   ],
   "headers": [
