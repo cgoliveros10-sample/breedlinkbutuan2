@@ -964,7 +964,7 @@ function handleLogout() {
 }
 
 function protectSwipePage() {
-    if (!window.location.pathname.includes('swipe.html')) return true;
+    if (!window.location.pathname.includes('/swipe')) return true;
     if (!User.isAuthenticated()) {
         sessionStorage.setItem('redirectAfterLogin', 'swipe.html');
         window.location.href = 'login.html';
@@ -1062,11 +1062,11 @@ function copyToClipboard(text) {
 document.addEventListener('DOMContentLoaded', async function() {
     await initNavigation();
     
-    if (window.location.pathname.includes('login.html')) {
+    if (window.location.pathname.includes('/login')) {
         autoFillRememberedEmail();
     }
     
-    if (window.location.pathname.includes('swipe.html')) {
+    if (window.location.pathname.includes('/swipe')) {
         protectSwipePage();
     }
 });

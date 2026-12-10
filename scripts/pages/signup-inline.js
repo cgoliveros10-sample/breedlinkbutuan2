@@ -314,7 +314,7 @@ var currentStep = 1;
       btn.disabled = true;
       btn.textContent = 'Sending...';
       try {
-        var confirmUrl = window.location.origin + window.location.pathname.replace('signup.html','') + 'email-action.html';
+        var confirmUrl = window.location.origin + window.location.pathname.replace(/signup(\.html)?$/, '') + 'email-action.html';
         const { error } = await window.supabase.auth.resend({ type: 'signup', email: email, options: { emailRedirectTo: confirmUrl } });
         if (error) throw error;
         var msg = document.getElementById('ceResendMsg');

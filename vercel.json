@@ -1,11 +1,62 @@
 {
   "buildCommand": "node scripts/inject-env.js",
   "outputDirectory": ".",
+  "cleanUrls": true,
   "redirects": [
     {
       "source": "/index.html",
       "destination": "/",
       "permanent": true
+    },
+    {
+      "source": "/login",
+      "destination": "/pages/login",
+      "permanent": false
+    },
+    {
+      "source": "/signup",
+      "destination": "/pages/signup",
+      "permanent": false
+    },
+    {
+      "source": "/breeders",
+      "destination": "/pages/swipe",
+      "permanent": false
+    },
+    {
+      "source": "/profile",
+      "destination": "/pages/profile",
+      "permanent": false
+    },
+    {
+      "source": "/about",
+      "destination": "/pages/about",
+      "permanent": false
+    },
+    {
+      "source": "/messages",
+      "destination": "/pages/messages",
+      "permanent": false
+    },
+    {
+      "source": "/vet",
+      "destination": "/pages/vet",
+      "permanent": false
+    },
+    {
+      "source": "/vet-panel",
+      "destination": "/pages/vet",
+      "permanent": false
+    },
+    {
+      "source": "/privacy",
+      "destination": "/pages/privacy",
+      "permanent": false
+    },
+    {
+      "source": "/terms",
+      "destination": "/pages/terms",
+      "permanent": false
     }
   ],
   "headers": [
