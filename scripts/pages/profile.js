@@ -97,7 +97,7 @@ function renderPostImagePreview(container, input) {
         img.style.cssText = `width:100%;height:${count === 1 ? 'auto' : '180px'};object-fit:${count === 1 ? 'contain' : 'cover'};display:block;max-height:${count === 1 ? '380px' : '220px'};background:#000;`;
 
         const removeBtn = document.createElement('button');
-        removeBtn.innerHTML = '×';
+        removeBtn.innerHTML = '<svg class="bl-x" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg>';
         removeBtn.title = 'Remove';
         removeBtn.style.cssText = 'position:absolute;top:6px;right:6px;width:26px;height:26px;border-radius:50%;background:rgba(0,0,0,0.65);color:white;border:none;cursor:pointer;font-size:16px;display:flex;align-items:center;justify-content:center;line-height:1;transition:background .2s;';
         removeBtn.onmouseover = () => removeBtn.style.background = 'rgba(220,38,38,0.85)';
@@ -149,14 +149,20 @@ function previewAnimalDocuments(input, containerId) {
     pendingAnimalDocuments = Array.from(input.files);
     container.innerHTML = '';
     
-    pendingAnimalDocuments.forEach((file, index) => {
+    pendingAnimalDocuments.forEach(file => {
         const docDiv = document.createElement('div');
         docDiv.className = 'document-preview-item';
         docDiv.innerHTML = `
             <div class="doc-icon"></div>
             <div class="doc-name">${escapeHtml(file.name)}</div>
-            <button class="remove-doc-btn" onclick="this.parentElement.remove(); pendingAnimalDocuments.splice(${index}, 1)">×</button>
+            <button type="button" class="remove-doc-btn" aria-label="Remove ${escapeHtml(file.name)}">×</button>
         `;
+        // Remove this exact file (positions shift after each removal)
+        docDiv.querySelector('.remove-doc-btn').addEventListener('click', e => {
+            e.stopPropagation(); // don't reopen the file picker behind it
+            docDiv.remove();
+            pendingAnimalDocuments = pendingAnimalDocuments.filter(f => f !== file);
+        });
         container.appendChild(docDiv);
     });
 }
@@ -492,14 +498,14 @@ function renderPosts() {
                 <span style="font-size:11px;color:var(--text-muted);cursor:pointer;" onclick="openPostDetail(${post.id})">View all comments</span>
             </div>
             <div class="post-actions">
-                <button class="${post.liked ? 'liked' : ''}" onclick="toggleLike(${post.id})">
+                <button class="bl-post-btn ${post.liked ? 'liked' : ''}" onclick="toggleLike(${post.id})">
                     ${post.liked ? 'Liked' : 'Like'}
                 </button>
-                <button onclick="openPostDetail(${post.id})">Comment</button>
-                <button class="${post.saved ? 'saved' : ''}" onclick="toggleSave(${post.id})">
+                <button class="bl-post-btn" onclick="openPostDetail(${post.id})">Comment</button>
+                <button class="bl-post-btn ${post.saved ? 'saved' : ''}" onclick="toggleSave(${post.id})">
                     ${post.saved ? 'Saved' : 'Save'}
                 </button>
-                <button onclick="sharePost(${post.id})">Share</button>
+                <button class="bl-post-btn" onclick="sharePost(${post.id})">Share</button>
             </div>
         </div>`;
     }).join('');
@@ -524,6 +530,7 @@ function renderAnimals() {
                     <button class="animal-btn view-btn" onclick="viewAnimal(${animal.id})">${BL_ICON.eye()}</button>
                     <button class="animal-btn edit-btn" onclick="editAnimal(${animal.id})">${BL_ICON.edit()}</button>
                     <button class="animal-btn delete-btn" onclick="deleteAnimal(${animal.id})">${BL_ICON.trash()}</button>
+                    <button class="animal-btn share-btn" title="Share" aria-label="Share ${escapeHtml(animal.name)}" onclick="shareAnimal(${Number(animal.id)}, ${escapeHtml(JSON.stringify(String(animal.name || '')))})"><svg class="bl-icon" xmlns="http://www.w3.org/2000/svg" width="1.1em" height="1.1em" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="vertical-align:-0.15em;"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><line x1="8.59" y1="13.51" x2="15.42" y2="17.49"/><line x1="15.41" y1="6.51" x2="8.59" y2="10.49"/></svg></button>
                 </div>
             <div class="animal-info">
                 <div class="animal-name">${escapeHtml(animal.name)}</div>
@@ -714,23 +721,8 @@ async function addComment(postId, overrideText) {
     if (text) {
         const post = posts.find(p => String(p.id) === String(postId));
         if (post) {
-            const newComment = {
-                id: Date.now(),
-                user_id: currentUserId,
-                author: profileData.name,
-                authorImg: profileData.profileImg,
-                text: text,
-                time: new Date().toISOString(),
-                created_at: new Date().toISOString(),
-                likes: 0,
-                likedBy: [],
-                replies: []
-            };
-            
-            const updatedComments = [...(post.comments || []), newComment];
-            
             try {
-                await updatePostPublic(postId, { comments: updatedComments });
+                const updatedComments = await BLComments.add(postId, text);
                 post.comments = updatedComments;
                 renderPosts();
                 showToast('Comment added!');
@@ -776,7 +768,7 @@ async function savePostEdit() {
 }
 
 async function deleteCurrentPost() {
-    if (confirm('Are you sure you want to delete this post?')) {
+    if (await BLDialog.confirm('Are you sure you want to delete this post?', { danger: true, okText: 'Delete' })) {
         try {
             await deletePostFromSupabase(currentPostId);
             posts = posts.filter(p => p.id !== currentPostId);
@@ -795,20 +787,7 @@ function focusComment(postId) {
 }
 
 function sharePost(postId) {
-    const shareUrl = window.location.origin + window.location.pathname + '?post=' + postId;
-    if (navigator.share) {
-        navigator.share({ title: 'BreedLink Post', url: shareUrl }).then(() => {}, () => {
-            navigator.clipboard.writeText(shareUrl).then(
-                () => showToast('Link copied!'),
-                () => showToast('Post link: ' + shareUrl)
-            );
-        });
-    } else {
-        navigator.clipboard.writeText(shareUrl).then(
-            () => showToast('Link copied to clipboard!'),
-            () => showToast('Post link: ' + shareUrl)
-        );
-    }
+    window.sharePostLink(postId);
 }
 
 function editComment(postId, commentId, currentText) {
@@ -824,17 +803,8 @@ async function saveCommentEdit() {
     if (newText && newText.value.trim()) {
         const post = posts.find(p => p.id === currentComment.postId);
         if (post) {
-            const updatedComments = (post.comments || []).map(c => {
-                if (c.id === currentComment.commentId) {
-                    const editHistory = c.editHistory || [];
-                    editHistory.push({ text: c.text, editedAt: new Date().toISOString() });
-                    return { ...c, text: newText.value.trim(), edited: true, editedAt: new Date().toISOString(), editHistory };
-                }
-                return c;
-            });
-            
             try {
-                await updatePostPublic(currentComment.postId, { comments: updatedComments });
+                const updatedComments = await BLComments.edit(currentComment.postId, currentComment.commentId, newText.value);
                 post.comments = updatedComments;
                 renderPosts();
                 showToast('Comment updated');
@@ -854,13 +824,12 @@ async function showCommentEditHistory(postId, commentId) {
     let post = posts.find(p => String(p.id) === String(postId));
     let c;
     if (post) {
-        c = (post.comments || []).find(cm => String(cm.id) === String(commentId));
+        c = BLComments.find(post.comments, commentId);
     }
     // If not found locally (e.g. bppd context), fetch from Supabase
     if (!c) {
         try {
-            const { data } = await window.supabase.from('posts').select('comments').eq('id', postId).single();
-            c = (data?.comments || []).find(cm => String(cm.id) === String(commentId));
+            c = BLComments.find(await BLComments.refresh(postId), commentId);
         } catch(e) {}
     }
     if (!c || !c.editHistory || !c.editHistory.length) { showToast('No edit history found'); return; }
@@ -870,7 +839,7 @@ async function showCommentEditHistory(postId, commentId) {
         <div style="background:#fff;border-radius:20px;max-width:420px;width:100%;max-height:80vh;display:flex;flex-direction:column;overflow:hidden;box-shadow:0 20px 60px rgba(0,0,0,0.4);">
             <div style="display:flex;align-items:center;justify-content:space-between;padding:16px 18px;border-bottom:1px solid #f3f4f6;flex-shrink:0;">
                 <h3 style="margin:0;font-size:16px;font-weight:800;color:#111827;">Edit History</h3>
-                <button onclick="this.closest('[style*=fixed]').remove()" style="background:#f3f4f6;border:none;width:34px;height:34px;border-radius:50%;font-size:18px;cursor:pointer;color:#6b7280;display:flex;align-items:center;justify-content:center;">×</button>
+                <button onclick="this.closest('[style*=fixed]').remove()" style="background:#f3f4f6;border:none;width:34px;height:34px;border-radius:50%;font-size:18px;cursor:pointer;color:#6b7280;display:flex;align-items:center;justify-content:center;" aria-label="Close"><svg class="bl-x" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg></button>
             </div>
             <div style="overflow-y:auto;padding:14px 18px;display:flex;flex-direction:column;gap:10px;">
                 ${c.editHistory.map((h, i) => `
@@ -889,12 +858,11 @@ async function showCommentEditHistory(postId, commentId) {
 }
 
 async function deleteComment(postId, commentId) {
-    if (confirm('Delete this comment?')) {
+    if (await BLDialog.confirm('Delete this comment?', { danger: true, okText: 'Delete' })) {
         const post = posts.find(p => p.id === postId);
         if (post) {
-            const updatedComments = (post.comments || []).filter(c => c.id !== commentId);
             try {
-                await updatePostPublic(postId, { comments: updatedComments });
+                const updatedComments = await BLComments.remove(postId, commentId);
                 post.comments = updatedComments;
                 renderPosts();
                 showToast('Comment deleted');
@@ -1026,7 +994,7 @@ async function saveAnimal() {
 }
 
 async function deleteAnimal(id) {
-    if (confirm('Are you sure you want to remove this animal?')) {
+    if (await BLDialog.confirm('Are you sure you want to remove this animal?', { danger: true, okText: 'Remove' })) {
         try {
             const { error } = await window.supabase
                 .from('animals')
@@ -1102,6 +1070,7 @@ function viewAnimal(animalId) {
             ` : ''}
             <div class="view-modal-actions">
                 <button class="btn-close-view" onclick="closeModal('viewAnimalModal')">Close</button>
+                <button class="btn-close-view" onclick="shareAnimal(${Number(animal.id)}, ${escapeHtml(JSON.stringify(String(animal.name || '')))})">Share</button>
                 ${isEditMode ? `<button class="btn-edit" onclick="closeModal('viewAnimalModal'); editAnimal(${animal.id})">Edit Animal</button>` : `<button class="btn-edit" onclick="closeModal('viewAnimalModal'); editAnimal(${animal.id})">Edit Animal</button>`}
             </div>
         </div>
@@ -1231,7 +1200,7 @@ function editAnimal(animalId) {
                 ${animal.health_documents.map((doc, idx) => `
                     <div style="display:inline-flex;align-items:center;gap:6px;padding:6px 12px;background:var(--green-light);color:var(--green-primary);border-radius:50px;font-size:12px;font-weight:600;border:1px solid var(--green-primary);">
                         ${escapeHtml(doc.name || 'Document')}
-                        <button onclick="removeAnimalDoc(${animalId}, ${idx})" style="background:none;border:none;color:#d64242;cursor:pointer;font-size:14px;padding:0;line-height:1;" title="Remove">×</button>
+                        <button onclick="removeAnimalDoc(${animalId}, ${idx})" style="background:none;border:none;color:#d64242;cursor:pointer;font-size:14px;padding:0;line-height:1;" title="Remove" aria-label="Remove document"><svg class="bl-x" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg></button>
                     </div>
                 `).join('')}
             </div>` : '<p style="font-size:12px;color:var(--text-muted);margin-bottom:8px;">No documents yet.</p>'}
@@ -1529,8 +1498,10 @@ async function saveContact() {
     const location = document.getElementById('contactLocationInput')?.value.trim();
     const address = (document.getElementById('contactAddressInput')?.value || '').trim().slice(0, 150);
 
-    if (!email || !phone || !location) {
-        showToast('Please fill in email, phone and location (address is optional)', 'error');
+    // Only email is required; phone and location can be filled in one at a time
+    if (!email) {
+        showToast('Please enter an email', 'error');
+        document.getElementById('contactEmailInput')?.focus();
         return;
     }
 
@@ -1716,7 +1687,7 @@ async function openMyReviewsPanel() {
           <div style="max-width:500px;width:100%;background:#fff;border-radius:22px;position:relative;margin:20px auto;box-shadow:0 20px 60px rgba(0,0,0,0.3);z-index:1;overflow:hidden;">
             <div style="display:flex;align-items:center;justify-content:space-between;padding:18px 20px 12px;border-bottom:1px solid var(--border-light);">
               <h3 style="margin:0;font-size:17px;font-weight:800;color:var(--text-primary);">My Reviews</h3>
-              <button onclick="closeMyReviewsPanel()" style="background:#f3f4f6;border:none;width:34px;height:34px;border-radius:50%;font-size:18px;cursor:pointer;color:var(--text-muted);display:flex;align-items:center;justify-content:center;line-height:1;">×</button>
+              <button onclick="closeMyReviewsPanel()" style="background:#f3f4f6;border:none;width:34px;height:34px;border-radius:50%;font-size:18px;cursor:pointer;color:var(--text-muted);display:flex;align-items:center;justify-content:center;line-height:1;" aria-label="Close"><svg class="bl-x" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg></button>
             </div>
             <div id="myReviewsListHeader" style="padding:12px 18px 0;"></div>
             <div id="myReviewsFilterBar" style="padding:0 18px;"></div>
@@ -1923,7 +1894,7 @@ function showBioModal() {
         modal.style.display = 'flex';
         modal.innerHTML = `
             <div class="modal-content" style="max-width: 500px;">
-                <button class="modal-close" onclick="this.closest('.modal').remove(); document.body.style.overflow = '';">×</button>
+                <button class="modal-close" onclick="this.closest('.modal').remove(); document.body.style.overflow = '';" aria-label="Close"><svg class="bl-x" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg></button>
                 <h3>About Me</h3>
                 <div style="line-height: 1.8; color: var(--text-primary);">${bioContent.innerHTML}</div>
                 <div class="modal-buttons" style="margin-top: 20px;">
@@ -1987,7 +1958,11 @@ async function loadMessages(contactId) {
             .order('created_at', { ascending: true });
         
         if (error) throw error;
-        
+
+        // Decrypt end-to-end encrypted texts (scripts/shared/crypto.js)
+        const blc = window.BLCryptoReady ? await window.BLCryptoReady : null;
+        if (blc && blc.supported) await blc.decryptRows(data || [], currentUserId);
+
         messengerMessages[contactId] = (data || []).map(msg => ({
             id: msg.id,
             sender: msg.sender_id === currentUserId ? 'me' : 'them',
@@ -2022,12 +1997,23 @@ async function sendMessageToApi(contactId, text, file) {
 
 async function saveMessage(contactId, text, imageUrl) {
     try {
+        // Encrypt end-to-end when both people have keys (scripts/shared/crypto.js)
+        let storedText = text || '';
+        const blc = window.BLCryptoReady ? await window.BLCryptoReady : null;
+        if (storedText && blc && blc.supported) {
+            if (!(await blc.ensureKey(currentUserId, { prompt: true }))) {
+                showToast('Unlock secure messages to send');
+                return;
+            }
+            storedText = (await blc.encryptFor(currentUserId, contactId, storedText)) || storedText;
+        }
+
         const { data, error } = await window.supabase
             .from('messages')
             .insert({
                 sender_id: currentUserId,
                 receiver_id: contactId,
-                text: text || '',
+                text: storedText,
                 image_url: imageUrl,
                 is_read: false
             })
@@ -2081,8 +2067,8 @@ function renderContactsList() {
     }
     
     container.innerHTML = messengerContacts.map(contact => `
-        <div class="contact-item" onclick="startChat(${contact.id})">
-            <img src="${contact.avatar}" alt="${contact.name}" onerror="this.src=defaultAvatar(this.alt||'User')">
+        <div class="contact-item" onclick="startChat('${escapeHtml(String(contact.id))}')">
+            <img src="${escapeHtml(contact.avatar || '')}" alt="${escapeHtml(contact.name)}" onerror="this.src=defaultAvatar(this.alt||'User')">
             <div class="contact-info">
                 <div class="contact-name">${escapeHtml(contact.name)}</div>
                 <div class="contact-preview">${escapeHtml(contact.lastMessage) || 'Start a conversation'}</div>
@@ -2132,7 +2118,7 @@ function renderMessages(contactId) {
             if (msg.image) {
                 return `
                     <div class="message ${msg.sender === 'me' ? 'sent' : 'received'}">
-                        <div class="message-bubble"><img src="${msg.image}" style="max-width: 200px; border-radius: 12px;" onclick="openLightbox('${msg.image}')"></div>
+                        <div class="message-bubble"><img data-bucket="messages" data-private-src="${escapeHtml(msg.image)}" alt="Image" style="max-width: 200px; border-radius: 12px;" onclick="if(this.src)openLightbox(this.src)"></div>
                     </div>
                 `;
             }
@@ -2142,6 +2128,7 @@ function renderMessages(contactId) {
                 </div>
             `;
         }).join('');
+        if (window.StorageAPI) StorageAPI.hydratePrivateImages(container);
     }
     container.scrollTop = container.scrollHeight;
 }
@@ -2182,8 +2169,8 @@ function searchContacts(query) {
     }
     
     container.innerHTML = filtered.map(contact => `
-        <div class="contact-item" onclick="startChat(${contact.id})">
-            <img src="${contact.avatar}" alt="${contact.name}">
+        <div class="contact-item" onclick="startChat('${escapeHtml(String(contact.id))}')">
+            <img src="${escapeHtml(contact.avatar || '')}" alt="${escapeHtml(contact.name)}">
             <div class="contact-info">
                 <div class="contact-name">${escapeHtml(contact.name)}</div>
                 <div class="contact-preview">${escapeHtml(contact.lastMessage)}</div>
@@ -2343,22 +2330,8 @@ async function toggleDetailCommentLike(postId, commentId) {
     if (!user) { showToast('Please sign in', 'error'); return; }
     let post = posts.find(p => String(p.id) === String(postId));
     if (!post) return;
-    const comments = post.comments || [];
-    const idx = comments.findIndex(c => String(c.id) === String(commentId));
-    if (idx === -1) return;
-    const c = comments[idx];
-    const likedBy = c.likedBy || [];
-    if (likedBy.includes(user.id)) {
-        c.likedBy = likedBy.filter(id => id !== user.id);
-        c.likes = Math.max(0, (c.likes || 1) - 1);
-    } else {
-        c.likedBy = [...likedBy, user.id];
-        c.likes = (c.likes || 0) + 1;
-    }
-    comments[idx] = c;
-    post.comments = comments;
     try {
-        await updatePostPublic(postId, { comments });
+        post.comments = await BLComments.toggleLike(postId, commentId);
         const sideEl = document.getElementById('postDetailSide');
         if (sideEl) _renderPostDetailSide(sideEl, post);
     } catch(err) { console.error('toggleDetailCommentLike error:', err); }
@@ -2384,21 +2357,8 @@ async function postDetailReply(postId, commentId) {
     if (!text) return;
     let post = posts.find(p => String(p.id) === String(postId));
     if (!post) return;
-    const comments = post.comments || [];
-    const idx = comments.findIndex(c => String(c.id) === String(commentId));
-    if (idx === -1) return;
-    const reply = {
-        id: Date.now(),
-        user_id: user.id,
-        author: profileData.name || user.email,
-        authorImg: profileData.profileImg || '',
-        text,
-        created_at: new Date().toISOString()
-    };
-    comments[idx].replies = [...(comments[idx].replies || []), reply];
-    post.comments = comments;
     try {
-        await updatePostPublic(postId, { comments });
+        post.comments = await BLComments.add(postId, text, commentId);
         inp.value = '';
         showToast('Reply added!');
         const sideEl = document.getElementById('postDetailSide');
@@ -2409,12 +2369,11 @@ async function postDetailReply(postId, commentId) {
 async function deleteDetailComment(postId, commentId) {
     const user = User.getUser();
     if (!user) return;
-    if (!confirm('Delete this comment?')) return;
+    if (!(await BLDialog.confirm('Delete this comment?', { danger: true, okText: 'Delete' }))) return;
     let post = posts.find(p => String(p.id) === String(postId));
     if (!post) return;
-    post.comments = (post.comments || []).filter(c => String(c.id) !== String(commentId));
     try {
-        await updatePostPublic(postId, { comments: post.comments });
+        post.comments = await BLComments.remove(postId, commentId);
         showToast('Comment deleted');
         const sideEl = document.getElementById('postDetailSide');
         if (sideEl) _renderPostDetailSide(sideEl, post);
@@ -2704,7 +2663,7 @@ async function _legacyOpenBreederProfile(userId) {
                 <!-- Sticky header with close button — never scrolls away -->
                 <div style="display:flex;align-items:center;justify-content:space-between;padding:14px 18px;border-bottom:1px solid var(--border-light);flex-shrink:0;background:var(--surface-white);z-index:2;">
                     <span style="font-weight:700;font-size:15px;color:var(--text-primary);">Breeder Profile</span>
-                    <button onclick="_legacyCloseBreederProfile()" style="background:#f3f4f6;border:none;font-size:20px;cursor:pointer;color:var(--text-muted);border-radius:50%;width:34px;height:34px;display:flex;align-items:center;justify-content:center;transition:background .2s;" onmouseover="this.style.background='#e5e7eb'" onmouseout="this.style.background='#f3f4f6'">×</button>
+                    <button onclick="_legacyCloseBreederProfile()" style="background:#f3f4f6;border:none;font-size:20px;cursor:pointer;color:var(--text-muted);border-radius:50%;width:34px;height:34px;display:flex;align-items:center;justify-content:center;transition:background .2s;" onmouseover="this.style.background='#e5e7eb'" onmouseout="this.style.background='#f3f4f6'" aria-label="Close"><svg class="bl-x" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg></button>
                 </div>
                 <!-- Scrollable content area -->
                 <div id="breederProfileContent" style="overflow-y:auto;flex:1;-webkit-overflow-scrolling:touch;overscroll-behavior:contain;"></div>
@@ -3045,18 +3004,7 @@ async function addBreederPostComment(userId, postId, overrideText) {
     const user = User.getUser();
     if (!user) { showToast('Please sign in to comment', 'error'); return; }
     try {
-        const { data: postData } = await window.supabase.from('posts').select('*').eq('id', postId).single();
-        if (!postData) { showToast('Post not found', 'error'); return; }
-        const newComment = {
-            id: Date.now(),
-            user_id: user.id,
-            author: profileData.name || user.email,
-            authorImg: profileData.profileImg || '',
-            text: text,
-            created_at: new Date().toISOString()
-        };
-        const updatedComments = [...(postData.comments || []), newComment];
-        await updatePostPublic(postId, { comments: updatedComments });
+        await BLComments.add(postId, text);
         if (input) input.value = '';
         showToast('Comment added!');
         if (!overrideText) openBreederProfile(userId); // only re-render modal if not from detail panel
@@ -3189,7 +3137,7 @@ async function renderSavedPosts() {
                     <input type="text" id="reply-text-${c.id}" placeholder="Write a reply…" style="flex:1;padding:6px 10px;border:1.5px solid var(--border-light);border-radius:50px;font-size:12px;outline:none;" onkeypress="if(event.key==='Enter') addSavedCommentReply(${postId},'${c.id}')">
                     <button onclick="addSavedCommentReply(${postId},'${c.id}')" style="background:var(--green-primary);color:white;border:none;border-radius:50px;padding:5px 10px;font-size:11px;font-weight:700;cursor:pointer;">Reply</button>
                   </div>
-                  ${(c.replies||[]).length>0?`<div style="margin-top:6px;margin-left:8px;">${(c.replies||[]).map(r=>`<div style="display:flex;gap:8px;margin-bottom:6px;align-items:flex-start;"><div style="width:22px;height:22px;border-radius:50%;overflow:hidden;flex-shrink:0;background:var(--border-light);display:flex;align-items:center;justify-content:center;font-size:10px;font-weight:700;color:#6b7280;">${r.authorImg?`<img src="${escapeHtml(r.authorImg)}" style="width:100%;height:100%;object-fit:cover;">`:escapeHtml((r.author||'?').charAt(0))}</div><div style="background:#e9f5ee;border-radius:10px;padding:5px 9px;flex:1;"><span style="font-size:11px;font-weight:700;color:var(--green-primary);">${escapeHtml(r.author||'User')}</span><span style="font-size:11px;color:var(--text-secondary);display:block;">${escapeHtml(r.text||'')}</span></div>${savedUser&&String(r.user_id)===String(savedUser.id)?`<button onclick="deleteSavedReply(${postId},'${c.id}','${r.id}')" style="background:none;border:none;cursor:pointer;font-size:10px;color:#ef4444;padding:0;align-self:center;">✕</button>`:''}</div>`).join('')}</div>`:''
+                  ${(c.replies||[]).length>0?`<div style="margin-top:6px;margin-left:8px;">${(c.replies||[]).map(r=>`<div style="display:flex;gap:8px;margin-bottom:6px;align-items:flex-start;"><div style="width:22px;height:22px;border-radius:50%;overflow:hidden;flex-shrink:0;background:var(--border-light);display:flex;align-items:center;justify-content:center;font-size:10px;font-weight:700;color:#6b7280;">${r.authorImg?`<img src="${escapeHtml(r.authorImg)}" style="width:100%;height:100%;object-fit:cover;">`:escapeHtml((r.author||'?').charAt(0))}</div><div style="background:#e9f5ee;border-radius:10px;padding:5px 9px;flex:1;"><span style="font-size:11px;font-weight:700;color:var(--green-primary);">${escapeHtml(r.author||'User')}</span><span style="font-size:11px;color:var(--text-secondary);display:block;">${escapeHtml(r.text||'')}</span></div>${savedUser&&String(r.user_id)===String(savedUser.id)?`<button onclick="deleteSavedReply(${postId},'${c.id}','${r.id}')" style="background:none;border:none;cursor:pointer;font-size:10px;color:#ef4444;padding:0;align-self:center;" aria-label="Delete reply"><svg class="bl-x" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg></button>`:''}</div>`).join('')}</div>`:''
                 }
                 </div>
               </div>`;
@@ -3279,17 +3227,7 @@ async function addSavedPostComment(postId) {
             post = data;
         }
         if (!post) { showToast('Post not found', 'error'); return; }
-        const newComment = {
-            id: Date.now(),
-            user_id: user.id,
-            author: profileData.name || user.email,
-            authorImg: profileData.profileImg || '',
-            text: text,
-            created_at: new Date().toISOString()
-        };
-        const updatedComments = [...(post.comments || []), newComment];
-        await updatePostPublic(postId, { comments: updatedComments });
-        post.comments = updatedComments;
+        post.comments = await BLComments.add(postId, text);
         input.value = '';
         showToast('Comment added!');
         _savedPostsCache = null; // force re-fetch so new comment shows
@@ -3511,22 +3449,7 @@ async function toggleSavedCommentLike(postId, commentId) {
     const user = User.getUser();
     if (!user) { showToast('Please sign in', 'error'); return; }
     try {
-        const { data } = await window.supabase.from('posts').select('comments').eq('id', postId).single();
-        const comments = data?.comments || [];
-        const idx = comments.findIndex(c => String(c.id) === String(commentId));
-        if (idx === -1) return;
-        const c = comments[idx];
-        const likedBy = c.likedBy || [];
-        const alreadyLiked = likedBy.includes(user.id);
-        if (alreadyLiked) {
-            c.likedBy = likedBy.filter(id => id !== user.id);
-            c.likes = Math.max(0, (c.likes || 1) - 1);
-        } else {
-            c.likedBy = [...likedBy, user.id];
-            c.likes = (c.likes || 0) + 1;
-        }
-        comments[idx] = c;
-        await updatePostPublic(postId, { comments });
+        await BLComments.toggleLike(postId, commentId);
         _savedPostsCache = null; // force re-fetch so updated like count shows
         renderSavedPosts();
     } catch(err) { console.error('toggleSavedCommentLike error:', err); }
@@ -3548,20 +3471,7 @@ async function addSavedCommentReply(postId, commentId) {
     const text = inp.value.trim();
     if (!text) return;
     try {
-        const { data } = await window.supabase.from('posts').select('comments').eq('id', postId).single();
-        const comments = data?.comments || [];
-        const idx = comments.findIndex(c => String(c.id) === String(commentId));
-        if (idx === -1) return;
-        const reply = {
-            id: Date.now(),
-            user_id: user.id,
-            author: profileData.name || user.email,
-            authorImg: profileData.profileImg || '',
-            text,
-            created_at: new Date().toISOString()
-        };
-        comments[idx].replies = [...(comments[idx].replies || []), reply];
-        await updatePostPublic(postId, { comments });
+        await BLComments.add(postId, text, commentId);
         inp.value = '';
         showToast('Reply added!');
         _savedPostsCache = null; // force re-fetch so new reply shows
@@ -3572,11 +3482,9 @@ async function addSavedCommentReply(postId, commentId) {
 async function deleteSavedComment(postId, commentId) {
     const user = User.getUser();
     if (!user) return;
-    if (!confirm('Delete this comment?')) return;
+    if (!(await BLDialog.confirm('Delete this comment?', { danger: true, okText: 'Delete' }))) return;
     try {
-        const { data } = await window.supabase.from('posts').select('comments').eq('id', postId).single();
-        const comments = (data?.comments || []).filter(c => String(c.id) !== String(commentId));
-        await updatePostPublic(postId, { comments });
+        await BLComments.remove(postId, commentId);
         showToast('Comment deleted');
         _savedPostsCache = null; // force re-fetch so deleted comment disappears
         renderSavedPosts();
@@ -3587,12 +3495,7 @@ async function deleteSavedReply(postId, commentId, replyId) {
     const user = User.getUser();
     if (!user) return;
     try {
-        const { data } = await window.supabase.from('posts').select('comments').eq('id', postId).single();
-        const comments = data?.comments || [];
-        const idx = comments.findIndex(c => String(c.id) === String(commentId));
-        if (idx === -1) return;
-        comments[idx].replies = (comments[idx].replies || []).filter(r => String(r.id) !== String(replyId));
-        await updatePostPublic(postId, { comments });
+        await BLComments.remove(postId, replyId);
         showToast('Reply deleted');
         _savedPostsCache = null; // force re-fetch so deleted reply disappears
         renderSavedPosts();
@@ -3622,7 +3525,7 @@ function updateEditAnimalTypeOptions() {
 async function removeAnimalDoc(animalId, docIdx) {
     const animal = animals.find(a => a.id === animalId);
     if (!animal || !animal.health_documents) return;
-    if (!confirm('Remove this document?')) return;
+    if (!(await BLDialog.confirm('Remove this document?', { danger: true, okText: 'Remove' }))) return;
     animal.health_documents.splice(docIdx, 1);
     try {
         await window.supabase
@@ -3773,74 +3676,53 @@ function openBPPostDetail(userId, postId, imagesJson) {
             const text = ri.value.trim();
             if (!text) return;
             ri.value = '';
-            const { data } = await window.supabase.from('posts').select('comments').eq('id', pid).single();
-            const comments = data?.comments || [];
-            const idx = comments.findIndex(c => String(c.id) === String(cid));
-            if (idx !== -1) {
-                const rep = { id: Date.now(), user_id: currentUser.id, author: currentUser.name||currentUser.email||'You', authorImg: currentUser.avatar || (profileData && profileData.profileImg) || '', text, created_at: new Date().toISOString() };
-                comments[idx].replies = [...(comments[idx].replies||[]), rep];
-                await window.supabase.from('posts').update({comments}).eq('id', pid);
-                // Update the cache in breederPosts if accessible
+            try {
+                const comments = await BLComments.add(pid, text, cid);
                 renderComments({comments}, listEl);
                 showToast('Reply added!');
-            }
+            } catch (err) { console.error('_bppdPostReply error:', err); showToast('Failed to reply', 'error'); }
         };
         window._bppdLikeCmt = async (pid, cid) => {
             if (!currentUser) { showToast('Sign in to like', 'error'); return; }
-            const { data } = await window.supabase.from('posts').select('comments').eq('id', pid).single();
-            const comments = data?.comments || [];
-            const idx = comments.findIndex(c => String(c.id) === String(cid));
-            if (idx === -1) return;
-            const c = comments[idx];
-            const lb = c.likedBy || [];
-            if (lb.includes(currentUser.id)) { c.likedBy = lb.filter(id=>id!==currentUser.id); c.likes = Math.max(0,(c.likes||1)-1); }
-            else { c.likedBy = [...lb, currentUser.id]; c.likes = (c.likes||0)+1; }
-            comments[idx] = c;
-            await window.supabase.from('posts').update({comments}).eq('id', pid);
-            const btn = document.getElementById('bppd-cmt-like-'+cid);
-            if (btn) btn.innerHTML = `${BL_ICON.heart((c.likedBy||[]).includes(currentUser?.id))} ${c.likes||0}`;
+            try {
+                const comments = await BLComments.toggleLike(pid, cid);
+                const c = BLComments.find(comments, cid);
+                const btn = document.getElementById('bppd-cmt-like-'+cid);
+                if (btn && c) btn.innerHTML = `${BL_ICON.heart((c.likedBy||[]).includes(currentUser?.id))} ${c.likes||0}`;
+            } catch (err) { console.error('_bppdLikeCmt error:', err); showToast('Could not update like', 'error'); }
         };
         window._bppdEditReply = async (pid, cid, rid) => {
             if (!currentUser) return;
-            const { data } = await window.supabase.from('posts').select('comments').eq('id', pid).single();
-            const comments = data?.comments || [];
-            const comment = comments.find(c => String(c.id) === String(cid));
-            if (!comment) return;
-            const reply = (comment.replies || []).find(r => String(r.id) === String(rid));
-            if (!reply) return;
-            const newText = await _showEditCommentModal(reply.text);
-            if (newText === null) return;
-            reply.text = newText.trim();
-            reply.edited = true;
-            reply.editedAt = new Date().toISOString();
-            await window.supabase.from('posts').update({comments}).eq('id', pid);
-            renderComments({comments}, listEl);
-            showToast('Reply updated');
+            try {
+                const reply = BLComments.find(await BLComments.refresh(pid), rid);
+                if (!reply) return;
+                const newText = await _showEditCommentModal(reply.text);
+                if (newText === null || !newText.trim()) return;
+                const comments = await BLComments.edit(pid, rid, newText);
+                renderComments({comments}, listEl);
+                showToast('Reply updated');
+            } catch (err) { console.error('_bppdEditReply error:', err); showToast('Failed to edit', 'error'); }
         };
         window._bppdDelCmt = async (pid, cid) => {
             if (!currentUser) return;
-            if (!confirm('Delete this comment?')) return;
-            const { data } = await window.supabase.from('posts').select('comments').eq('id', pid).single();
-            const comments = (data?.comments||[]).filter(c => String(c.id)!==String(cid));
-            await window.supabase.from('posts').update({comments}).eq('id', pid);
-            renderComments({comments}, listEl);
-            showToast('Comment deleted');
+            if (!(await BLDialog.confirm('Delete this comment?', { danger: true, okText: 'Delete' }))) return;
+            try {
+                const comments = await BLComments.remove(pid, cid);
+                renderComments({comments}, listEl);
+                showToast('Comment deleted');
+            } catch (err) { console.error('_bppdDelCmt error:', err); showToast('Failed to delete', 'error'); }
         };
         window._bppdEditCmt = async (pid, cid) => {
             if (!currentUser) return;
-            const { data } = await window.supabase.from('posts').select('comments').eq('id', pid).single();
-            const c = (data?.comments||[]).find(cm => String(cm.id)===String(cid));
-            if (!c) return;
-            const newText = await _showEditCommentModal(c.text);
-            if (newText === null) return;
-            const editHistory = c.editHistory || [];
-            editHistory.push({ text: c.text, editedAt: new Date().toISOString() });
-            const updatedComments = (data.comments||[]).map(cm =>
-                String(cm.id)===String(cid) ? {...cm, text: newText.trim(), edited: true, editedAt: new Date().toISOString(), editHistory} : cm
-            );
-            await window.supabase.from('posts').update({comments: updatedComments}).eq('id', pid);
-            renderComments({comments: updatedComments}, listEl);
-            showToast('Comment updated');
+            try {
+                const c = BLComments.find(await BLComments.refresh(pid), cid);
+                if (!c) return;
+                const newText = await _showEditCommentModal(c.text);
+                if (newText === null || !newText.trim()) return;
+                const comments = await BLComments.edit(pid, cid, newText);
+                renderComments({comments}, listEl);
+                showToast('Comment updated');
+            } catch (err) { console.error('_bppdEditCmt error:', err); showToast('Failed to edit', 'error'); }
         };
     }
 
@@ -3902,7 +3784,7 @@ function openBPPostDetail(userId, postId, imagesJson) {
     // Build the panel shell
     overlay.innerHTML = `
         <div id="bppdInner" style="display:flex;flex-direction:row;width:96vw;max-width:960px;max-height:94vh;background:var(--surface-white);border-radius:20px;overflow:hidden;position:relative;box-shadow:0 30px 80px rgba(0,0,0,0.5);">
-            <button onclick="document.getElementById('bpPostDetailOverlay').remove(); document.body.style.overflow='';" style="position:absolute;top:10px;right:10px;z-index:10;background:rgba(0,0,0,0.55);border:none;color:white;width:34px;height:34px;border-radius:50%;font-size:20px;cursor:pointer;display:flex;align-items:center;justify-content:center;line-height:1;">×</button>
+            <button onclick="document.getElementById('bpPostDetailOverlay').remove(); document.body.style.overflow='';" style="position:absolute;top:10px;right:10px;z-index:10;background:rgba(0,0,0,0.55);border:none;color:white;width:34px;height:34px;border-radius:50%;font-size:20px;cursor:pointer;display:flex;align-items:center;justify-content:center;line-height:1;" aria-label="Close"><svg class="bl-x" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg></button>
             <!-- Left: media -->
             <div id="bppdMedia" style="flex:1;min-width:0;background:#000;display:flex;align-items:center;justify-content:center;position:relative;max-height:94vh;overflow:hidden;"></div>
             <!-- Right: info + comments -->
@@ -3956,15 +3838,7 @@ function openBPPostDetail(userId, postId, imagesJson) {
         if (!user) { showToast('Sign in to comment', 'error'); return; }
         input.value = '';
         try {
-            const { data: postData } = await window.supabase.from('posts').select('comments').eq('id', pid).single();
-            const newCmt = {
-                id: Date.now(), user_id: user.id,
-                author: profileData?.name || user.email || 'You',
-                authorImg: profileData?.profileImg || '',
-                text, created_at: new Date().toISOString()
-            };
-            const updatedComments = [...(postData?.comments||[]), newCmt];
-            await window.supabase.from('posts').update({comments: updatedComments}).eq('id', pid);
+            await BLComments.add(pid, text);
             showToast('Comment added!');
             // Refresh comments inline
             const { data } = await window.supabase.from('posts').select('comments,likes').eq('id', pid).single();

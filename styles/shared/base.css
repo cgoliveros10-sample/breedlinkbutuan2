@@ -816,7 +816,8 @@ body {
   padding: 16px 28px;
   border-radius: 16px;
   box-shadow: 0 10px 30px rgba(0, 0, 0, 0.3);
-  z-index: 3000;
+  /* Above every modal so errors from a modal's Save button are visible */
+  z-index: 100000;
   animation: slideInRight 0.4s var(--transition-bounce);
   font-weight: 500;
   display: flex;
@@ -1426,22 +1427,9 @@ body {
 }
 
 /* ===== POST ACTIONS ===== */
-.post-actions button:first-child.liked,
-.post-actions button:first-child.liked:hover {
-  background: var(--like);
-  color: white;
-  box-shadow: 0 4px 15px rgba(76, 175, 80, 0.3);
-}
-
+/* Colors for Like / Save live in the POST BUTTONS block at the end of this file */
 .post-actions button:first-child.liked {
   animation: likePop 0.4s var(--transition-bounce);
-}
-
-.post-actions button:nth-child(3).saved,
-.post-actions button:nth-child(3).saved:hover {
-  background: #D4A017;
-  color: white;
-  box-shadow: 0 4px 15px rgba(212, 160, 23, 0.3);
 }
 
 /* ===== COMMENT ANIMATIONS ===== */
@@ -1695,13 +1683,35 @@ body {
     min-height: 44px;
   }
 
+  /* Buttons with their own fixed size (icons, round ×, chips): the 44px
+     minimum above would stretch them into tall ovals */
   .message-btn,
   .profile-btn,
   .info-btn,
   .close-details,
   .sp-close-btn,
   .post-menu,
-  .animal-btn {
+  .animal-btn,
+  .hamburger-btn,
+  .mobile-drawer-close,
+  .modal-close,
+  .remove-doc-btn,
+  .match-message-btn,
+  .messages-modal-close,
+  .msg-modal-close,
+  .back-to-list,
+  .chat-action-btn,
+  .toolbar-btn,
+  .send-btn,
+  .close-info-btn,
+  .emoji-btn-item,
+  .search-clear,
+  .bl-search-clear,
+  .password-toggle,
+  .crop-ratio-btn,
+  #cropResetBtn,
+  button:has(> .bl-x),
+  button[style*="height"] {
     min-height: 0;
   }
   
@@ -2298,3 +2308,70 @@ button.vreq-btn:focus-visible{outline:3px solid rgba(46,107,78,.4);outline-offse
 button.vreq-btn:disabled{opacity:.6;cursor:not-allowed;transform:none}
 .vbadge-count{display:inline-block;min-width:18px;padding:0 6px;margin-left:6px;border-radius:50px;background:var(--pass);color:#fff;font-size:11px;font-weight:700;text-align:center;line-height:18px}
 .vbadge-post{margin-top:4px;display:inline-block}
+
+
+/* ===== Close / remove icon (×) =====
+   Drawn as two lines so it sits in the exact middle of its button on every
+   device (a typed × moves with each phone's or computer's font). Takes the
+   button's text color, and its size follows the button's font-size. */
+.bl-x {
+  display: block;
+  width: 1em;
+  height: 1em;
+  margin: auto;
+  flex-shrink: 0;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2.2;
+  stroke-linecap: round;
+  pointer-events: none;
+}
+
+/* Touch screens: small close/toggle buttons keep their look but get an
+   invisible tap area 8px past each edge (about 44px, a fingertip) */
+@media (pointer: coarse), (max-width: 768px) {
+  .msg-modal-close, .mobile-drawer-close { position: relative; }
+  .modal-close::after,
+  .msg-modal-close::after,
+  .mobile-drawer-close::after,
+  .password-toggle::after {
+    content: '';
+    position: absolute;
+    inset: -8px;
+    border-radius: 50%;
+  }
+}
+/* ===== POST BUTTONS (Like / Comment / Save / Share): one calm white style everywhere ===== */
+/* .post-actions .bl-post-btn beats profile.css's ".post-actions button" (border:none, shadow) */
+.bl-post-btn,
+.post-actions .bl-post-btn {
+  flex: 1;
+  padding: 9px 6px;
+  background: #fff;
+  color: #374151;
+  border: 1px solid #e5e7eb;
+  border-radius: 12px;
+  box-shadow: none;
+  font-size: 12px;
+  font-weight: 600;
+  white-space: nowrap;
+  cursor: pointer;
+  transition: background .15s, border-color .15s, color .15s;
+}
+.bl-post-btn:hover,
+.post-actions .bl-post-btn:hover {
+  background: #f3f4f6;
+  color: #111827;
+  border-color: #d1d5db;
+}
+/* Liked / Saved: same white button, green text and border so the state still shows */
+.bl-post-btn.is-on,
+.post-actions .bl-post-btn.liked,
+.post-actions .bl-post-btn.saved,
+.post-actions .bl-post-btn.liked:hover,
+.post-actions .bl-post-btn.saved:hover {
+  background: #fff;
+  color: #2E6B4E;
+  border-color: #2E6B4E;
+  box-shadow: none;
+}

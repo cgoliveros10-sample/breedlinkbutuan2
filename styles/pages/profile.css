@@ -1416,7 +1416,29 @@ body {
 .doc-name {
     font-size: 12px;
     color: var(--text-primary);
+    min-width: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
 }
+
+.document-preview-item { max-width: 100%; }
+/* The × is drawn with two lines so it sits exactly in the middle of the
+   circle (the text character's position depends on the font) */
+.remove-doc-btn { flex-shrink: 0; padding: 0; position: relative; font-size: 0; color: transparent; }
+.remove-doc-btn::before,
+.remove-doc-btn::after {
+    content: '';
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    width: 10px;
+    height: 2px;
+    border-radius: 1px;
+    background: #fff;
+    transform: translate(-50%, -50%) rotate(45deg);
+}
+.remove-doc-btn::after { transform: translate(-50%, -50%) rotate(-45deg); }
 
 .remove-doc-btn {
     background: var(--pass);
@@ -1670,7 +1692,8 @@ body {
     padding: 16px 28px;
     border-radius: 16px;
     box-shadow: 0 10px 30px rgba(0, 0, 0, 0.3);
-    z-index: 3000;
+    /* Above .modal (99999) so errors from a modal's Save button are visible */
+    z-index: 100000;
     animation: slideInRight 0.4s var(--transition-bounce);
     font-weight: 500;
     display: flex;
@@ -2063,8 +2086,12 @@ body {
         gap: 1rem;
     }
 
-    .animal-card img {
+    .animal-image-container {
         height: 130px;
+    }
+
+    .animal-card img {
+        height: 100%;
     }
 
     .animal-info {
@@ -2077,11 +2104,16 @@ body {
 
     .animal-actions {
         opacity: 1;
+        top: 8px;
+        left: 8px;
+        right: 8px;
+        gap: 4px;
+        justify-content: space-between;
     }
 
     .animal-btn {
-        width: 32px;
-        height: 32px;
+        width: 28px;
+        height: 28px;
         font-size: 14px;
     }
 
@@ -2327,4 +2359,9 @@ body {
 .post-card:hover::before,
 .animal-card:hover::before {
   transform: scaleX(0);
+}
+
+/* Touch screens: document-chip remove button a bit bigger for fingers */
+@media (pointer: coarse), (max-width: 768px) {
+  .remove-doc-btn { width: 28px; height: 28px; }
 }

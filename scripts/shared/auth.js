@@ -90,7 +90,13 @@ const User = {
             
             if (error) throw new Error(error.message);
             if (!data || !data.user) throw new Error('Please check your username/email or password and try again.');
-            
+
+            // Unlock (or create) this user's message encryption key with the password.
+            try {
+                const blc = window.BLCryptoReady ? await window.BLCryptoReady : null;
+                if (blc) await blc.onLogin(data.user.id, password);
+            } catch (e) { console.warn('Message key setup failed (non-fatal):', e); }
+
             const freshUser = await this.fetchFromSupabase(data.user.id);
             
             if (freshUser) {
@@ -197,7 +203,7 @@ const User = {
                     options: {
                         // emailRedirectTo is not used when OTP mode is active,
                         // but we keep it as fallback for magic-link mode
-                        emailRedirectTo: window.location.origin + window.location.pathname.replace(/\/pages\/.*$/, '/') + 'pages/email-action.html',
+                        emailRedirectTo: window.location.origin + window.location.pathname.replace(/\/pages\/.*$/, '/').replace(/[^\/]*$/, '') + 'pages/email-action.html',
                         data: {
                             name: userData.name,
                             account_type: userData.accountType,
@@ -304,6 +310,8 @@ const User = {
     },
 
     async logout() {
+        // Forget the unlocked message key in this browser.
+        try { if (window.BLCrypto) await window.BLCrypto.clear(); } catch(e) {}
         try { await window.supabase.auth.signOut(); } catch(e) {}
         this.current = null;
         sessionStorage.removeItem('breedlink_token');
@@ -956,7 +964,7 @@ function handleLogout() {
 }
 
 function protectSwipePage() {
-    if (!window.location.pathname.includes('swipe.html')) return true;
+    if (!window.location.pathname.includes('/swipe')) return true;
     if (!User.isAuthenticated()) {
         sessionStorage.setItem('redirectAfterLogin', 'swipe.html');
         window.location.href = 'login.html';
@@ -1054,11 +1062,11 @@ function copyToClipboard(text) {
 document.addEventListener('DOMContentLoaded', async function() {
     await initNavigation();
     
-    if (window.location.pathname.includes('login.html')) {
+    if (window.location.pathname.includes('/login')) {
         autoFillRememberedEmail();
     }
     
-    if (window.location.pathname.includes('swipe.html')) {
+    if (window.location.pathname.includes('/swipe')) {
         protectSwipePage();
     }
 });
@@ -1157,6 +1165,18 @@ window.handleLogin = async function(event) {
         } else {
             localStorage.removeItem('breedlink_remember');
         }
+
+        // Account pending deletion — show recovery prompt instead of logging in
+        if (user.__pendingDeletion) {
+            if (submitBtn) { submitBtn.disabled = false; submitBtn.textContent = 'Sign In →'; }
+            if (typeof window.showDeletionPrompt === 'function') {
+                window.showDeletionPrompt(user);
+            } else {
+                showToast('This account is scheduled for deletion.', 'error');
+            }
+            return;
+        }
+
         showToast('Welcome back, ' + user.name + '!');
         setTimeout(() => {
             const returnUrl = sessionStorage.getItem('breedlink_return_url');
@@ -1205,7 +1225,7 @@ window.AccountSettings = {
         if (!sessionUser) throw new Error('Session expired. Please log in again.');
         const { error } = await window.supabase.auth.updateUser(
             { email: newEmail },
-            { emailRedirectTo: window.location.origin + window.location.pathname.replace(/\/pages\/.*$/, '/') + 'pages/email-action.html' }
+            { emailRedirectTo: window.location.origin + window.location.pathname.replace(/\/pages\/.*$/, '/').replace(/[^\/]*$/, '') + 'pages/email-action.html' }
         );
         if (error) throw error;
         // Optimistically update local profile
@@ -1233,6 +1253,11 @@ window.AccountSettings = {
         // Update to new password (token refreshed inside updateUser)
         const { error } = await window.supabase.auth.updateUser({ password: newPassword });
         if (error) throw error;
+        // Re-lock the message key with the new password.
+        try {
+            const blc = window.BLCryptoReady ? await window.BLCryptoReady : null;
+            if (blc && sessionUser) await blc.onPasswordChanged(sessionUser.id, newPassword);
+        } catch (e) { console.warn('Message key update failed (non-fatal):', e); }
     },
 
     // Soft-delete account (marks for deletion, recoverable within 7 days)
@@ -1267,6 +1292,7 @@ window.AccountSettings = {
         if (error) throw error;
 
         // Sign out cleanly
+        try { if (window.BLCrypto) await window.BLCrypto.clear(); } catch(e) {}
         try { await window.supabase.auth.signOut(); } catch(e) {}
         this.current = null;
         sessionStorage.removeItem('breedlink_token');

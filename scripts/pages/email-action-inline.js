@@ -211,7 +211,7 @@ async function handleAction() {
     return;
   }
 
-  // ── Nothing we recognise ──────────────────────────────────────────────────
+  // ── Nothing we recognize ──────────────────────────────────────────────────
   showError(
     'Invalid confirmation link',
     'No verification token was found in the URL. Please use the link directly from your email, or request a new one.'

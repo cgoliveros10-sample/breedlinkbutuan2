@@ -1,11 +1,43 @@
 {
   "buildCommand": "node scripts/inject-env.js",
   "outputDirectory": ".",
+  "cleanUrls": true,
   "redirects": [
     {
       "source": "/index.html",
       "destination": "/",
       "permanent": true
+    },
+    {
+      "source": "/pages/:page(about|animal|email-action|login|messages|post|privacy|profile|signup|swipe|terms|verify-otp|vet)",
+      "destination": "/:page",
+      "permanent": true
+    },
+    {
+      "source": "/pages/:page(about|animal|email-action|login|messages|post|privacy|profile|signup|swipe|terms|verify-otp|vet).html",
+      "destination": "/:page",
+      "permanent": true
+    },
+    {
+      "source": "/:page(about|animal|email-action|login|messages|post|privacy|profile|signup|swipe|terms|verify-otp|vet).html",
+      "destination": "/:page",
+      "permanent": true
+    },
+    {
+      "source": "/breeders",
+      "destination": "/swipe",
+      "permanent": false
+    },
+    {
+      "source": "/vet-panel",
+      "destination": "/vet",
+      "permanent": false
+    }
+  ],
+  "rewrites": [
+    {
+      "source": "/:page(about|animal|email-action|login|messages|post|privacy|profile|signup|swipe|terms|verify-otp|vet)",
+      "destination": "/pages/:page"
     }
   ],
   "headers": [

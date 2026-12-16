@@ -1,0 +1,60 @@
+/* Public animal page (pages/animal.html) — opened from shared links */
+.ap-page { max-width: 1100px; margin: 0 auto; padding: 120px 20px 72px; }
+.ap-loading { text-align: center; color: var(--text-secondary); padding: 80px 0; }
+.ap-back { display: inline-block; margin-bottom: 18px; color: var(--green-primary); font-weight: 600; text-decoration: none; }
+.ap-back:hover { text-decoration: underline; }
+
+.ap-layout { display: grid; grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr); gap: 28px; align-items: start; }
+@media (max-width: 860px) { .ap-layout { grid-template-columns: 1fr; } }
+
+/* Photos */
+.ap-media { position: sticky; top: 100px; }
+@media (max-width: 860px) { .ap-media { position: static; } }
+.ap-main-img { border-radius: 24px; overflow: hidden; background: var(--bg-primary); box-shadow: 0 8px 30px var(--shadow); aspect-ratio: 4 / 3.4; }
+.ap-main-img img { width: 100%; height: 100%; object-fit: cover; display: block; cursor: zoom-in; }
+.ap-thumbs { display: flex; gap: 10px; margin-top: 12px; overflow-x: auto; scrollbar-width: none; }
+.ap-thumbs button { flex-shrink: 0; width: 76px; height: 76px; padding: 0; border-radius: 14px; overflow: hidden; border: 3px solid transparent; background: none; cursor: pointer; transition: border-color .2s; }
+.ap-thumbs button.on { border-color: var(--green-primary); }
+.ap-thumbs img { width: 100%; height: 100%; object-fit: cover; display: block; }
+.ap-video { width: 100%; margin-top: 12px; border-radius: 16px; background: #000; }
+
+/* Cards */
+.ap-card { background: var(--surface-white); border: 1px solid var(--border-light); border-radius: 20px; padding: 22px; margin-bottom: 16px; box-shadow: 0 4px 20px var(--shadow); }
+.ap-card h2 { font-size: 16px; font-weight: 700; color: var(--green-primary); margin: 0 0 14px; }
+.ap-head { display: flex; justify-content: space-between; gap: 14px; align-items: flex-start; }
+.ap-head h1 { font-size: 32px; font-weight: 800; color: var(--text-primary); margin: 0 0 4px; line-height: 1.15; }
+.ap-sub { color: var(--text-secondary); font-size: 15px; }
+.ap-status { flex-shrink: 0; font-size: 12px; font-weight: 700; padding: 5px 12px; border-radius: 50px; background: rgba(0, 0, 0, 0.06); color: var(--text-secondary); }
+.ap-status.ok { background: rgba(46, 107, 78, 0.12); color: var(--green-primary); }
+.ap-price { font-size: 24px; font-weight: 800; color: var(--green-primary); margin-top: 12px; }
+.ap-verified { margin-top: 12px; font-size: 13px; color: var(--text-secondary); }
+.ap-verified .vbadge { font-size: 12px; padding: 4px 10px; }
+
+.ap-actions { display: flex; gap: 10px; margin-top: 18px; flex-wrap: wrap; }
+.ap-btn { display: inline-flex; align-items: center; justify-content: center; padding: 11px 22px; border-radius: 50px; font: inherit; font-weight: 700; font-size: 14px; cursor: pointer; text-decoration: none; border: 2px solid var(--green-primary); background: transparent; color: var(--green-primary); transition: transform .15s, box-shadow .15s; }
+.ap-btn:hover { transform: translateY(-2px); }
+.ap-btn.primary { flex: 1; border-color: transparent; background: linear-gradient(135deg, var(--green-primary), var(--green-secondary)); color: #fff; box-shadow: 0 4px 12px rgba(46, 107, 78, 0.3); }
+
+.ap-facts { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
+@media (max-width: 480px) { .ap-facts { grid-template-columns: 1fr; } }
+.ap-fact { background: var(--bg-primary); border-radius: 12px; padding: 10px 14px; }
+.ap-fact > span { display: block; font-size: 12px; color: var(--text-secondary); }
+.ap-fact strong { display: block; font-size: 15px; color: var(--text-primary); margin-top: 2px; word-break: break-word; }
+.ap-yes { color: var(--green-primary); }
+.ap-no { color: var(--text-secondary); }
+.ap-desc { color: var(--text-secondary); line-height: 1.7; margin: 0; white-space: pre-line; }
+.ap-muted { color: var(--text-secondary); font-size: 14px; margin: 0; line-height: 1.5; }
+
+.ap-docs { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 12px; }
+.ap-doc { padding: 8px 14px; border-radius: 50px; border: 1px solid var(--green-primary); background: var(--green-light); color: var(--green-primary); font: inherit; font-size: 13px; font-weight: 600; cursor: pointer; }
+.ap-doc:hover { background: var(--green-primary); color: #fff; }
+
+.ap-owner { display: flex; align-items: center; gap: 14px; }
+.ap-owner img { width: 56px; height: 56px; border-radius: 50%; object-fit: cover; flex-shrink: 0; background: var(--bg-primary); }
+.ap-owner-info { flex: 1; min-width: 0; }
+.ap-owner-name { font-weight: 700; color: var(--text-primary); }
+.ap-owner .ap-btn { padding: 9px 16px; }
+
+.ap-empty { text-align: center; padding: 80px 20px; }
+.ap-empty h2 { color: var(--text-primary); margin: 0 0 8px; }
+.ap-empty p { color: var(--text-secondary); margin: 0 0 20px; }

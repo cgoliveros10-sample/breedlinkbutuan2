@@ -1,0 +1,26 @@
+/* Public post page (pages/post.html) — opened from shared post links.
+   Builds on animal.css (.ap-*) for cards, buttons and empty states. */
+.pp-page { max-width: 680px; }
+
+.pp-author { display: flex; align-items: center; gap: 12px; margin-bottom: 14px; }
+.pp-author img { width: 48px; height: 48px; border-radius: 50%; object-fit: cover; flex-shrink: 0; background: var(--bg-primary); }
+.pp-text { color: var(--text-primary); font-size: 16px; line-height: 1.6; margin: 0 0 14px; white-space: pre-line; word-break: break-word; }
+
+.pp-imgs { display: grid; gap: 6px; border-radius: 16px; overflow: hidden; margin-bottom: 12px; }
+.pp-imgs.pp-n2, .pp-imgs.pp-n3, .pp-imgs.pp-n4 { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); }
+.pp-imgs.pp-n3 button:first-child { grid-row: span 2; aspect-ratio: auto; }
+.pp-imgs button { position: relative; padding: 0; border: 0; background: var(--bg-primary); cursor: zoom-in; aspect-ratio: 4 / 3; }
+.pp-imgs.pp-n1 button { aspect-ratio: auto; max-height: 560px; }
+.pp-imgs img { width: 100%; height: 100%; object-fit: cover; display: block; }
+.pp-imgs.pp-n1 img { max-height: 560px; object-fit: contain; }
+.pp-imgs span { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; background: rgba(0, 0, 0, 0.45); color: #fff; font-size: 26px; font-weight: 700; }
+
+.pp-stats { color: var(--text-secondary); font-size: 13px; padding-top: 4px; }
+
+.pp-cmt { display: flex; gap: 10px; margin-bottom: 12px; }
+.pp-cmt img { width: 34px; height: 34px; border-radius: 50%; object-fit: cover; flex-shrink: 0; background: var(--bg-primary); }
+.pp-cmt-body { background: var(--bg-primary); border-radius: 14px; padding: 8px 12px; min-width: 0; }
+.pp-cmt-head { display: flex; gap: 8px; align-items: baseline; flex-wrap: wrap; font-size: 13px; }
+.pp-cmt-head strong { color: var(--text-primary); }
+.pp-cmt-head span { color: var(--text-secondary); font-size: 11px; }
+.pp-cmt-text { color: var(--text-primary); font-size: 14px; line-height: 1.5; margin-top: 2px; white-space: pre-line; word-break: break-word; }
