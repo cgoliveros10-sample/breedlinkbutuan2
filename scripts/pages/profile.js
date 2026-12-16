@@ -879,7 +879,7 @@ async function deleteComment(postId, commentId) {
 
 async function saveAnimal() {
     const name = document.getElementById('animalName')?.value.trim();
-    const breed = document.getElementById('animalBreed')?.value.trim();
+    const breed = BLBreeds.value(document.getElementById('animalBreedSelect'), document.getElementById('animalBreedOther'));
     const gender = document.getElementById('animalGender')?.value;
     const age = document.getElementById('animalAge')?.value.trim();
     const status = document.getElementById('animalStatus')?.value;
@@ -951,7 +951,7 @@ async function saveAnimal() {
         await loadAnimals();
         
         document.getElementById('animalName').value = '';
-        document.getElementById('animalBreed').value = '';
+        BLBreeds.fill(document.getElementById('animalBreedSelect'), document.getElementById('animalBreedOther'), '', '');
         document.getElementById('animalGender').value = '';
         document.getElementById('animalAge').value = '';
         document.getElementById('animalStatus').value = '';
@@ -1120,7 +1120,7 @@ function editAnimal(animalId) {
     content.innerHTML = `
         <div class="animal-detail-grid">
             <div class="animal-detail-item"><label>Name *</label><input type="text" id="edit_name" value="${escapeHtml(animal.name)}"></div>
-            <div class="animal-detail-item"><label>Breed *</label><input type="text" id="edit_breed" value="${escapeHtml(animal.breed)}"></div>
+            
             <div class="animal-detail-item"><label>Category</label>
                 <select id="edit_category" onchange="updateEditAnimalTypeOptions()" style="width:100%;padding:10px 12px;border:1.5px solid var(--border-light);border-radius:10px;font-size:14px;outline:none;background:white;color:var(--text-primary);">
                     <option value="">Select Category</option>
@@ -1142,6 +1142,10 @@ function editAnimal(animalId) {
                     </optgroup>
                     <option value="Other" ${animal.type === 'Other' ? 'selected' : ''}>Other</option>
                 </select>
+            </div>
+            <div class="animal-detail-item"><label>Breed *</label>
+                <select id="edit_breed" style="width:100%;padding:10px 12px;border:1.5px solid var(--border-light);border-radius:10px;font-size:14px;outline:none;background:white;color:var(--text-primary);"></select>
+                <input type="text" id="edit_breed_other" placeholder="Type the breed" maxlength="60" style="display:none;margin-top:6px;">
             </div>
             <div class="animal-detail-item"><label>Gender</label>
                 <select id="edit_gender">
@@ -1212,6 +1216,12 @@ function editAnimal(animalId) {
         </div>
     `;
     openModal('animalDetailModal');
+    const editBreedSel = document.getElementById('edit_breed');
+    const editBreedOther = document.getElementById('edit_breed_other');
+    const editTypeSel = document.getElementById('edit_type');
+    BLBreeds.fill(editBreedSel, editBreedOther, animal.type || 'Other', animal.breed || '');
+    if (editTypeSel) editTypeSel.addEventListener('change', () =>
+        BLBreeds.fill(editBreedSel, editBreedOther, editTypeSel.value, ''));
     if (window.VerifyUI) VerifyUI.fillClinicSelect('edit_clinic', animal.preferred_clinic || '');
 }
 
@@ -1220,7 +1230,7 @@ async function saveAnimalDetails() {
     if (!animal) return;
     
     const name = document.getElementById('edit_name')?.value.trim();
-    const breed = document.getElementById('edit_breed')?.value.trim();
+    const breed = BLBreeds.value(document.getElementById('edit_breed'), document.getElementById('edit_breed_other'));
     
     if (!name || !breed) {
         showToast('Name and breed are required!', 'error');
@@ -1342,7 +1352,9 @@ function editName() {
 function editBio() {
     if (!isEditMode) { showToast('Please click Customize Profile first to edit', 'error'); return; }
     const bioInput = document.getElementById('bioInput');
-    if (bioInput) bioInput.value = profileData.bio;
+    if (bioInput) bioInput.value = (profileData.bio || '').slice(0, BIO_MAX);
+    const bioCount = document.getElementById('bioCount');
+    if (bioCount && bioInput) bioCount.textContent = bioInput.value.length;
     openModal('bioModal');
 }
 
@@ -1440,9 +1452,14 @@ async function saveName() {
     }
 }
 
+const BIO_MAX = 300;
 async function saveBio() {
     const input = document.getElementById('bioInput');
     if (input && input.value.trim()) {
+        if (input.value.trim().length > BIO_MAX) {
+            showToast(`Bio can be at most ${BIO_MAX} characters.`, 'error');
+            return;
+        }
         try {
             await User.updateUser({ bio: input.value.trim() });
             profileData.bio = input.value.trim();
@@ -3357,6 +3374,7 @@ function updateAnimalTypeOptions() {
     // CHANGED: livestock removed - only the pet group is left
     if (petGroup) petGroup.style.display = '';
     if (typeSelect) typeSelect.value = '';
+    BLBreeds.fill(document.getElementById('animalBreedSelect'), document.getElementById('animalBreedOther'), '', '');
 
     const otherWrapper = document.getElementById('animalTypeOtherWrapper');
     if (otherWrapper) otherWrapper.style.display = 'none';
@@ -3369,6 +3387,7 @@ document.addEventListener('DOMContentLoaded', function() {
         typeSelect.addEventListener('change', function() {
             const otherWrapper = document.getElementById('animalTypeOtherWrapper');
             if (otherWrapper) otherWrapper.style.display = this.value === 'Other' ? 'block' : 'none';
+            BLBreeds.fill(document.getElementById('animalBreedSelect'), document.getElementById('animalBreedOther'), this.value, '');
         });
     }
 });

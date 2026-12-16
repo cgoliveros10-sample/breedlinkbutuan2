@@ -230,7 +230,8 @@
     <div class="modal-content">
       <button class="modal-close" onclick="closeModal('bioModal')" aria-label="Close"><svg class="bl-x" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg></button>
       <h3>Edit Bio</h3>
-      <textarea id="bioInput" rows="6" placeholder="Tell us about yourself..." style="width:100%; resize: vertical;"></textarea>
+      <textarea id="bioInput" rows="6" maxlength="300" placeholder="Tell us about yourself..." style="width:100%; resize: vertical;" oninput="document.getElementById('bioCount').textContent=this.value.length"></textarea>
+      <div style="text-align:right;font-size:12px;color:var(--text-muted);margin-top:4px;"><span id="bioCount">0</span>/300</div>
       <div class="modal-buttons">
         <button class="save-btn" onclick="saveBio()">Save Bio</button>
         <button class="cancel-btn" onclick="closeModal('bioModal')">Cancel</button>
@@ -273,7 +274,6 @@
       
       <!-- Basic Info -->
       <input type="text" id="animalName" placeholder="Animal Name *">
-      <input type="text" id="animalBreed" placeholder="Breed *">
       
       <select id="animalCategory" onchange="updateAnimalTypeOptions()" style="width:100%;padding:12px 14px;border:1.5px solid var(--border-light);border-radius:12px;font-size:14px;outline:none;background:white;color:var(--text-primary);margin-bottom:8px;">
         <option value="">Select Category (optional)</option>
@@ -300,6 +300,11 @@
             style="width:100%;padding:12px 14px;border:1.5px solid var(--border-light);border-radius:12px;font-size:14px;outline:none;box-sizing:border-box;">
         </div>
       </div>
+
+      <select id="animalBreedSelect" disabled style="width:100%;padding:12px 14px;border:1.5px solid var(--border-light);border-radius:12px;font-size:14px;outline:none;background:white;color:var(--text-primary);margin-bottom:8px;box-sizing:border-box;">
+        <option value="">Select type first</option>
+      </select>
+      <input type="text" id="animalBreedOther" placeholder="Type the breed *" maxlength="60" style="display:none;">
       
       <select id="animalGender">
         <option value="">Select Gender</option>
@@ -481,6 +486,7 @@
 <script src="../scripts/shared/auth.js"></script>
 <script src="../scripts/shared/verify.js"></script>
 <script src="../scripts/shared/upload.js"></script>
+<script src="../scripts/shared/breeds.js"></script>
 <script src="../scripts/pages/profile.js"></script>
 <script src="../scripts/shared/breeder-profile.js"></script>
 <script src="../scripts/shared/msgs-loader.js"></script>
