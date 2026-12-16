@@ -768,7 +768,7 @@ async function savePostEdit() {
 }
 
 async function deleteCurrentPost() {
-    if (confirm('Are you sure you want to delete this post?')) {
+    if (await BLDialog.confirm('Are you sure you want to delete this post?', { danger: true, okText: 'Delete' })) {
         try {
             await deletePostFromSupabase(currentPostId);
             posts = posts.filter(p => p.id !== currentPostId);
@@ -858,7 +858,7 @@ async function showCommentEditHistory(postId, commentId) {
 }
 
 async function deleteComment(postId, commentId) {
-    if (confirm('Delete this comment?')) {
+    if (await BLDialog.confirm('Delete this comment?', { danger: true, okText: 'Delete' })) {
         const post = posts.find(p => p.id === postId);
         if (post) {
             try {
@@ -994,7 +994,7 @@ async function saveAnimal() {
 }
 
 async function deleteAnimal(id) {
-    if (confirm('Are you sure you want to remove this animal?')) {
+    if (await BLDialog.confirm('Are you sure you want to remove this animal?', { danger: true, okText: 'Remove' })) {
         try {
             const { error } = await window.supabase
                 .from('animals')
@@ -2369,7 +2369,7 @@ async function postDetailReply(postId, commentId) {
 async function deleteDetailComment(postId, commentId) {
     const user = User.getUser();
     if (!user) return;
-    if (!confirm('Delete this comment?')) return;
+    if (!(await BLDialog.confirm('Delete this comment?', { danger: true, okText: 'Delete' }))) return;
     let post = posts.find(p => String(p.id) === String(postId));
     if (!post) return;
     try {
@@ -3482,7 +3482,7 @@ async function addSavedCommentReply(postId, commentId) {
 async function deleteSavedComment(postId, commentId) {
     const user = User.getUser();
     if (!user) return;
-    if (!confirm('Delete this comment?')) return;
+    if (!(await BLDialog.confirm('Delete this comment?', { danger: true, okText: 'Delete' }))) return;
     try {
         await BLComments.remove(postId, commentId);
         showToast('Comment deleted');
@@ -3525,7 +3525,7 @@ function updateEditAnimalTypeOptions() {
 async function removeAnimalDoc(animalId, docIdx) {
     const animal = animals.find(a => a.id === animalId);
     if (!animal || !animal.health_documents) return;
-    if (!confirm('Remove this document?')) return;
+    if (!(await BLDialog.confirm('Remove this document?', { danger: true, okText: 'Remove' }))) return;
     animal.health_documents.splice(docIdx, 1);
     try {
         await window.supabase
@@ -3705,7 +3705,7 @@ function openBPPostDetail(userId, postId, imagesJson) {
         };
         window._bppdDelCmt = async (pid, cid) => {
             if (!currentUser) return;
-            if (!confirm('Delete this comment?')) return;
+            if (!(await BLDialog.confirm('Delete this comment?', { danger: true, okText: 'Delete' }))) return;
             try {
                 const comments = await BLComments.remove(pid, cid);
                 renderComments({comments}, listEl);

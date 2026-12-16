@@ -19,7 +19,7 @@
   const act = async (fn, args, btn) => {
     if (btn) { btn.disabled = true; btn.closest('.vet-actions')?.querySelectorAll('button').forEach(b => b.disabled = true); }
     const { error } = await sb.rpc(fn, args);
-    if (error) { if (btn) btn.closest('.vet-actions')?.querySelectorAll('button').forEach(b => b.disabled = false); return alert(error.message); }
+    if (error) { if (btn) btn.closest('.vet-actions')?.querySelectorAll('button').forEach(b => b.disabled = false); return void BLDialog.alert(error.message, { tone: 'error', title: 'Something went wrong' }); }
     await show(current);
     if (window.VerifyUI && VerifyUI.refreshCount) VerifyUI.refreshCount();
   };
@@ -66,7 +66,7 @@
     }));
   }
   function openDoc(btn) {
-    StorageAPI.openFile('documents', btn.dataset.doc).catch(() => alert('Could not open this document.'));
+    StorageAPI.openFile('documents', btn.dataset.doc).catch(() => BLDialog.alert('Could not open this document.', { tone: 'error' }));
   }
 
   async function show(k) {
@@ -136,9 +136,9 @@
       const d = t.dataset;
       if (d.doc) openDoc(t);
       else if (d.accept) act('review_clinic_vet', { _user: d.accept, _approve: true }, t);
-      else if (d.decline) { if (confirm('Decline this vet\'s request to join?')) act('review_clinic_vet', { _user: d.decline, _approve: false }, t); }
+      else if (d.decline) { BLDialog.confirm('Decline this vet\'s request to join?', { danger: true, okText: 'Decline' }).then(ok => ok && act('review_clinic_vet', { _user: d.decline, _approve: false }, t)); }
       else if (d.role) act('set_clinic_role', { _user: d.user, _role: d.role }, t);
-      else if (d.remove) { if (confirm('Remove ' + d.name + ' from your clinic? They will no longer be able to verify listings.')) act('remove_clinic_vet', { _user: d.remove }, t); }
+      else if (d.remove) { BLDialog.confirm('Remove ' + d.name + ' from your clinic? They will no longer be able to verify listings.', { danger: true, okText: 'Remove' }).then(ok => ok && act('remove_clinic_vet', { _user: d.remove }, t)); }
     };
   }
 
@@ -248,7 +248,7 @@
       const t = e.target.closest('button'); if (!t) return;
       if (t.dataset.doc) openDoc(t);
       else if (t.dataset.a) act('admin_review_vet', { _user: t.dataset.a, _approve: true }, t);
-      else if (t.dataset.r) { if (confirm('Reject this clinic application?')) act('admin_review_vet', { _user: t.dataset.r, _approve: false }, t); }
+      else if (t.dataset.r) { BLDialog.confirm('Reject this clinic application?', { danger: true, okText: 'Reject' }).then(ok => ok && act('admin_review_vet', { _user: t.dataset.r, _approve: false }, t)); }
     };
   }
 
