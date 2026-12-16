@@ -1,3 +1,194 @@
+// ===== BREEDLINK DIALOGS =====
+// One styled popup for the whole site, used in place of the browser's
+// alert(), confirm() and prompt() boxes, which can't be styled.
+//   await BLDialog.alert('Sent to vets for review.', { tone: 'success' });
+//   if (await BLDialog.confirm('Delete this comment?', { danger: true, okText: 'Delete' })) { ... }
+//   BLDialog.copy(url);   // shows a link with a Copy button
+// tone: 'info' (default), 'success', 'error' or 'danger'. Esc or a tap outside cancels.
+window.BLDialog = window.BLDialog || (function () {
+  var ICONS = {
+    info: '<circle cx="12" cy="12" r="10"/><line x1="12" y1="16" x2="12" y2="12"/><line x1="12" y1="8" x2="12.01" y2="8"/>',
+    success: '<polyline points="20 6 9 17 4 12"/>',
+    error: '<circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/>',
+    danger: '<polyline points="3 6 5 6 21 6"/><path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/>',
+    link: '<path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"/><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"/>'
+  };
+  var CSS =
+    '.bld-overlay{position:fixed;inset:0;z-index:2147483000;display:flex;align-items:center;justify-content:center;padding:20px;' +
+      'background:rgba(27,67,50,.45);-webkit-backdrop-filter:blur(3px);backdrop-filter:blur(3px);opacity:0;transition:opacity .18s ease}' +
+    '.bld-overlay.bld-in{opacity:1}' +
+    '.bld-box{width:100%;max-width:380px;background:var(--surface-white,#fff);border-radius:24px;padding:26px 24px 20px;text-align:center;' +
+      'box-shadow:0 24px 60px rgba(27,67,50,.28);transform:translateY(12px) scale(.97);transition:transform .2s cubic-bezier(.4,0,.2,1);' +
+      'font-family:inherit;color:var(--text-primary,#2C3E50)}' +
+    '.bld-in .bld-box{transform:none}' +
+    '.bld-icon{width:52px;height:52px;margin:0 auto 14px;border-radius:50%;display:flex;align-items:center;justify-content:center;' +
+      'background:var(--green-light,#E8F3EE);color:var(--green-primary,#2E6B4E)}' +
+    '.bld-icon svg{width:26px;height:26px;fill:none;stroke:currentColor;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}' +
+    '.bld-error .bld-icon,.bld-danger .bld-icon{background:#FDECEC;color:#C0392B}' +
+    '.bld-title{margin:0 0 6px;font-size:1.15rem;font-weight:700;line-height:1.3}' +
+    '.bld-msg{margin:0;font-size:.97rem;line-height:1.5;color:var(--text-secondary,#5d6d6e);white-space:pre-line;overflow-wrap:anywhere}' +
+    '.bld-notitle .bld-msg{font-size:1.02rem;font-weight:600;color:var(--text-primary,#2C3E50)}' +
+    '.bld-field{width:100%;box-sizing:border-box;margin-top:14px;padding:11px 14px;border:1.5px solid var(--border-light,#ECF0F1);' +
+      'border-radius:12px;font:inherit;font-size:.9rem;color:var(--text-primary,#2C3E50);background:var(--bg-primary,#FAF7F2)}' +
+    '.bld-actions{display:flex;gap:10px;margin-top:22px}' +
+    '.bld-btn{flex:1;min-height:46px;padding:0 18px;border-radius:999px;border:none;font:inherit;font-size:.97rem;font-weight:600;cursor:pointer;' +
+      'transition:filter .15s,background .15s}' +
+    '.bld-btn:focus-visible{outline:3px solid rgba(46,107,78,.35);outline-offset:2px}' +
+    '.bld-ok{background:var(--green-primary,#2E6B4E);color:#fff}' +
+    '.bld-ok:hover{filter:brightness(1.08)}' +
+    '.bld-danger .bld-ok{background:#C0392B}' +
+    '.bld-cancel{background:var(--green-light,#E8F3EE);color:var(--green-dark,#1B4332)}' +
+    '.bld-cancel:hover{filter:brightness(.97)}' +
+    '@media (prefers-reduced-motion:reduce){.bld-overlay,.bld-box{transition:none}}';
+
+  var queue = Promise.resolve();
+
+  function addStyles() {
+    if (document.getElementById('bld-styles')) return;
+    var s = document.createElement('style');
+    s.id = 'bld-styles';
+    s.textContent = CSS;
+    (document.head || document.documentElement).appendChild(s);
+  }
+
+  function show(o) {
+    return new Promise(function (resolve) {
+      addStyles();
+      var prevFocus = document.activeElement;
+      var tone = o.danger ? 'danger' : (o.tone || 'info');
+      var ov = document.createElement('div');
+      ov.className = 'bld-overlay bld-' + tone;
+      var box = document.createElement('div');
+      box.className = 'bld-box';
+      box.setAttribute('role', o.cancel ? 'alertdialog' : 'dialog');
+      box.setAttribute('aria-modal', 'true');
+
+      var icon = document.createElement('div');
+      icon.className = 'bld-icon';
+      icon.innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true">' + (ICONS[o.icon || tone] || ICONS.info) + '</svg>';
+      box.appendChild(icon);
+
+      if (o.title) {
+        var h = document.createElement('h2');
+        h.className = 'bld-title';
+        h.id = 'bld-t';
+        h.textContent = o.title;
+        box.appendChild(h);
+        box.setAttribute('aria-labelledby', 'bld-t');
+      } else {
+        box.classList.add('bld-notitle');
+      }
+      var p = document.createElement('p');
+      p.className = 'bld-msg';
+      p.id = 'bld-m';
+      p.textContent = o.message == null ? '' : String(o.message);
+      box.appendChild(p);
+      box.setAttribute('aria-describedby', 'bld-m');
+
+      var field = null;
+      if (o.field != null) {
+        field = document.createElement('input');
+        field.className = 'bld-field';
+        field.readOnly = true;
+        field.value = o.field;
+        field.setAttribute('aria-label', 'Link');
+        field.addEventListener('focus', function () { field.select(); });
+        box.appendChild(field);
+      }
+
+      var row = document.createElement('div');
+      row.className = 'bld-actions';
+      var cancelBtn = null;
+      if (o.cancel) {
+        cancelBtn = document.createElement('button');
+        cancelBtn.type = 'button';
+        cancelBtn.className = 'bld-btn bld-cancel';
+        cancelBtn.textContent = o.cancelText || 'Cancel';
+        row.appendChild(cancelBtn);
+      }
+      var okBtn = document.createElement('button');
+      okBtn.type = 'button';
+      okBtn.className = 'bld-btn bld-ok';
+      okBtn.textContent = o.okText || 'OK';
+      row.appendChild(okBtn);
+      box.appendChild(row);
+      ov.appendChild(box);
+      document.body.appendChild(ov);
+
+      var done = false;
+      function close(result) {
+        if (done) return;
+        done = true;
+        document.removeEventListener('keydown', onKey, true);
+        ov.classList.remove('bld-in');
+        setTimeout(function () { ov.remove(); }, 180);
+        if (prevFocus && prevFocus.focus) { try { prevFocus.focus(); } catch (_) {} }
+        resolve(result);
+      }
+      function onKey(e) {
+        if (e.key === 'Escape') { e.preventDefault(); e.stopPropagation(); close(false); }
+        else if (e.key === 'Tab') {
+          var f = [field, cancelBtn, okBtn].filter(Boolean);
+          var i = f.indexOf(document.activeElement);
+          e.preventDefault();
+          f[(i + (e.shiftKey ? f.length - 1 : 1)) % f.length].focus();
+        }
+      }
+      okBtn.addEventListener('click', function () {
+        if (o.onOk) { o.onOk(okBtn, field); return; }
+        close(true);
+      });
+      if (cancelBtn) cancelBtn.addEventListener('click', function () { close(false); });
+      ov.addEventListener('click', function (e) { if (e.target === ov) close(false); });
+      ['click', 'mousedown', 'touchstart', 'pointerdown'].forEach(function (t) {
+        box.addEventListener(t, function (e) { e.stopPropagation(); });
+      });
+      document.addEventListener('keydown', onKey, true);
+      o._close = close;
+
+      requestAnimationFrame(function () { ov.classList.add('bld-in'); });
+      (o.cancel && o.danger ? cancelBtn : okBtn).focus();
+    });
+  }
+
+  // One dialog at a time: later calls wait for the earlier one to close.
+  function enqueue(o) {
+    var run = function () { return document.body ? show(o) : Promise.resolve(false); };
+    var next = queue.then(run, run);
+    queue = next.catch(function () {});
+    return next;
+  }
+
+  return {
+    alert: function (message, opts) {
+      opts = opts || {};
+      return enqueue({ message: message, title: opts.title, tone: opts.tone, okText: opts.okText }).then(function () {});
+    },
+    confirm: function (message, opts) {
+      opts = opts || {};
+      return enqueue({
+        message: message, title: opts.title, tone: opts.tone, danger: !!opts.danger, cancel: true,
+        okText: opts.okText || (opts.danger ? 'Delete' : 'OK'), cancelText: opts.cancelText
+      }).then(function (r) { return r === true; });
+    },
+    copy: function (url, opts) {
+      opts = opts || {};
+      var o = {
+        message: opts.message || 'Copy this link to share it.', title: opts.title || 'Share link', icon: 'link',
+        field: url, cancel: true, cancelText: 'Close', okText: 'Copy'
+      };
+      o.onOk = function (btn, field) {
+        field.focus(); field.select();
+        var ok = false;
+        try { ok = document.execCommand('copy'); } catch (_) {}
+        btn.textContent = ok ? 'Copied!' : 'Select & copy';
+        if (ok) setTimeout(function () { o._close(true); }, 700);
+      };
+      return enqueue(o).then(function () {});
+    }
+  };
+})();
+
 // ===== SIMPLE ICONS (ADDED) =====
 // Replaces the old emoji on wordless buttons (like, search, message, etc.).
 // Usage inside templates:  ${BL_ICON.heart(true)}   ${BL_ICON.search()}
@@ -42,13 +233,13 @@ window.animalShareUrl = function (id) {
 window.shareAnimal = async function (id, name) {
     const url = window.animalShareUrl(id);
     const title = (name ? name + ' on BreedLink' : 'BreedLink animal');
-    const toast = (m, t) => (typeof window.showToast === 'function' ? window.showToast(m, t) : alert(m));
+    const toast = (m, t) => (typeof window.showToast === 'function' ? window.showToast(m, t) : BLDialog.alert(m));
     if (navigator.share) {
         try { await navigator.share({ title: title, text: 'Check out ' + (name || 'this animal') + ' on BreedLink', url: url }); return; }
         catch (e) { if (e && e.name === 'AbortError') return; }
     }
     try { await navigator.clipboard.writeText(url); toast('Link copied! Anyone with it can see ' + (name || 'this animal') + '’s details.'); }
-    catch (_) { window.prompt('Copy this link:', url); }
+    catch (_) { BLDialog.copy(url, { title: 'Share ' + (name || 'this animal') }); }
 };
 
 // ── Share a post ──────────────────────────────────────────────────────────
@@ -59,13 +250,13 @@ window.postShareUrl = function (id) {
 };
 window.sharePostLink = async function (id) {
     const url = window.postShareUrl(id);
-    const toast = (m, t) => (typeof window.showToast === 'function' ? window.showToast(m, t) : alert(m));
+    const toast = (m, t) => (typeof window.showToast === 'function' ? window.showToast(m, t) : BLDialog.alert(m));
     if (navigator.share) {
         try { await navigator.share({ title: 'BreedLink post', url: url }); return; }
         catch (e) { if (e && e.name === 'AbortError') return; }
     }
     try { await navigator.clipboard.writeText(url); toast('Post link copied!'); }
-    catch (_) { window.prompt('Copy this link:', url); }
+    catch (_) { BLDialog.copy(url, { title: 'Share this post' }); }
 };
 
 // ── End-to-end message encryption (crypto.js) ─────────────────────────────
@@ -130,7 +321,7 @@ function showToast(message, type = 'success') {
 if (typeof window.showToast === 'undefined') {
     window.showToast = function(message, type = 'success') {
         console.log(`${type}: ${message}`);
-        alert(message);
+        BLDialog.alert(message, { tone: type === 'error' ? 'error' : (type === 'success' ? 'success' : 'info') });
     };
 }
 

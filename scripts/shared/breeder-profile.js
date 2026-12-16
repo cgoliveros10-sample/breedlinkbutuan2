@@ -1147,8 +1147,7 @@ function _bpClick(e) {
         openRateModal(ratedId, name, true); return;
     }
     if (op === 'del-review') {
-        if (!confirm('Delete your review? This cannot be undone.')) return;
-        _bpDeleteReview(el.dataset.reviewId, el.dataset.ratedId); return;
+        BLDialog.confirm('Delete your review? This cannot be undone.', { danger: true, okText: 'Delete' }).then(ok => ok && _bpDeleteReview(el.dataset.reviewId, el.dataset.ratedId)); return;
     }
     if (op === 'rate') {
         const name = _bp.profile?.name || 'Breeder';
@@ -1201,8 +1200,7 @@ function _bpClick(e) {
     if (op === 'del-cmt') {
         e.stopPropagation();
         if (!_bp.meId) return;
-        if (!confirm('Delete this comment?')) return;
-        _bpDeleteComment(el.dataset.pid, el.dataset.cid); return;
+        BLDialog.confirm('Delete this comment?', { danger: true, okText: 'Delete' }).then(ok => ok && _bpDeleteComment(el.dataset.pid, el.dataset.cid)); return;
     }
     if (op === 'edit-cmt') {
         e.stopPropagation();
@@ -1236,8 +1234,8 @@ function _bpClick(e) {
     if (op === 'del-reply') {
         e.stopPropagation();
         if (!_bp.meId) return;
-        if (!confirm('Delete this reply?')) return;
         (async () => {
+            if (!(await BLDialog.confirm('Delete this reply?', { danger: true, okText: 'Delete' }))) return;
             try {
                 const comments = await BLComments.remove(el.dataset.pid, el.dataset.rid);
                 const post = _bp.posts.find(p => String(p.id) === String(el.dataset.pid));
@@ -1902,7 +1900,7 @@ function _bpOpenPostDetail(post) {
         }
         if (op === 'del-cmt') {
             if (!_bp.meId) return;
-            if (!confirm('Delete this comment?')) return;
+            if (!(await BLDialog.confirm('Delete this comment?', { danger: true, okText: 'Delete' }))) return;
             try {
                 const comments = await BLComments.remove(post.id, cid);
                 _post.comments = comments;

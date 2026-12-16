@@ -30,8 +30,8 @@ window.VerifyUI = {
   async request(type, id, btn) {
     if (btn) btn.disabled = true;
     const { error } = await window.supabase.rpc('request_verification', { _type: type, _id: String(id) });
-    if (error) { alert(error.message); if (btn) btn.disabled = false; return false; }
-    alert('Sent to vets for review.');
+    if (error) { await BLDialog.alert(error.message, { tone: 'error', title: 'Could not send' }); if (btn) btn.disabled = false; return false; }
+    await BLDialog.alert('A vet will review the records and add the Vet-Verified badge once approved.', { tone: 'success', title: 'Sent to vets for review' });
     location.reload();
     return true;
   },

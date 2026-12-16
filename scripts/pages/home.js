@@ -95,7 +95,7 @@
           if (e.key === 'Enter') {
             const query = this.value.trim();
             if (query) {
-              alert(`Searching for "${query}"...`);
+              BLDialog.alert(`Searching for "${query}"...`);
             }
           }
         });
