@@ -774,7 +774,8 @@ body.messages-open {
 
 /* Image messages */
 .message-bubble img.msg-image {
-  max-width: 260px;
+  max-width: min(260px, 100%);
+  height: auto;
   max-height: 220px;
   border-radius: 14px;
   display: block;
