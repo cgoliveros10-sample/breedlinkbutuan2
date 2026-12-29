@@ -47,7 +47,7 @@
   const countAll = list => list.reduce((n, c) => n + 1 + countAll(Array.isArray(c.replies) ? c.replies : []), 0);
   const commentHTML = (c, depth) => `
     <div class="pp-cmt" style="margin-left:${Math.min(depth, 3) * 28}px">
-      <img src="${esc(c.authorImg || avatar(c.author))}" alt="" onerror="this.style.visibility='hidden'">
+      <img src="${esc(c.authorImg || avatar(c.author))}" alt="" data-onerror="this.style.visibility='hidden'">
       <div class="pp-cmt-body">
         <div class="pp-cmt-head"><strong>${esc(c.author || 'Member')}</strong><span>${esc(when(c.created_at || c.time))}</span></div>
         <div class="pp-cmt-text">${esc(c.text)}</div>
@@ -60,7 +60,7 @@
     <a class="ap-back" href="swipe.html">← Back to BreedLink</a>
     <article class="ap-card pp-post">
       <div class="pp-author">
-        <img src="${esc(pic)}" alt="" onerror="this.style.visibility='hidden'">
+        <img src="${esc(pic)}" alt="" data-onerror="this.style.visibility='hidden'">
         <div>
           <div class="ap-owner-name">${esc(name)}${author && author.is_verified ? ' <span class="vbadge vbadge-verified">✓ Verified</span>' : ''}</div>
           <div class="ap-muted">${esc(role)}${author && author.location ? ' · ' + esc(author.location) : ''} · ${esc(when(p.created_at))}</div>

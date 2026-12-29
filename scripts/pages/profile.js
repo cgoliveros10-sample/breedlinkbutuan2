@@ -399,8 +399,8 @@ function updateProfileUI() {
     const tagsContainer = document.getElementById('tagsContainer');
     if (tagsContainer) {
         tagsContainer.innerHTML = (profileData.tags || []).map(tag =>
-            `<span class="tag">${escapeHtml(tag)} ${isEditMode ? '<span class="remove-tag" onclick="removeTag(this)">×</span>' : ''}</span>`
-        ).join('') + (isEditMode && (profileData.tags || []).length < MAX_TAGS ? '<button class="add-tag-btn" onclick="addNewTag()">Add Tag</button>' : '');
+            `<span class="tag">${escapeHtml(tag)} ${isEditMode ? '<span class="remove-tag" data-onclick="removeTag(this)">×</span>' : ''}</span>`
+        ).join('') + (isEditMode && (profileData.tags || []).length < MAX_TAGS ? '<button class="add-tag-btn" data-onclick="addNewTag()">Add Tag</button>' : '');
     }
     
     const editNameBtn = document.querySelector('.edit-name-btn');
@@ -466,12 +466,12 @@ function renderPosts() {
             const objFit = count === 1 ? 'contain' : 'cover';
             const bg = count === 1 ? '#000' : 'var(--bg-secondary)';
             imagesHtml = `
-                <div class="post-images-grid" style="display:grid;gap:4px;grid-template-columns:${gridCols};border-radius:14px;overflow:hidden;margin-bottom:14px;cursor:pointer;" onclick="openPostDetail(${post.id})">
+                <div class="post-images-grid" style="display:grid;gap:4px;grid-template-columns:${gridCols};border-radius:14px;overflow:hidden;margin-bottom:14px;cursor:pointer;" data-onclick="openPostDetail(${post.id})">
                     ${imgs.slice(0, 4).map((img, idx) => {
                         const span = count === 3 && idx === 0 ? 'grid-row:span 2;' : '';
                         const overlay = count > 4 && idx === 3 ? `<div style="position:absolute;inset:0;background:rgba(0,0,0,0.5);display:flex;align-items:center;justify-content:center;color:white;font-size:24px;font-weight:800;">+${count - 4}</div>` : '';
                         return `<div style="position:relative;overflow:hidden;background:${bg};${span}">
-                            <img src="${img}" style="width:100%;height:${cellHeight};max-height:${maxH};object-fit:${objFit};display:block;transition:transform .3s;" loading="lazy" onerror="this.parentElement.style.display='none'">
+                            <img src="${img}" style="width:100%;height:${cellHeight};max-height:${maxH};object-fit:${objFit};display:block;transition:transform .3s;" loading="lazy" data-onerror="hideParent(this)">
                             ${overlay}
                         </div>`;
                     }).join('')}
@@ -481,31 +481,31 @@ function renderPosts() {
         <div class="post-card" data-post-id="${post.id}">
             <div class="post-header">
                 <img src="${post.authorImg || profileData.profileImg}" alt="${escapeHtml(post.author)}"
-                     onerror="this.src=defaultAvatar(this.alt||'User')"
-                     onclick="openBreederProfile('${post.user_id}')" style="cursor:pointer;" title="View profile">
-                <div class="post-header-info" onclick="openBreederProfile('${post.user_id}')" style="cursor:pointer;">
+                     data-onerror="useAvatar(this)"
+                     data-onclick="openBreederProfile(${jsArg(post.user_id)})" style="cursor:pointer;" title="View profile">
+                <div class="post-header-info" data-onclick="openBreederProfile(${jsArg(post.user_id)})" style="cursor:pointer;">
                     <div class="post-author">${escapeHtml(post.author)}</div>
                     <div class="post-time">${formatDate(post.created_at)}</div>
                     ${window.VerifyUI ? `<div class="vbadge-post">${VerifyUI.badge(post)}</div>` : ''}
                 </div>
-                <button class="post-menu" onclick="event.stopPropagation(); openPostMenu(${post.id})" style="display: flex !important;">⋮</button>
+                <button class="post-menu" data-onclick="event.stopPropagation(); openPostMenu(${post.id})" style="display: flex !important;">⋮</button>
             </div>
-            ${post.text ? `<div class="post-text" style="cursor:pointer;" onclick="openPostDetail(${post.id})">${escapeHtml(post.text)}</div>` : ''}
+            ${post.text ? `<div class="post-text" style="cursor:pointer;" data-onclick="openPostDetail(${post.id})">${escapeHtml(post.text)}</div>` : ''}
             ${imagesHtml}
             ${(window.VerifyUI && post.user_id === currentUserId) ? VerifyUI.button('post', post) : ''}
             <div class="post-meta">
                 <span>${post.likes} likes • ${post.comments?.length || 0} comments</span>
-                <span style="font-size:11px;color:var(--text-muted);cursor:pointer;" onclick="openPostDetail(${post.id})">View all comments</span>
+                <span style="font-size:11px;color:var(--text-muted);cursor:pointer;" data-onclick="openPostDetail(${post.id})">View all comments</span>
             </div>
             <div class="post-actions">
-                <button class="bl-post-btn ${post.liked ? 'liked' : ''}" onclick="toggleLike(${post.id})">
+                <button class="bl-post-btn ${post.liked ? 'liked' : ''}" data-onclick="toggleLike(${post.id})">
                     ${post.liked ? 'Liked' : 'Like'}
                 </button>
-                <button class="bl-post-btn" onclick="openPostDetail(${post.id})">Comment</button>
-                <button class="bl-post-btn ${post.saved ? 'saved' : ''}" onclick="toggleSave(${post.id})">
+                <button class="bl-post-btn" data-onclick="openPostDetail(${post.id})">Comment</button>
+                <button class="bl-post-btn ${post.saved ? 'saved' : ''}" data-onclick="toggleSave(${post.id})">
                     ${post.saved ? 'Saved' : 'Save'}
                 </button>
-                <button class="bl-post-btn" onclick="sharePost(${post.id})">Share</button>
+                <button class="bl-post-btn" data-onclick="sharePost(${post.id})">Share</button>
             </div>
         </div>`;
     }).join('');
@@ -522,15 +522,15 @@ function renderAnimals() {
     
     grid.innerHTML = animals.map(animal => `
         <div class="animal-card">
-            <div class="animal-image-container" onclick="viewAnimal(${animal.id})">
-                <img src="${animal.image_url || 'https://images.unsplash.com/photo-1543466835-00a7907e9de1?w=400'}" alt="${escapeHtml(animal.name)}" onerror="this.src='https://images.unsplash.com/photo-1543466835-00a7907e9de1?w=400'">
+            <div class="animal-image-container" data-onclick="viewAnimal(${animal.id})">
+                <img src="${animal.image_url || 'https://images.unsplash.com/photo-1543466835-00a7907e9de1?w=400'}" alt="${escapeHtml(animal.name)}" data-onerror="useImage(this,'https://images.unsplash.com/photo-1543466835-00a7907e9de1?w=400')">
                 <div class="view-overlay"><span class="view-text">View Profile</span></div>
             </div>
-            <div class="animal-actions" onclick="event.stopPropagation()">
-                    <button class="animal-btn view-btn" onclick="viewAnimal(${animal.id})">${BL_ICON.eye()}</button>
-                    <button class="animal-btn edit-btn" onclick="editAnimal(${animal.id})">${BL_ICON.edit()}</button>
-                    <button class="animal-btn delete-btn" onclick="deleteAnimal(${animal.id})">${BL_ICON.trash()}</button>
-                    <button class="animal-btn share-btn" title="Share" aria-label="Share ${escapeHtml(animal.name)}" onclick="shareAnimal(${Number(animal.id)}, ${escapeHtml(JSON.stringify(String(animal.name || '')))})"><svg class="bl-icon" xmlns="http://www.w3.org/2000/svg" width="1.1em" height="1.1em" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="vertical-align:-0.15em;"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><line x1="8.59" y1="13.51" x2="15.42" y2="17.49"/><line x1="15.41" y1="6.51" x2="8.59" y2="10.49"/></svg></button>
+            <div class="animal-actions" data-onclick="event.stopPropagation()">
+                    <button class="animal-btn view-btn" data-onclick="viewAnimal(${animal.id})">${BL_ICON.eye()}</button>
+                    <button class="animal-btn edit-btn" data-onclick="editAnimal(${animal.id})">${BL_ICON.edit()}</button>
+                    <button class="animal-btn delete-btn" data-onclick="deleteAnimal(${animal.id})">${BL_ICON.trash()}</button>
+                    <button class="animal-btn share-btn" title="Share" aria-label="Share ${escapeHtml(animal.name)}" data-onclick="shareAnimal(${Number(animal.id)}, ${escapeHtml(JSON.stringify(String(animal.name || '')))})"><svg class="bl-icon" xmlns="http://www.w3.org/2000/svg" width="1.1em" height="1.1em" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="vertical-align:-0.15em;"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><line x1="8.59" y1="13.51" x2="15.42" y2="17.49"/><line x1="15.41" y1="6.51" x2="8.59" y2="10.49"/></svg></button>
                 </div>
             <div class="animal-info">
                 <div class="animal-name">${escapeHtml(animal.name)}</div>
@@ -839,7 +839,7 @@ async function showCommentEditHistory(postId, commentId) {
         <div style="background:#fff;border-radius:20px;max-width:420px;width:100%;max-height:80vh;display:flex;flex-direction:column;overflow:hidden;box-shadow:0 20px 60px rgba(0,0,0,0.4);">
             <div style="display:flex;align-items:center;justify-content:space-between;padding:16px 18px;border-bottom:1px solid #f3f4f6;flex-shrink:0;">
                 <h3 style="margin:0;font-size:16px;font-weight:800;color:#111827;">Edit History</h3>
-                <button onclick="this.closest('[style*=fixed]').remove()" style="background:#f3f4f6;border:none;width:34px;height:34px;border-radius:50%;font-size:18px;cursor:pointer;color:#6b7280;display:flex;align-items:center;justify-content:center;" aria-label="Close"><svg class="bl-x" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg></button>
+                <button data-onclick="removeNearest(this,'[style*=fixed]')" style="background:#f3f4f6;border:none;width:34px;height:34px;border-radius:50%;font-size:18px;cursor:pointer;color:#6b7280;display:flex;align-items:center;justify-content:center;" aria-label="Close"><svg class="bl-x" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg></button>
             </div>
             <div style="overflow-y:auto;padding:14px 18px;display:flex;flex-direction:column;gap:10px;">
                 ${c.editHistory.map((h, i) => `
@@ -1022,7 +1022,7 @@ function viewAnimal(animalId) {
     content.innerHTML = `
         <div class="view-animal-content">
             <div class="view-animal-image-wrap">
-                <img src="${animal.image_url}" alt="${escapeHtml(animal.name)}" onerror="this.src='https://images.unsplash.com/photo-1543466835-00a7907e9de1?w=400'">
+                <img src="${animal.image_url}" alt="${escapeHtml(animal.name)}" data-onerror="useImage(this,'https://images.unsplash.com/photo-1543466835-00a7907e9de1?w=400')">
             </div>
             <div class="view-animal-name">${escapeHtml(animal.name)} ${animal.gender === 'Male' ? 'Male' : 'Female'}</div>
             <div class="view-animal-breed">${escapeHtml(animal.breed)}</div>
@@ -1052,10 +1052,10 @@ function viewAnimal(animalId) {
                     <h4>Health Documents</h4>
                     <div style="display:flex; flex-wrap:wrap; gap:8px; margin-top:8px;">
                         ${animal.health_documents.map(doc => `
-                            <a href="#" data-doc="${escapeHtml(doc.url || doc)}" onclick="event.preventDefault();openHealthDoc(this)"
+                            <a href="#" data-doc="${escapeHtml(doc.url || doc)}" data-onclick="event.preventDefault();openHealthDoc(this)"
                                style="display:inline-flex;align-items:center;gap:6px;padding:8px 14px;background:var(--green-light);color:var(--green-primary);border-radius:50px;font-size:13px;font-weight:600;text-decoration:none;border:1px solid var(--green-primary);transition:all 0.2s;"
-                               onmouseover="this.style.background='var(--green-primary)';this.style.color='white';"
-                               onmouseout="this.style.background='var(--green-light)';this.style.color='var(--green-primary)';">
+                               data-onmouseover="this.style.background='var(--green-primary)';this.style.color='white';"
+                               data-onmouseout="this.style.background='var(--green-light)';this.style.color='var(--green-primary)';">
                                 ${escapeHtml(doc.name || 'Document')}
                             </a>
                         `).join('')}
@@ -1069,9 +1069,9 @@ function viewAnimal(animalId) {
                 </div>
             ` : ''}
             <div class="view-modal-actions">
-                <button class="btn-close-view" onclick="closeModal('viewAnimalModal')">Close</button>
-                <button class="btn-close-view" onclick="shareAnimal(${Number(animal.id)}, ${escapeHtml(JSON.stringify(String(animal.name || '')))})">Share</button>
-                ${isEditMode ? `<button class="btn-edit" onclick="closeModal('viewAnimalModal'); editAnimal(${animal.id})">Edit Animal</button>` : `<button class="btn-edit" onclick="closeModal('viewAnimalModal'); editAnimal(${animal.id})">Edit Animal</button>`}
+                <button class="btn-close-view" data-onclick="closeModal('viewAnimalModal')">Close</button>
+                <button class="btn-close-view" data-onclick="shareAnimal(${Number(animal.id)}, ${escapeHtml(JSON.stringify(String(animal.name || '')))})">Share</button>
+                ${isEditMode ? `<button class="btn-edit" data-onclick="closeModal('viewAnimalModal'); editAnimal(${animal.id})">Edit Animal</button>` : `<button class="btn-edit" data-onclick="closeModal('viewAnimalModal'); editAnimal(${animal.id})">Edit Animal</button>`}
             </div>
         </div>
     `;
@@ -1122,7 +1122,7 @@ function editAnimal(animalId) {
             <div class="animal-detail-item"><label>Name *</label><input type="text" id="edit_name" value="${escapeHtml(animal.name)}"></div>
             
             <div class="animal-detail-item"><label>Category</label>
-                <select id="edit_category" onchange="updateEditAnimalTypeOptions()" style="width:100%;padding:10px 12px;border:1.5px solid var(--border-light);border-radius:10px;font-size:14px;outline:none;background:white;color:var(--text-primary);">
+                <select id="edit_category" data-onchange="updateEditAnimalTypeOptions()" style="width:100%;padding:10px 12px;border:1.5px solid var(--border-light);border-radius:10px;font-size:14px;outline:none;background:white;color:var(--text-primary);">
                     <option value="">Select Category</option>
                     <option value="Pet" ${animal.category === 'Pet' ? 'selected' : ''}>Pet</option>
                 </select>
@@ -1187,14 +1187,14 @@ function editAnimal(animalId) {
         </div>
         <div class="image-upload-group">
             <label style="font-weight:600;font-size:13px;display:block;margin-bottom:8px;">Animal Photo</label>
-            <div id="edit_animalDropZone" class="upload-drop-zone animal-upload-zone" onclick="document.getElementById('edit_imageInput').click()" style="margin-bottom:8px;">
+            <div id="edit_animalDropZone" class="upload-drop-zone animal-upload-zone" data-onclick="clickOn('edit_imageInput')" style="margin-bottom:8px;">
                 <div id="edit_animalPreviewWrap" class="animal-preview-wrap" style="background-image:url('${escapeHtml(animal.image_url)}');background-size:cover;background-position:center;">
                     <div class="upload-placeholder" style="background:rgba(0,0,0,0.45);border-radius:12px;padding:8px 14px;">
                         <div style="font-size:11px;color:#fff;font-weight:600;">Click to change photo</div>
                     </div>
                 </div>
             </div>
-            <input type="file" id="edit_imageInput" accept="image/*" style="display:none;" onchange="openCropModal(this,'animalEdit','4:3')">
+            <input type="file" id="edit_imageInput" accept="image/*" style="display:none;" data-onchange="openCropModal(this,'animalEdit','4:3')">
             <div id="animalEditCropInfo" class="upload-crop-info" style="display:none;">Cropped to 4:3</div>
         </div>
         <div style="margin-top:14px;">
@@ -1204,14 +1204,14 @@ function editAnimal(animalId) {
                 ${animal.health_documents.map((doc, idx) => `
                     <div style="display:inline-flex;align-items:center;gap:6px;padding:6px 12px;background:var(--green-light);color:var(--green-primary);border-radius:50px;font-size:12px;font-weight:600;border:1px solid var(--green-primary);">
                         ${escapeHtml(doc.name || 'Document')}
-                        <button onclick="removeAnimalDoc(${animalId}, ${idx})" style="background:none;border:none;color:#d64242;cursor:pointer;font-size:14px;padding:0;line-height:1;" title="Remove" aria-label="Remove document"><svg class="bl-x" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg></button>
+                        <button data-onclick="removeAnimalDoc(${animalId}, ${idx})" style="background:none;border:none;color:#d64242;cursor:pointer;font-size:14px;padding:0;line-height:1;" title="Remove" aria-label="Remove document"><svg class="bl-x" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg></button>
                     </div>
                 `).join('')}
             </div>` : '<p style="font-size:12px;color:var(--text-muted);margin-bottom:8px;">No documents yet.</p>'}
-            <div onclick="document.getElementById('edit_docsInput').click()" style="border:2px dashed var(--border-light);border-radius:10px;padding:14px;text-align:center;cursor:pointer;color:var(--text-muted);font-size:13px;">
+            <div data-onclick="clickOn('edit_docsInput')" style="border:2px dashed var(--border-light);border-radius:10px;padding:14px;text-align:center;cursor:pointer;color:var(--text-muted);font-size:13px;">
                 Click to add more documents (PDF, Images)
             </div>
-            <input type="file" id="edit_docsInput" accept="image/*,application/pdf" multiple style="display:none;" onchange="previewEditDocs(this)">
+            <input type="file" id="edit_docsInput" accept="image/*,application/pdf" multiple style="display:none;" data-onchange="previewEditDocs(this)">
             <div id="edit_newDocsPreview" style="display:flex;flex-wrap:wrap;gap:8px;margin-top:8px;"></div>
         </div>
     `;
@@ -1617,12 +1617,12 @@ async function switchFollowTab(tab) {
             const loc      = p.location ? (type ? ' · ' : '') + '' + escapeHtml(p.location) : '';
             const initials = (p.name || '?')[0].toUpperCase();
             const avatarHTML = p.profile_picture
-                ? `<img src="${escapeHtml(p.profile_picture)}" style="width:100%;height:100%;object-fit:cover;" onerror="this.parentNode.innerHTML='<span style=\\'font-size:18px;font-weight:700;color:#6b7280;display:flex;align-items:center;justify-content:center;height:100%;\\'>'+${JSON.stringify(initials)}+'</span>'">`
+                ? `<img src="${escapeHtml(p.profile_picture)}" style="width:100%;height:100%;object-fit:cover;" data-onerror="initialFallback(this,${jsArg(initials)})">`
                 : `<span style="font-size:18px;font-weight:700;color:#6b7280;display:flex;align-items:center;justify-content:center;height:100%;">${initials}</span>`;
             return `<div data-follow-uid="${escapeHtml(uid)}"
                  style="display:flex;align-items:center;gap:12px;padding:10px 12px;background:#f8fafc;border:1px solid #e2e8f0;border-radius:12px;cursor:pointer;transition:background .15s;"
-                 onmouseover="this.style.background='#f0fdf4';this.style.borderColor='#bbf7d0';"
-                 onmouseout="this.style.background='#f8fafc';this.style.borderColor='#e2e8f0';">
+                 data-onmouseover="this.style.background='#f0fdf4';this.style.borderColor='#bbf7d0';"
+                 data-onmouseout="this.style.background='#f8fafc';this.style.borderColor='#e2e8f0';">
               <div style="width:42px;height:42px;border-radius:50%;overflow:hidden;flex-shrink:0;background:#e5e7eb;">
                 ${avatarHTML}
               </div>
@@ -1700,11 +1700,11 @@ async function openMyReviewsPanel() {
         panel.id = 'myReviewsPanel';
         panel.style.cssText = 'display:none;position:fixed;inset:0;z-index:3500;background:rgba(0,0,0,0.55);backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px);padding:12px 10px 60px;box-sizing:border-box;overflow-y:auto;';
         panel.innerHTML = `
-          <div onclick="closeMyReviewsPanel()" style="position:fixed;inset:0;z-index:0;"></div>
+          <div data-onclick="closeMyReviewsPanel()" style="position:fixed;inset:0;z-index:0;"></div>
           <div style="max-width:500px;width:100%;background:#fff;border-radius:22px;position:relative;margin:20px auto;box-shadow:0 20px 60px rgba(0,0,0,0.3);z-index:1;overflow:hidden;">
             <div style="display:flex;align-items:center;justify-content:space-between;padding:18px 20px 12px;border-bottom:1px solid var(--border-light);">
               <h3 style="margin:0;font-size:17px;font-weight:800;color:var(--text-primary);">My Reviews</h3>
-              <button onclick="closeMyReviewsPanel()" style="background:#f3f4f6;border:none;width:34px;height:34px;border-radius:50%;font-size:18px;cursor:pointer;color:var(--text-muted);display:flex;align-items:center;justify-content:center;line-height:1;" aria-label="Close"><svg class="bl-x" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg></button>
+              <button data-onclick="closeMyReviewsPanel()" style="background:#f3f4f6;border:none;width:34px;height:34px;border-radius:50%;font-size:18px;cursor:pointer;color:var(--text-muted);display:flex;align-items:center;justify-content:center;line-height:1;" aria-label="Close"><svg class="bl-x" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg></button>
             </div>
             <div id="myReviewsListHeader" style="padding:12px 18px 0;"></div>
             <div id="myReviewsFilterBar" style="padding:0 18px;"></div>
@@ -1774,7 +1774,7 @@ async function renderMyReviews() {
         <div style="display:flex;gap:5px;flex-wrap:wrap;margin-bottom:12px;align-items:center;padding:0 0 8px;">
           <span style="font-size:11px;color:#b45309;font-weight:600;">Filter:</span>
           ${[0,5,4,3,2,1].map(s => `
-            <button onclick="window._setMyReviewFilter(${s})" style="
+            <button data-onclick="_setMyReviewFilter(${s})" style="
                 padding:4px 10px;border-radius:50px;border:1.5px solid ${_myReviewsStarFilter===s?'#d97706':'#fde68a'};
                 background:${_myReviewsStarFilter===s?'#f59e0b':'#fffbeb'};
                 color:${_myReviewsStarFilter===s?'white':'#92400e'};
@@ -1802,7 +1802,7 @@ async function renderMyReviews() {
             <div id="review-${r.id}" style="background:white;border:1px solid #e5e7eb;border-radius:14px;padding:14px;margin-bottom:10px;box-shadow:0 1px 4px rgba(0,0,0,0.05);">
               <div style="display:flex;align-items:center;gap:10px;margin-bottom:8px;">
                 <div style="width:38px;height:38px;border-radius:50%;overflow:hidden;flex-shrink:0;background:#e5e7eb;display:flex;align-items:center;justify-content:center;font-size:15px;font-weight:700;color:#6b7280;">
-                  ${raterAvatar ? `<img src="${raterAvatar}" style="width:100%;height:100%;object-fit:cover;" onerror="this.parentNode.textContent='${initial}'">` : initial}
+                  ${raterAvatar ? `<img src="${raterAvatar}" style="width:100%;height:100%;object-fit:cover;" data-onerror="initialText(this,${jsArg(initial)})">` : initial}
                 </div>
                 <div style="flex:1;min-width:0;">
                   <div style="font-size:13px;font-weight:700;color:#111827;">${raterName}</div>
@@ -1814,15 +1814,15 @@ async function renderMyReviews() {
               ${isMine ? `
               <div id="editReview-${r.id}" style="display:none;margin-top:8px;">
                 <div style="display:flex;gap:6px;margin-bottom:8px;justify-content:center;">
-                  ${[1,2,3,4,5].map(v => `<span onclick="setEditStar(${r.id},${v})" data-edit-star="${r.id}" data-val="${v}" style="font-size:32px;cursor:pointer;color:${v<=r.rating?'#f59e0b':'#d1d5db'};transition:all .15s;user-select:none;">★</span>`).join('')}
+                  ${[1,2,3,4,5].map(v => `<span data-onclick="setEditStar(${r.id},${v})" data-edit-star="${r.id}" data-val="${v}" style="font-size:32px;cursor:pointer;color:${v<=r.rating?'#f59e0b':'#d1d5db'};transition:all .15s;user-select:none;">★</span>`).join('')}
                 </div>
                 <textarea id="editComment-${r.id}" rows="2" style="width:100%;padding:10px;border-radius:10px;border:1.5px solid #e5e7eb;font-size:13px;resize:none;box-sizing:border-box;font-family:inherit;">${escapeHtml(r.comment || '')}</textarea>
                 <div style="display:flex;gap:8px;margin-top:8px;">
-                  <button onclick="saveEditReview(${r.id})" style="flex:1;padding:9px;background:#f59e0b;color:white;border:none;border-radius:10px;font-weight:700;cursor:pointer;font-size:13px;">Save</button>
-                  <button onclick="cancelEditReview(${r.id})" style="flex:1;padding:9px;background:#f3f4f6;color:#374151;border:none;border-radius:10px;font-weight:600;cursor:pointer;font-size:13px;">Cancel</button>
+                  <button data-onclick="saveEditReview(${r.id})" style="flex:1;padding:9px;background:#f59e0b;color:white;border:none;border-radius:10px;font-weight:700;cursor:pointer;font-size:13px;">Save</button>
+                  <button data-onclick="cancelEditReview(${r.id})" style="flex:1;padding:9px;background:#f3f4f6;color:#374151;border:none;border-radius:10px;font-weight:600;cursor:pointer;font-size:13px;">Cancel</button>
                 </div>
               </div>
-              <button onclick="toggleEditReview(${r.id},${r.rating})" id="editBtn-${r.id}" style="background:#fffbeb;color:#d97706;border:1.5px solid #fde68a;border-radius:50px;padding:5px 14px;font-size:12px;font-weight:700;cursor:pointer;margin-top:4px;">Edit My Review</button>
+              <button data-onclick="toggleEditReview(${r.id},${r.rating})" id="editBtn-${r.id}" style="background:#fffbeb;color:#d97706;border:1.5px solid #fde68a;border-radius:50px;padding:5px 14px;font-size:12px;font-weight:700;cursor:pointer;margin-top:4px;">Edit My Review</button>
               ` : ''}
             </div>`;
         }).join('');
@@ -1911,11 +1911,11 @@ function showBioModal() {
         modal.style.display = 'flex';
         modal.innerHTML = `
             <div class="modal-content" style="max-width: 500px;">
-                <button class="modal-close" onclick="this.closest('.modal').remove(); document.body.style.overflow = '';" aria-label="Close"><svg class="bl-x" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg></button>
+                <button class="modal-close" data-onclick="removeNearest(this,'.modal'); unlockScroll()" aria-label="Close"><svg class="bl-x" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg></button>
                 <h3>About Me</h3>
                 <div style="line-height: 1.8; color: var(--text-primary);">${bioContent.innerHTML}</div>
                 <div class="modal-buttons" style="margin-top: 20px;">
-                    <button class="cancel-btn" onclick="this.closest('.modal').remove(); document.body.style.overflow = '';">Close</button>
+                    <button class="cancel-btn" data-onclick="removeNearest(this,'.modal'); unlockScroll()">Close</button>
                 </div>
             </div>
         `;
@@ -2084,8 +2084,8 @@ function renderContactsList() {
     }
     
     container.innerHTML = messengerContacts.map(contact => `
-        <div class="contact-item" onclick="startChat('${escapeHtml(String(contact.id))}')">
-            <img src="${escapeHtml(contact.avatar || '')}" alt="${escapeHtml(contact.name)}" onerror="this.src=defaultAvatar(this.alt||'User')">
+        <div class="contact-item" data-onclick="startChat(${jsArg(String(contact.id))})">
+            <img src="${escapeHtml(contact.avatar || '')}" alt="${escapeHtml(contact.name)}" data-onerror="useAvatar(this)">
             <div class="contact-info">
                 <div class="contact-name">${escapeHtml(contact.name)}</div>
                 <div class="contact-preview">${escapeHtml(contact.lastMessage) || 'Start a conversation'}</div>
@@ -2135,7 +2135,7 @@ function renderMessages(contactId) {
             if (msg.image) {
                 return `
                     <div class="message ${msg.sender === 'me' ? 'sent' : 'received'}">
-                        <div class="message-bubble"><img data-bucket="messages" data-private-src="${escapeHtml(msg.image)}" alt="Image" style="max-width: 200px; border-radius: 12px;" onclick="if(this.src)openLightbox(this.src)"></div>
+                        <div class="message-bubble"><img data-bucket="messages" data-private-src="${escapeHtml(msg.image)}" alt="Image" style="max-width: 200px; border-radius: 12px;" data-onclick="zoomImage(this)"></div>
                     </div>
                 `;
             }
@@ -2186,7 +2186,7 @@ function searchContacts(query) {
     }
     
     container.innerHTML = filtered.map(contact => `
-        <div class="contact-item" onclick="startChat('${escapeHtml(String(contact.id))}')">
+        <div class="contact-item" data-onclick="startChat(${jsArg(String(contact.id))})">
             <img src="${escapeHtml(contact.avatar || '')}" alt="${escapeHtml(contact.name)}">
             <div class="contact-info">
                 <div class="contact-name">${escapeHtml(contact.name)}</div>
@@ -2481,13 +2481,13 @@ function _renderPostDetailMedia(mediaEl, post) {
         return;
     }
 
-    const prevBtn = imgs.length > 1 ? `<button onclick="window._pdPrev()" style="position:absolute;left:12px;top:50%;transform:translateY(-50%);background:rgba(0,0,0,0.55);border:none;color:white;width:40px;height:40px;border-radius:50%;font-size:22px;cursor:pointer;z-index:2;display:flex;align-items:center;justify-content:center;">‹</button>` : '';
-    const nextBtn = imgs.length > 1 ? `<button onclick="window._pdNext()" style="position:absolute;right:12px;top:50%;transform:translateY(-50%);background:rgba(0,0,0,0.55);border:none;color:white;width:40px;height:40px;border-radius:50%;font-size:22px;cursor:pointer;z-index:2;display:flex;align-items:center;justify-content:center;">›</button>` : '';
+    const prevBtn = imgs.length > 1 ? `<button data-onclick="_pdPrev()" style="position:absolute;left:12px;top:50%;transform:translateY(-50%);background:rgba(0,0,0,0.55);border:none;color:white;width:40px;height:40px;border-radius:50%;font-size:22px;cursor:pointer;z-index:2;display:flex;align-items:center;justify-content:center;">‹</button>` : '';
+    const nextBtn = imgs.length > 1 ? `<button data-onclick="_pdNext()" style="position:absolute;right:12px;top:50%;transform:translateY(-50%);background:rgba(0,0,0,0.55);border:none;color:white;width:40px;height:40px;border-radius:50%;font-size:22px;cursor:pointer;z-index:2;display:flex;align-items:center;justify-content:center;">›</button>` : '';
     const dots = imgs.length > 1 ? `<div style="position:absolute;bottom:12px;left:50%;transform:translateX(-50%);display:flex;gap:6px;">${imgs.map((_,i) => `<div style="width:8px;height:8px;border-radius:50%;background:${i===idx?'white':'rgba(255,255,255,0.45)'};transition:background .2s;"></div>`).join('')}</div>` : '';
 
     mediaEl.style.background = '#000';
     mediaEl.innerHTML = `
-        <img src="${imgs[idx]}" style="max-width:100%;max-height:90vh;object-fit:contain;display:block;" onerror="this.style.display='none'">
+        <img src="${imgs[idx]}" style="max-width:100%;max-height:90vh;object-fit:contain;display:block;" data-onerror="this.style.display='none'">
         ${prevBtn}${nextBtn}${dots}`;
 
     window._pdPrev = () => {
@@ -2526,7 +2526,7 @@ function _renderPostDetailSide(sideEl, post) {
     sideEl.innerHTML = `
         <!-- Header -->
         <div style="display:flex;align-items:center;gap:12px;padding:16px 18px;border-bottom:1px solid var(--border-light);flex-shrink:0;">
-            <img src="${authorAvatar}" onerror="this.src=defaultAvatar(this.alt||'User')" style="width:42px;height:42px;border-radius:50%;object-fit:cover;border:2px solid var(--green-primary);">
+            <img src="${authorAvatar}" data-onerror="useAvatar(this)" style="width:42px;height:42px;border-radius:50%;object-fit:cover;border:2px solid var(--green-primary);">
             <div>
                 <div style="font-weight:700;font-size:14px;color:var(--text-primary);">${escapeHtml(post.author || 'User')}</div>
                 <div style="font-size:11px;color:var(--text-muted);">${formatDate(post.created_at)}</div>
@@ -2540,13 +2540,13 @@ function _renderPostDetailSide(sideEl, post) {
         </div>
         <!-- Action buttons -->
         <div style="display:flex;gap:0;border-bottom:1px solid var(--border-light);flex-shrink:0;">
-            <button id="pd-like-btn-${post.id}" onclick="window._pdToggleLike(${post.id})" style="flex:1;padding:10px;background:none;border:none;cursor:pointer;font-size:13px;font-weight:600;color:${post.liked?'#e11d48':'var(--text-secondary)'};border-right:1px solid var(--border-light);transition:background .15s;" onmouseover="this.style.background='var(--bg-secondary)'" onmouseout="this.style.background='none'">
+            <button id="pd-like-btn-${post.id}" data-onclick="_pdToggleLike(${post.id})" style="flex:1;padding:10px;background:none;border:none;cursor:pointer;font-size:13px;font-weight:600;color:${post.liked?'#e11d48':'var(--text-secondary)'};border-right:1px solid var(--border-light);transition:background .15s;" data-onmouseover="this.style.background='var(--bg-secondary)'" data-onmouseout="this.style.background='none'">
                 ${post.liked ? 'Liked' : 'Like'}
             </button>
-            <button id="pd-save-btn-${post.id}" onclick="window._pdToggleSave(${post.id})" style="flex:1;padding:10px;background:none;border:none;cursor:pointer;font-size:13px;font-weight:600;color:var(--text-secondary);transition:background .15s;border-right:1px solid var(--border-light);" onmouseover="this.style.background='var(--bg-secondary)'" onmouseout="this.style.background='none'">
+            <button id="pd-save-btn-${post.id}" data-onclick="_pdToggleSave(${post.id})" style="flex:1;padding:10px;background:none;border:none;cursor:pointer;font-size:13px;font-weight:600;color:var(--text-secondary);transition:background .15s;border-right:1px solid var(--border-light);" data-onmouseover="this.style.background='var(--bg-secondary)'" data-onmouseout="this.style.background='none'">
                 ${post.saved ? 'Saved' : 'Save'}
             </button>
-            <button onclick="sharePost(${post.id})" style="flex:1;padding:10px;background:none;border:none;cursor:pointer;font-size:13px;font-weight:600;color:var(--text-secondary);transition:background .15s;" onmouseover="this.style.background='var(--bg-secondary)'" onmouseout="this.style.background='none'">
+            <button data-onclick="sharePost(${post.id})" style="flex:1;padding:10px;background:none;border:none;cursor:pointer;font-size:13px;font-weight:600;color:var(--text-secondary);transition:background .15s;" data-onmouseover="this.style.background='var(--bg-secondary)'" data-onmouseout="this.style.background='none'">
                 Share
             </button>
         </div>
@@ -2557,7 +2557,7 @@ function _renderPostDetailSide(sideEl, post) {
                 const replies = c.replies || [];
                 return `
                 <div style="display:flex;gap:10px;align-items:flex-start;">
-                    <img src="${c.authorImg || authorAvatar}" onerror="this.src=defaultAvatar(this.alt||'User')" style="width:32px;height:32px;border-radius:50%;object-fit:cover;flex-shrink:0;">
+                    <img src="${c.authorImg || authorAvatar}" data-onerror="useAvatar(this)" style="width:32px;height:32px;border-radius:50%;object-fit:cover;flex-shrink:0;">
                     <div style="flex:1;min-width:0;">
                         <div style="background:var(--bg-secondary);border-radius:14px;padding:8px 12px;">
                             <div style="font-size:12px;font-weight:700;color:var(--text-primary);margin-bottom:2px;">${escapeHtml(c.author || 'User')}</div>
@@ -2565,20 +2565,20 @@ function _renderPostDetailSide(sideEl, post) {
                         </div>
                           <div style="display:flex;gap:12px;margin-top:3px;padding-left:6px;align-items:center;">
                       <span style="font-size:11px;color:var(--text-muted);">${formatDate(c.created_at || '')}</span>
-                      <button onclick="toggleDetailCommentLike(${post.id},'${c.id}')" style="background:none;border:none;cursor:pointer;font-size:11px;color:${(c.likedBy||[]).includes(user?.id)?'#e11d48':'#6b7280'};font-weight:600;padding:0;">${BL_ICON.heart((c.likedBy||[]).includes(user?.id))} ${c.likes||0}</button>
-                      <button onclick="toggleDetailCommentReply('${c.id}',${post.id})" style="background:none;border:none;cursor:pointer;font-size:11px;color:#6b7280;font-weight:600;padding:0;">Reply</button>
-                      ${user && String(c.user_id) === String(user.id) ? `<button onclick="editDetailComment(${post.id},'${c.id}')" style="background:none;border:none;cursor:pointer;font-size:11px;color:#3b82f6;font-weight:600;padding:0;">Edit</button>` : ''}
-                      ${user && String(c.user_id) === String(user.id) ? `<button onclick="deleteDetailComment(${post.id},'${c.id}')" style="background:none;border:none;cursor:pointer;font-size:11px;color:#ef4444;font-weight:600;padding:0;">Delete</button>` : ''}
-                      ${c.edited ? `<button onclick="showCommentEditHistory(${post.id},'${c.id}')" style="background:none;border:none;cursor:pointer;font-size:10px;color:#9ca3af;font-weight:500;padding:0;font-style:italic;">(edited)</button>` : ''}
+                      <button data-onclick="toggleDetailCommentLike(${post.id},${jsArg(c.id)})" style="background:none;border:none;cursor:pointer;font-size:11px;color:${(c.likedBy||[]).includes(user?.id)?'#e11d48':'#6b7280'};font-weight:600;padding:0;">${BL_ICON.heart((c.likedBy||[]).includes(user?.id))} ${c.likes||0}</button>
+                      <button data-onclick="toggleDetailCommentReply(${jsArg(c.id)},${post.id})" style="background:none;border:none;cursor:pointer;font-size:11px;color:#6b7280;font-weight:600;padding:0;">Reply</button>
+                      ${user && String(c.user_id) === String(user.id) ? `<button data-onclick="editDetailComment(${post.id},${jsArg(c.id)})" style="background:none;border:none;cursor:pointer;font-size:11px;color:#3b82f6;font-weight:600;padding:0;">Edit</button>` : ''}
+                      ${user && String(c.user_id) === String(user.id) ? `<button data-onclick="deleteDetailComment(${post.id},${jsArg(c.id)})" style="background:none;border:none;cursor:pointer;font-size:11px;color:#ef4444;font-weight:600;padding:0;">Delete</button>` : ''}
+                      ${c.edited ? `<button data-onclick="showCommentEditHistory(${post.id},${jsArg(c.id)})" style="background:none;border:none;cursor:pointer;font-size:10px;color:#9ca3af;font-weight:500;padding:0;font-style:italic;">(edited)</button>` : ''}
                   </div>
                   <div id="detail-reply-${c.id}" style="display:none;gap:6px;margin-top:6px;margin-left:42px;">
                     <input type="text" id="detail-reply-input-${c.id}" placeholder="Write a reply…" style="flex:1;padding:6px 10px;border:1.5px solid var(--border-light);border-radius:50px;font-size:12px;outline:none;min-width:0;">
-                    <button onclick="postDetailReply(${post.id},'${c.id}')" style="background:var(--green-primary);color:white;border:none;border-radius:50px;padding:6px 12px;font-size:11px;font-weight:700;cursor:pointer;flex-shrink:0;">↩</button>
+                    <button data-onclick="postDetailReply(${post.id},${jsArg(c.id)})" style="background:var(--green-primary);color:white;border:none;border-radius:50px;padding:6px 12px;font-size:11px;font-weight:700;cursor:pointer;flex-shrink:0;">↩</button>
                   </div>
                   ${replies.length ? `<div style="margin-top:8px;padding-left:16px;display:flex;flex-direction:column;gap:6px;">
                       ${replies.map(r=>`
                       <div style="display:flex;gap:8px;align-items:flex-start;">
-                          <img src="${escapeHtml(r.authorImg||authorAvatar)}" onerror="this.src=defaultAvatar(this.alt||'User')" style="width:24px;height:24px;border-radius:50%;object-fit:cover;flex-shrink:0;">
+                          <img src="${escapeHtml(r.authorImg||authorAvatar)}" data-onerror="useAvatar(this)" style="width:24px;height:24px;border-radius:50%;object-fit:cover;flex-shrink:0;">
                           <div style="background:var(--bg-secondary);border-radius:10px;padding:5px 10px;flex:1;min-width:0;">
                               <div style="font-size:11px;font-weight:700;color:var(--text-primary);">${escapeHtml(r.author||'User')}</div>
                               <div style="font-size:12px;color:var(--text-secondary);word-break:break-word;">${escapeHtml(r.text||'')}</div>
@@ -2592,13 +2592,13 @@ function _renderPostDetailSide(sideEl, post) {
         </div>
         <!-- Comment input -->
         <div style="padding:12px 18px;border-top:1px solid var(--border-light);display:flex;gap:8px;align-items:center;flex-shrink:0;background:var(--surface-white);">
-            <img src="${user?.avatar || authorAvatar}" onerror="this.src=defaultAvatar(this.alt||'User')" style="width:32px;height:32px;border-radius:50%;object-fit:cover;flex-shrink:0;">
+            <img src="${user?.avatar || authorAvatar}" data-onerror="useAvatar(this)" style="width:32px;height:32px;border-radius:50%;object-fit:cover;flex-shrink:0;">
             <input type="text" id="postDetailCommentInput" placeholder="Write a comment…"
                 style="flex:1;border:1.5px solid var(--border-light);border-radius:50px;padding:8px 14px;font-size:13px;outline:none;background:var(--bg-secondary);"
-                onkeypress="if(event.key==='Enter') addPostDetailComment(${post.id})"
-                onfocus="this.style.borderColor='var(--green-primary)'"
-                onblur="this.style.borderColor='var(--border-light)'">
-            <button onclick="addPostDetailComment(${post.id})" style="background:var(--green-primary);color:white;border:none;border-radius:50px;padding:8px 16px;font-size:13px;font-weight:700;cursor:pointer;flex-shrink:0;transition:opacity .2s;" onmouseover="this.style.opacity='.85'" onmouseout="this.style.opacity='1'">Post</button>
+                data-onenter="addPostDetailComment(${post.id})"
+                data-onfocus="this.style.borderColor='var(--green-primary)'"
+                data-onblur="this.style.borderColor='var(--border-light)'">
+            <button data-onclick="addPostDetailComment(${post.id})" style="background:var(--green-primary);color:white;border:none;border-radius:50px;padding:8px 16px;font-size:13px;font-weight:700;cursor:pointer;flex-shrink:0;transition:opacity .2s;" data-onmouseover="this.style.opacity='.85'" data-onmouseout="this.style.opacity='1'">Post</button>
         </div>`;
 
     // Scroll comments to bottom
@@ -2680,7 +2680,7 @@ async function _legacyOpenBreederProfile(userId) {
                 <!-- Sticky header with close button — never scrolls away -->
                 <div style="display:flex;align-items:center;justify-content:space-between;padding:14px 18px;border-bottom:1px solid var(--border-light);flex-shrink:0;background:var(--surface-white);z-index:2;">
                     <span style="font-weight:700;font-size:15px;color:var(--text-primary);">Breeder Profile</span>
-                    <button onclick="_legacyCloseBreederProfile()" style="background:#f3f4f6;border:none;font-size:20px;cursor:pointer;color:var(--text-muted);border-radius:50%;width:34px;height:34px;display:flex;align-items:center;justify-content:center;transition:background .2s;" onmouseover="this.style.background='#e5e7eb'" onmouseout="this.style.background='#f3f4f6'" aria-label="Close"><svg class="bl-x" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg></button>
+                    <button data-onclick="_legacyCloseBreederProfile()" style="background:#f3f4f6;border:none;font-size:20px;cursor:pointer;color:var(--text-muted);border-radius:50%;width:34px;height:34px;display:flex;align-items:center;justify-content:center;transition:background .2s;" data-onmouseover="this.style.background='#e5e7eb'" data-onmouseout="this.style.background='#f3f4f6'" aria-label="Close"><svg class="bl-x" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg></button>
                 </div>
                 <!-- Scrollable content area -->
                 <div id="breederProfileContent" style="overflow-y:auto;flex:1;-webkit-overflow-scrolling:touch;overscroll-behavior:contain;"></div>
@@ -2733,26 +2733,26 @@ async function _legacyOpenBreederProfile(userId) {
 
         // Avatar: use image if available, else colored initials circle
         const avatarHtml = avatarImg
-            ? `<img class="bp-avatar" src="${escapeHtml(avatarImg)}" onerror="this.style.display='none';this.nextElementSibling.style.display='flex';" style="width:72px;height:72px;border-radius:50%;border:3px solid white;object-fit:cover;box-shadow:0 4px 12px rgba(0,0,0,0.15);">
+            ? `<img class="bp-avatar" src="${escapeHtml(avatarImg)}" data-onerror="showNext(this)" style="width:72px;height:72px;border-radius:50%;border:3px solid white;object-fit:cover;box-shadow:0 4px 12px rgba(0,0,0,0.15);">
                <div class="bp-avatar-fallback" style="display:none;width:72px;height:72px;border-radius:50%;border:3px solid white;background:var(--green-primary);align-items:center;justify-content:center;font-size:24px;font-weight:800;color:white;box-shadow:0 4px 12px rgba(0,0,0,0.15);">${escapeHtml(initials)}</div>`
             : `<div class="bp-avatar-fallback" style="width:72px;height:72px;border-radius:50%;border:3px solid white;background:var(--green-primary);display:flex;align-items:center;justify-content:center;font-size:24px;font-weight:800;color:white;box-shadow:0 4px 12px rgba(0,0,0,0.15);">${escapeHtml(initials)}</div>`;
 
         // Build action buttons
         const isOwnProfile = currentUser && currentUser.id === userId;
         const followBtnHtml = !isOwnProfile && currentUser ? `
-            <button id="bpFollowBtn" onclick="window._bpToggleFollow('${escapeHtml(String(userId))}')"
+            <button id="bpFollowBtn" data-onclick="_bpToggleFollow(${jsArg(String(userId))})"
                 class="bp-action-btn"
                 style="padding:7px 16px;background:${isFollowing ? '#f3f4f6' : 'transparent'};color:${isFollowing ? 'var(--text-primary)' : 'var(--text-primary)'};border:1.5px solid ${isFollowing ? '#d1d5db' : '#d1d5db'};border-radius:50px;font-weight:600;cursor:pointer;font-size:13px;display:flex;align-items:center;gap:5px;transition:all .2s;">
                 ${isFollowing ? '✓ Following' : '+ Follow'}
             </button>` : '';
         const rateBtnHtml = !isOwnProfile && currentUser ? `
-            <button onclick="typeof openRateModal !== 'undefined' ? openRateModal('${escapeHtml(String(userId))}', '${escapeHtml(name)}') : null"
+            <button data-onclick="openRateModal(${jsArg(String(userId))}, ${jsArg(name)})"
                 class="bp-action-btn"
                 style="padding:7px 16px;background:transparent;color:#d97706;border:1.5px solid #fde68a;border-radius:50px;font-weight:600;cursor:pointer;font-size:13px;display:flex;align-items:center;gap:5px;">
                 ★ Rate
             </button>` : '';
         const msgBtnHtml = !isOwnProfile && currentUser ? `
-            <button onclick="_legacyCloseBreederProfile(); messageBreederFromProfile('${escapeHtml(String(userId))}', '${escapeHtml(name)}', '${escapeHtml(avatarImg)}')"
+            <button data-onclick="_legacyCloseBreederProfile(); messageBreederFromProfile(${jsArg(String(userId))}, ${jsArg(name)}, ${jsArg(avatarImg)})"
                 class="bp-msg-btn"
                 style="width:36px;height:36px;background:#1d4ed8;color:white;border:none;border-radius:50%;font-weight:600;cursor:pointer;font-size:16px;display:flex;align-items:center;justify-content:center;box-shadow:0 3px 10px rgba(29,78,216,0.3);">
                 ${BL_ICON.comment()}
@@ -2773,17 +2773,17 @@ async function _legacyOpenBreederProfile(userId) {
                     const cols = count === 1 ? '1fr' : count === 2 ? '1fr 1fr' : 'repeat(2,1fr)';
                     // Use clamp for responsive image heights: min 100px, preferred 28vw, max 160px
                     const multiH = 'clamp(100px,28vw,160px)';
-                    gridHtml = `<div style="display:grid;grid-template-columns:${cols};gap:3px;border-radius:10px;overflow:hidden;margin-bottom:8px;cursor:pointer;" onclick="openBPPostDetail('${userId}','${p.id}',${JSON.stringify(imgs).replace(/"/g,'&quot;')})">
+                    gridHtml = `<div style="display:grid;grid-template-columns:${cols};gap:3px;border-radius:10px;overflow:hidden;margin-bottom:8px;cursor:pointer;" data-onclick="openBPPostDetail(${jsArg(userId)},${jsArg(p.id)},${escapeHtml(JSON.stringify(imgs))})">
                         ${imgs.slice(0,4).map((img,i) => {
                             const overlay = count > 4 && i === 3 ? `<div style="position:absolute;inset:0;background:rgba(0,0,0,0.5);display:flex;align-items:center;justify-content:center;color:white;font-size:20px;font-weight:800;">+${count-4}</div>` : '';
                             return `<div style="position:relative;overflow:hidden;background:#000;${count===3&&i===0?'grid-row:span 2;':''}">
-                                <img src="${escapeHtml(img)}" style="width:100%;height:${count===1?'auto':multiH};max-height:${count===1?'min(280px,70vw)':'min(180px,30vw)'};object-fit:${count===1?'contain':'cover'};display:block;" onerror="this.parentElement.style.display='none'">${overlay}</div>`;
+                                <img src="${escapeHtml(img)}" style="width:100%;height:${count===1?'auto':multiH};max-height:${count===1?'min(280px,70vw)':'min(180px,30vw)'};object-fit:${count===1?'contain':'cover'};display:block;" data-onerror="hideParent(this)">${overlay}</div>`;
                         }).join('')}
                     </div>`;
                 }
                 const postComments = p.comments || [];
                 return `<div style="background:var(--bg-secondary);border-radius:14px;padding:14px;margin-bottom:12px;">
-                    ${p.text ? `<div style="font-size:13px;color:var(--text-primary);line-height:1.65;margin-bottom:8px;white-space:pre-wrap;cursor:pointer;" onclick="openBPPostDetail('${userId}','${p.id}',${JSON.stringify(imgs).replace(/"/g,'&quot;')})">${escapeHtml(p.text)}</div>` : ''}
+                    ${p.text ? `<div style="font-size:13px;color:var(--text-primary);line-height:1.65;margin-bottom:8px;white-space:pre-wrap;cursor:pointer;" data-onclick="openBPPostDetail(${jsArg(userId)},${jsArg(p.id)},${escapeHtml(JSON.stringify(imgs))})">${escapeHtml(p.text)}</div>` : ''}
                     ${gridHtml}
                     <div style="font-size:11px;color:var(--text-muted);">${p.likes||0} • ${postComments.length} • ${formatDate(p.created_at)}</div>
                 </div>`;
@@ -2796,7 +2796,7 @@ async function _legacyOpenBreederProfile(userId) {
                 ${anims.map(a => `
                     <div style="border-radius:12px;overflow:hidden;border:1px solid var(--border-light);background:var(--surface-white);">
                         <img src="${a.image_url || 'https://images.unsplash.com/photo-1543466835-00a7907e9de1?w=400'}"
-                            onerror="this.src='https://images.unsplash.com/photo-1543466835-00a7907e9de1?w=400'"
+                            data-onerror="useImage(this,'https://images.unsplash.com/photo-1543466835-00a7907e9de1?w=400')"
                             style="width:100%;height:90px;object-fit:cover;">
                         <div style="padding:8px 6px 4px;font-size:12px;font-weight:700;text-align:center;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">${escapeHtml(a.name)}</div>
                         <div style="padding:0 6px 8px;font-size:11px;text-align:center;color:var(--text-muted);">${escapeHtml(a.breed)}</div>
@@ -2880,7 +2880,7 @@ async function _legacyOpenBreederProfile(userId) {
 
                 <!-- Rating banner -->
                 ${avgRating ? `
-                <div style="background:#fffbeb;border:1px solid #fde68a;border-radius:14px;padding:10px 14px;margin-bottom:14px;display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:4px;cursor:pointer;min-width:0;" onclick="document.getElementById('bpTab_reviews_${userId}').click()">
+                <div style="background:#fffbeb;border:1px solid #fde68a;border-radius:14px;padding:10px 14px;margin-bottom:14px;display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:4px;cursor:pointer;min-width:0;" data-onclick="clickOn('bpTab_reviews_${userId}')">
                     <div style="display:flex;align-items:center;gap:5px;flex-wrap:wrap;min-width:0;flex:1;">
                         <span style="color:#f59e0b;font-size:clamp(13px,4vw,16px);white-space:nowrap;line-height:1;">${[1,2,3,4,5].map(i=>`<span style="color:${i<=Math.round(parseFloat(avgRating))?'#f59e0b':'#d1d5db'};">★</span>`).join('')}</span>
                         <span style="font-size:clamp(13px,4vw,16px);font-weight:800;color:#92400e;white-space:nowrap;">${avgRating}</span>
@@ -2910,7 +2910,7 @@ async function _legacyOpenBreederProfile(userId) {
                     { id: 'following', icon: '', label: 'Following' },
                     { id: 'reviews', icon: '★', label: `Reviews (${ratings.length})` }
                 ].map((t, i) => `
-                    <button id="bpTab_${t.id}_${userId}" onclick="window._bpSwitchTab('${userId}','${t.id}')"
+                    <button id="bpTab_${t.id}_${userId}" data-onclick="_bpSwitchTab(${jsArg(userId)},${jsArg(t.id)})"
                         style="padding:10px 12px;border:none;background:none;font-size:12px;font-weight:700;cursor:pointer;white-space:nowrap;color:${i===0?'var(--green-primary)':'var(--text-muted)'};border-bottom:${i===0?'2px solid var(--green-primary)':'2px solid transparent'};margin-bottom:-2px;transition:all .2s;">
                         ${t.icon} ${t.label}
                     </button>
@@ -2983,13 +2983,13 @@ async function _legacyOpenBreederProfile(userId) {
                         const p = profileMap[uid2] || {};
                         const ini = (p.name||'?').split(' ').map(w=>w[0]).join('').toUpperCase().slice(0,2);
                         const avatarEl = p.profile_picture
-                            ? `<img src="${escapeHtml(p.profile_picture)}" style="width:42px;height:42px;border-radius:50%;object-fit:cover;display:block;" onerror="this.parentNode.innerHTML='<span style=\\'font-size:18px;font-weight:700;color:#6b7280;display:flex;align-items:center;justify-content:center;height:100%;\\'>'+${JSON.stringify(ini)}+'</span>'">`
+                            ? `<img src="${escapeHtml(p.profile_picture)}" style="width:42px;height:42px;border-radius:50%;object-fit:cover;display:block;" data-onerror="initialFallback(this,${jsArg(ini)})">`
                             : `<span style="font-size:18px;font-weight:700;color:#6b7280;display:flex;align-items:center;justify-content:center;height:100%;">${escapeHtml(ini)}</span>`;
                         const locStr = p.location ? (p.account_type ? ' · ' : '') + '' + escapeHtml(p.location) : '';
                         return `<div data-bp-follow-uid="${escapeHtml(uid2)}"
                             style="display:flex;align-items:center;gap:12px;padding:10px 12px;background:#f8fafc;border:1px solid #e2e8f0;border-radius:12px;cursor:pointer;transition:background .15s;margin-bottom:8px;"
-                            onmouseover="this.style.background='#f0fdf4';this.style.borderColor='#bbf7d0';"
-                            onmouseout="this.style.background='#f8fafc';this.style.borderColor='#e2e8f0';">
+                            data-onmouseover="this.style.background='#f0fdf4';this.style.borderColor='#bbf7d0';"
+                            data-onmouseout="this.style.background='#f8fafc';this.style.borderColor='#e2e8f0';">
                           <div style="width:42px;height:42px;border-radius:50%;overflow:hidden;flex-shrink:0;background:#e5e7eb;">${avatarEl}</div>
                           <div style="flex:1;min-width:0;">
                             <div style="font-size:13px;font-weight:700;color:#111827;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">${escapeHtml(p.name||'Unknown')}</div>
@@ -3136,7 +3136,7 @@ async function renderSavedPosts() {
             const renderSavedComment = (c, postId) => `
               <div id="saved-cmt-${c.id}" style="display:flex;align-items:flex-start;gap:8px;margin-bottom:8px;">
                 <div style="width:28px;height:28px;border-radius:50%;overflow:hidden;flex-shrink:0;background:var(--border-light);display:flex;align-items:center;justify-content:center;">
-                  ${c.authorImg ? `<img src="${escapeHtml(c.authorImg)}" style="width:100%;height:100%;object-fit:cover;" onerror="this.parentNode.textContent='${escapeHtml((c.author||'?').charAt(0))}'">` : `<span style="font-size:12px;font-weight:700;color:#6b7280;">${escapeHtml((c.author||'?').charAt(0))}</span>`}
+                  ${c.authorImg ? `<img src="${escapeHtml(c.authorImg)}" style="width:100%;height:100%;object-fit:cover;" data-onerror="initialText(this,${jsArg((c.author||'?').charAt(0))})">` : `<span style="font-size:12px;font-weight:700;color:#6b7280;">${escapeHtml((c.author||'?').charAt(0))}</span>`}
                 </div>
                 <div style="flex:1;min-width:0;">
                   <div style="background:#f3f4f6;border-radius:12px;padding:6px 10px;">
@@ -3144,17 +3144,17 @@ async function renderSavedPosts() {
                     <span style="font-size:12px;color:var(--text-secondary);word-break:break-word;">${escapeHtml(c.text||'')}</span>
                   </div>
                   <div style="display:flex;align-items:center;gap:10px;margin-top:3px;padding-left:4px;">
-                    <button onclick="toggleSavedCommentLike(${postId},'${c.id}')" style="background:none;border:none;cursor:pointer;font-size:11px;color:#6b7280;font-weight:600;padding:0;">
+                    <button data-onclick="toggleSavedCommentLike(${postId},${jsArg(c.id)})" style="background:none;border:none;cursor:pointer;font-size:11px;color:#6b7280;font-weight:600;padding:0;">
                       ${BL_ICON.heart((c.likedBy||[]).includes(savedUser?.id))} ${c.likes||0}
                     </button>
-                    <button onclick="toggleSavedCommentReply(${postId},'${c.id}')" style="background:none;border:none;cursor:pointer;font-size:11px;color:#6b7280;font-weight:600;padding:0;">Reply</button>
-                    ${savedUser && String(c.user_id) === String(savedUser.id) ? `<button onclick="deleteSavedComment(${postId},'${c.id}')" style="background:none;border:none;cursor:pointer;font-size:11px;color:#ef4444;font-weight:600;padding:0;">Delete</button>` : ''}
+                    <button data-onclick="toggleSavedCommentReply(${postId},${jsArg(c.id)})" style="background:none;border:none;cursor:pointer;font-size:11px;color:#6b7280;font-weight:600;padding:0;">Reply</button>
+                    ${savedUser && String(c.user_id) === String(savedUser.id) ? `<button data-onclick="deleteSavedComment(${postId},${jsArg(c.id)})" style="background:none;border:none;cursor:pointer;font-size:11px;color:#ef4444;font-weight:600;padding:0;">Delete</button>` : ''}
                   </div>
                   <div id="reply-input-${c.id}" style="display:none;margin-top:6px;gap:6px;flex-direction:row;">
-                    <input type="text" id="reply-text-${c.id}" placeholder="Write a reply…" style="flex:1;padding:6px 10px;border:1.5px solid var(--border-light);border-radius:50px;font-size:12px;outline:none;" onkeypress="if(event.key==='Enter') addSavedCommentReply(${postId},'${c.id}')">
-                    <button onclick="addSavedCommentReply(${postId},'${c.id}')" style="background:var(--green-primary);color:white;border:none;border-radius:50px;padding:5px 10px;font-size:11px;font-weight:700;cursor:pointer;">Reply</button>
+                    <input type="text" id="reply-text-${c.id}" placeholder="Write a reply…" style="flex:1;padding:6px 10px;border:1.5px solid var(--border-light);border-radius:50px;font-size:12px;outline:none;" data-onenter="addSavedCommentReply(${postId},${jsArg(c.id)})">
+                    <button data-onclick="addSavedCommentReply(${postId},${jsArg(c.id)})" style="background:var(--green-primary);color:white;border:none;border-radius:50px;padding:5px 10px;font-size:11px;font-weight:700;cursor:pointer;">Reply</button>
                   </div>
-                  ${(c.replies||[]).length>0?`<div style="margin-top:6px;margin-left:8px;">${(c.replies||[]).map(r=>`<div style="display:flex;gap:8px;margin-bottom:6px;align-items:flex-start;"><div style="width:22px;height:22px;border-radius:50%;overflow:hidden;flex-shrink:0;background:var(--border-light);display:flex;align-items:center;justify-content:center;font-size:10px;font-weight:700;color:#6b7280;">${r.authorImg?`<img src="${escapeHtml(r.authorImg)}" style="width:100%;height:100%;object-fit:cover;">`:escapeHtml((r.author||'?').charAt(0))}</div><div style="background:#e9f5ee;border-radius:10px;padding:5px 9px;flex:1;"><span style="font-size:11px;font-weight:700;color:var(--green-primary);">${escapeHtml(r.author||'User')}</span><span style="font-size:11px;color:var(--text-secondary);display:block;">${escapeHtml(r.text||'')}</span></div>${savedUser&&String(r.user_id)===String(savedUser.id)?`<button onclick="deleteSavedReply(${postId},'${c.id}','${r.id}')" style="background:none;border:none;cursor:pointer;font-size:10px;color:#ef4444;padding:0;align-self:center;" aria-label="Delete reply"><svg class="bl-x" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg></button>`:''}</div>`).join('')}</div>`:''
+                  ${(c.replies||[]).length>0?`<div style="margin-top:6px;margin-left:8px;">${(c.replies||[]).map(r=>`<div style="display:flex;gap:8px;margin-bottom:6px;align-items:flex-start;"><div style="width:22px;height:22px;border-radius:50%;overflow:hidden;flex-shrink:0;background:var(--border-light);display:flex;align-items:center;justify-content:center;font-size:10px;font-weight:700;color:#6b7280;">${r.authorImg?`<img src="${escapeHtml(r.authorImg)}" style="width:100%;height:100%;object-fit:cover;">`:escapeHtml((r.author||'?').charAt(0))}</div><div style="background:#e9f5ee;border-radius:10px;padding:5px 9px;flex:1;"><span style="font-size:11px;font-weight:700;color:var(--green-primary);">${escapeHtml(r.author||'User')}</span><span style="font-size:11px;color:var(--text-secondary);display:block;">${escapeHtml(r.text||'')}</span></div>${savedUser&&String(r.user_id)===String(savedUser.id)?`<button data-onclick="deleteSavedReply(${postId},${jsArg(c.id)},${jsArg(r.id)})" style="background:none;border:none;cursor:pointer;font-size:10px;color:#ef4444;padding:0;align-self:center;" aria-label="Delete reply"><svg class="bl-x" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg></button>`:''}</div>`).join('')}</div>`:''
                 }
                 </div>
               </div>`;
@@ -3168,12 +3168,12 @@ async function renderSavedPosts() {
                 const objFit = count === 1 ? 'contain' : 'cover';
                 const bg = count === 1 ? '#000' : 'var(--bg-secondary)';
                 imagesHtml = `
-                <div style="display:grid;gap:4px;grid-template-columns:${gridCols};border-radius:12px;overflow:hidden;margin-bottom:10px;cursor:pointer;" onclick="openSavedPostDetail(${post.id})">
+                <div style="display:grid;gap:4px;grid-template-columns:${gridCols};border-radius:12px;overflow:hidden;margin-bottom:10px;cursor:pointer;" data-onclick="openSavedPostDetail(${post.id})">
                     ${imgs.slice(0, 4).map((img, idx) => {
                         const span = count === 3 && idx === 0 ? 'grid-row:span 2;' : '';
                         const overlay = count > 4 && idx === 3 ? `<div style="position:absolute;inset:0;background:rgba(0,0,0,0.5);display:flex;align-items:center;justify-content:center;color:white;font-size:22px;font-weight:800;">+${count - 4}</div>` : '';
                         return `<div style="position:relative;overflow:hidden;background:${bg};${span}">
-                            <img src="${escapeHtml(img)}" style="width:100%;height:${cellHeight};max-height:${maxH};object-fit:${objFit};display:block;" loading="lazy" onerror="this.parentElement.style.display='none'">
+                            <img src="${escapeHtml(img)}" style="width:100%;height:${cellHeight};max-height:${maxH};object-fit:${objFit};display:block;" loading="lazy" data-onerror="hideParent(this)">
                             ${overlay}
                         </div>`;
                     }).join('')}
@@ -3186,40 +3186,40 @@ async function renderSavedPosts() {
         <div style="background:var(--bg-secondary);border-radius:14px;padding:14px;margin-bottom:12px;">
           <!-- Header -->
           <div style="display:flex;align-items:center;gap:10px;margin-bottom:10px;justify-content:space-between;">
-            <div style="display:flex;align-items:center;gap:10px;flex:1;min-width:0;cursor:pointer;" onclick="openSavedPostDetail(${post.id})">
+            <div style="display:flex;align-items:center;gap:10px;flex:1;min-width:0;cursor:pointer;" data-onclick="openSavedPostDetail(${post.id})">
               <div style="width:36px;height:36px;border-radius:50%;overflow:hidden;flex-shrink:0;background:var(--border-light);display:flex;align-items:center;justify-content:center;">
-                ${av ? `<img src="${av}" onerror="this.parentNode.textContent='${name.charAt(0)}'" style="width:100%;height:100%;object-fit:cover;">` : `<span style="font-size:15px;font-weight:700;color:#6b7280;">${name.charAt(0)}</span>`}
+                ${av ? `<img src="${av}" data-onerror="initialText(this,${jsArg(name.charAt(0))})" style="width:100%;height:100%;object-fit:cover;">` : `<span style="font-size:15px;font-weight:700;color:#6b7280;">${name.charAt(0)}</span>`}
               </div>
               <div style="min-width:0;">
                 <div style="font-size:13px;font-weight:700;color:var(--text-primary);overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">${name}</div>
                 <div style="font-size:11px;color:var(--text-muted);">${formatDate(post.created_at)}</div>
               </div>
             </div>
-            <button onclick="unsavePost(${post.id})" style="background:#fff1f0;color:#d64242;border:none;border-radius:50px;padding:5px 12px;font-size:12px;font-weight:700;cursor:pointer;flex-shrink:0;">✕ Unsave</button>
+            <button data-onclick="unsavePost(${post.id})" style="background:#fff1f0;color:#d64242;border:none;border-radius:50px;padding:5px 12px;font-size:12px;font-weight:700;cursor:pointer;flex-shrink:0;">✕ Unsave</button>
           </div>
           <!-- Post text -->
-          ${post.text ? `<div style="font-size:13px;color:var(--text-primary);line-height:1.65;margin-bottom:10px;white-space:pre-wrap;cursor:pointer;" onclick="openSavedPostDetail(${post.id})">${escapeHtml(post.text)}</div>` : ''}
+          ${post.text ? `<div style="font-size:13px;color:var(--text-primary);line-height:1.65;margin-bottom:10px;white-space:pre-wrap;cursor:pointer;" data-onclick="openSavedPostDetail(${post.id})">${escapeHtml(post.text)}</div>` : ''}
           <!-- Images grid -->
           ${imagesHtml}
           <!-- Meta -->
           <div style="font-size:11px;color:var(--text-muted);margin-bottom:10px;">${post.likes || 0} likes • ${comments.length} comments</div>
           <!-- Action buttons -->
           <div style="display:flex;gap:0;border-top:1px solid var(--border-light);border-bottom:1px solid var(--border-light);margin-bottom:10px;">
-            <button id="sp-like-btn-${post.id}" onclick="toggleSavedPostLike(${post.id})" style="flex:1;padding:9px 4px;background:none;border:none;cursor:pointer;font-size:12px;font-weight:600;color:${isLiked ? '#e11d48' : 'var(--text-secondary)'};border-right:1px solid var(--border-light);transition:background .15s;" onmouseover="this.style.background='var(--bg-primary)'" onmouseout="this.style.background='none'">
+            <button id="sp-like-btn-${post.id}" data-onclick="toggleSavedPostLike(${post.id})" style="flex:1;padding:9px 4px;background:none;border:none;cursor:pointer;font-size:12px;font-weight:600;color:${isLiked ? '#e11d48' : 'var(--text-secondary)'};border-right:1px solid var(--border-light);transition:background .15s;" data-onmouseover="this.style.background='var(--bg-primary)'" data-onmouseout="this.style.background='none'">
               ${isLiked ? 'Liked' : 'Like'}
             </button>
-            <button onclick="openSavedPostDetail(${post.id})" style="flex:1;padding:9px 4px;background:none;border:none;cursor:pointer;font-size:12px;font-weight:600;color:var(--text-secondary);border-right:1px solid var(--border-light);transition:background .15s;" onmouseover="this.style.background='var(--bg-primary)'" onmouseout="this.style.background='none'">
+            <button data-onclick="openSavedPostDetail(${post.id})" style="flex:1;padding:9px 4px;background:none;border:none;cursor:pointer;font-size:12px;font-weight:600;color:var(--text-secondary);border-right:1px solid var(--border-light);transition:background .15s;" data-onmouseover="this.style.background='var(--bg-primary)'" data-onmouseout="this.style.background='none'">
               Comment
             </button>
-            <button onclick="unsavePost(${post.id})" style="flex:1;padding:9px 4px;background:none;border:none;cursor:pointer;font-size:12px;font-weight:600;color:#d97706;border-right:1px solid var(--border-light);transition:background .15s;" onmouseover="this.style.background='var(--bg-primary)'" onmouseout="this.style.background='none'">
+            <button data-onclick="unsavePost(${post.id})" style="flex:1;padding:9px 4px;background:none;border:none;cursor:pointer;font-size:12px;font-weight:600;color:#d97706;border-right:1px solid var(--border-light);transition:background .15s;" data-onmouseover="this.style.background='var(--bg-primary)'" data-onmouseout="this.style.background='none'">
               Unsave
             </button>
-            <button onclick="sharePost(${post.id})" style="flex:1;padding:9px 4px;background:none;border:none;cursor:pointer;font-size:12px;font-weight:600;color:var(--text-secondary);transition:background .15s;" onmouseover="this.style.background='var(--bg-primary)'" onmouseout="this.style.background='none'">
+            <button data-onclick="sharePost(${post.id})" style="flex:1;padding:9px 4px;background:none;border:none;cursor:pointer;font-size:12px;font-weight:600;color:var(--text-secondary);transition:background .15s;" data-onmouseover="this.style.background='var(--bg-primary)'" data-onmouseout="this.style.background='none'">
               Share
             </button>
           </div>
           <!-- See comments shortcut -->
-          ${comments.length > 0 ? `<button onclick="openSavedPostDetail(${post.id})" style="background:none;border:none;cursor:pointer;font-size:12px;color:var(--green-primary);font-weight:600;padding:0 0 8px;display:block;">See Comments (${comments.length})</button>` : ''}
+          ${comments.length > 0 ? `<button data-onclick="openSavedPostDetail(${post.id})" style="background:none;border:none;cursor:pointer;font-size:12px;color:var(--green-primary);font-weight:600;padding:0 0 8px;display:block;">See Comments (${comments.length})</button>` : ''}
         </div>`;
         }).join('');
     } catch (err) {
@@ -3450,11 +3450,11 @@ async function showMoreSavedComments(postId) {
                     <span style="font-size:12px;color:var(--text-secondary);word-break:break-word;">${escapeHtml(c.text||'')}</span>
                   </div>
                   <div style="display:flex;align-items:center;gap:10px;margin-top:3px;padding-left:4px;">
-                    <button onclick="toggleSavedCommentLike(${postId},'${c.id}')" style="background:none;border:none;cursor:pointer;font-size:11px;color:#6b7280;font-weight:600;padding:0;">
+                    <button data-onclick="toggleSavedCommentLike(${postId},${jsArg(c.id)})" style="background:none;border:none;cursor:pointer;font-size:11px;color:#6b7280;font-weight:600;padding:0;">
                       ${BL_ICON.heart((c.likedBy||[]).includes(savedUser?.id))} ${c.likes||0}
                     </button>
-                    <button onclick="toggleSavedCommentReply(${postId},'${c.id}')" style="background:none;border:none;cursor:pointer;font-size:11px;color:#6b7280;font-weight:600;padding:0;">Reply</button>
-                    ${savedUser && String(c.user_id) === String(savedUser.id) ? `<button onclick="deleteSavedComment(${postId},'${c.id}')" style="background:none;border:none;cursor:pointer;font-size:11px;color:#ef4444;font-weight:600;padding:0;">Delete</button>` : ''}
+                    <button data-onclick="toggleSavedCommentReply(${postId},${jsArg(c.id)})" style="background:none;border:none;cursor:pointer;font-size:11px;color:#6b7280;font-weight:600;padding:0;">Reply</button>
+                    ${savedUser && String(c.user_id) === String(savedUser.id) ? `<button data-onclick="deleteSavedComment(${postId},${jsArg(c.id)})" style="background:none;border:none;cursor:pointer;font-size:11px;color:#ef4444;font-weight:600;padding:0;">Delete</button>` : ''}
                   </div>
                 </div>
               </div>`;
@@ -3619,7 +3619,7 @@ function openBPPostDetail(userId, postId, imagesJson) {
         const dots  = images.length > 1 ? `<div style="position:absolute;bottom:12px;left:50%;transform:translateX(-50%);display:flex;gap:6px;">${images.map((_,i)=>`<div style="width:8px;height:8px;border-radius:50%;background:${i===imgIdx?'white':'rgba(255,255,255,0.4)'};transition:background .2s;"></div>`).join('')}</div>` : '';
         mediaEl.style.background = '#000';
         mediaEl.innerHTML = `
-            <img src="${escapeHtml(images[imgIdx])}" style="max-width:100%;max-height:88vh;object-fit:contain;display:block;" onerror="this.style.display='none'">
+            <img src="${escapeHtml(images[imgIdx])}" style="max-width:100%;max-height:88vh;object-fit:contain;display:block;" data-onerror="this.style.display='none'">
             ${prevBtn}${nextBtn}${dots}`;
         const prevEl = document.getElementById('bppdPrev');
         const nextEl = document.getElementById('bppdNext');
@@ -3643,7 +3643,7 @@ function openBPPostDetail(userId, postId, imagesJson) {
             return `
             <div style="display:flex;gap:10px;align-items:flex-start;margin-bottom:12px;">
                 <div style="width:32px;height:32px;border-radius:50%;background:var(--green-light);flex-shrink:0;overflow:hidden;display:flex;align-items:center;justify-content:center;font-size:13px;font-weight:700;color:var(--green-primary);">
-                    ${c.authorImg ? `<img src="${escapeHtml(c.authorImg)}" style="width:100%;height:100%;object-fit:cover;" onerror="this.style.display='none'">` : escapeHtml((c.author||'?').charAt(0).toUpperCase())}
+                    ${c.authorImg ? `<img src="${escapeHtml(c.authorImg)}" style="width:100%;height:100%;object-fit:cover;" data-onerror="this.style.display='none'">` : escapeHtml((c.author||'?').charAt(0).toUpperCase())}
                 </div>
                 <div style="flex:1;min-width:0;">
                     <div style="background:var(--bg-secondary);border-radius:14px;padding:8px 12px;">
@@ -3652,26 +3652,26 @@ function openBPPostDetail(userId, postId, imagesJson) {
                     </div>
                     <div style="display:flex;gap:10px;margin-top:3px;padding-left:6px;align-items:center;">
                         <span style="font-size:11px;color:var(--text-muted);">${formatDate(c.created_at||'')}</span>
-                        <button onclick="window._bppdLikeCmt('${postId}','${escapeHtml(String(c.id))}')" style="background:none;border:none;cursor:pointer;font-size:11px;color:#6b7280;font-weight:600;padding:0;" id="bppd-cmt-like-${escapeHtml(String(c.id))}">${BL_ICON.heart((c.likedBy||[]).includes(currentUser?.id))} ${c.likes||0}</button>
-                        <button onclick="window._bppdToggleReply('${escapeHtml(String(c.id))}')" style="background:none;border:none;cursor:pointer;font-size:11px;color:#6b7280;font-weight:600;padding:0;">Reply</button>
-                        ${isMe ? `<button onclick="window._bppdEditCmt('${postId}','${escapeHtml(String(c.id))}')" style="background:none;border:none;cursor:pointer;font-size:11px;color:#3b82f6;font-weight:600;padding:0;">Edit</button>` : ''}
-                        ${isMe ? `<button onclick="window._bppdDelCmt('${postId}','${escapeHtml(String(c.id))}')" style="background:none;border:none;cursor:pointer;font-size:11px;color:#ef4444;font-weight:600;padding:0;">Delete</button>` : ''}
-                        ${c.edited ? `<button onclick="showCommentEditHistory('${postId}','${escapeHtml(String(c.id))}')" style="background:none;border:none;cursor:pointer;font-size:10px;color:#9ca3af;font-weight:500;padding:0;font-style:italic;">(edited)</button>` : ''}
+                        <button data-onclick="_bppdLikeCmt(${jsArg(postId)},${jsArg(String(c.id))})" style="background:none;border:none;cursor:pointer;font-size:11px;color:#6b7280;font-weight:600;padding:0;" id="bppd-cmt-like-${escapeHtml(String(c.id))}">${BL_ICON.heart((c.likedBy||[]).includes(currentUser?.id))} ${c.likes||0}</button>
+                        <button data-onclick="_bppdToggleReply(${jsArg(String(c.id))})" style="background:none;border:none;cursor:pointer;font-size:11px;color:#6b7280;font-weight:600;padding:0;">Reply</button>
+                        ${isMe ? `<button data-onclick="_bppdEditCmt(${jsArg(postId)},${jsArg(String(c.id))})" style="background:none;border:none;cursor:pointer;font-size:11px;color:#3b82f6;font-weight:600;padding:0;">Edit</button>` : ''}
+                        ${isMe ? `<button data-onclick="_bppdDelCmt(${jsArg(postId)},${jsArg(String(c.id))})" style="background:none;border:none;cursor:pointer;font-size:11px;color:#ef4444;font-weight:600;padding:0;">Delete</button>` : ''}
+                        ${c.edited ? `<button data-onclick="showCommentEditHistory(${jsArg(postId)},${jsArg(String(c.id))})" style="background:none;border:none;cursor:pointer;font-size:10px;color:#9ca3af;font-weight:500;padding:0;font-style:italic;">(edited)</button>` : ''}
                     </div>
                     <div id="bppd-reply-box-${escapeHtml(String(c.id))}" style="display:none;gap:6px;margin-top:6px;align-items:center;">
                         <input type="text" id="bppd-reply-inp-${escapeHtml(String(c.id))}" placeholder="Write a reply…" style="flex:1;padding:5px 10px;border:1.5px solid var(--border-light);border-radius:50px;font-size:12px;outline:none;min-width:0;">
-                        <button onclick="window._bppdPostReply('${postId}','${escapeHtml(String(c.id))}')" style="background:var(--green-primary);color:white;border:none;border-radius:50px;padding:5px 10px;font-size:11px;font-weight:700;cursor:pointer;flex-shrink:0;">↩</button>
+                        <button data-onclick="_bppdPostReply(${jsArg(postId)},${jsArg(String(c.id))})" style="background:var(--green-primary);color:white;border:none;border-radius:50px;padding:5px 10px;font-size:11px;font-weight:700;cursor:pointer;flex-shrink:0;">↩</button>
                     </div>
                     ${replies.length ? `<div style="margin-top:8px;padding-left:16px;display:flex;flex-direction:column;gap:6px;">
                         ${replies.map(r=>`
                         <div style="display:flex;gap:8px;align-items:flex-start;">
                             <div style="width:24px;height:24px;border-radius:50%;background:var(--green-light);flex-shrink:0;overflow:hidden;display:flex;align-items:center;justify-content:center;font-size:11px;font-weight:700;color:var(--green-primary);">
-                                ${r.authorImg?`<img src="${escapeHtml(r.authorImg)}" style="width:100%;height:100%;object-fit:cover;" onerror="this.style.display='none'">`:escapeHtml((r.author||'?').charAt(0).toUpperCase())}
+                                ${r.authorImg?`<img src="${escapeHtml(r.authorImg)}" style="width:100%;height:100%;object-fit:cover;" data-onerror="this.style.display='none'">`:escapeHtml((r.author||'?').charAt(0).toUpperCase())}
                             </div>
                             <div style="background:var(--bg-secondary);border-radius:10px;padding:5px 10px;flex:1;min-width:0;">
                                 <div style="font-size:11px;font-weight:700;color:var(--text-primary);">${escapeHtml(r.author||'User')}</div>
                                 <div style="font-size:12px;color:var(--text-secondary);word-break:break-word;">${escapeHtml(r.text||'')}</div>
-                                ${currentUser && String(r.user_id)===String(currentUser.id) ? `<div style="margin-top:3px;"><button onclick="window._bppdEditReply('${postId}','${escapeHtml(String(c.id))}','${escapeHtml(String(r.id))}')" style="background:none;border:none;cursor:pointer;font-size:10px;color:#3b82f6;font-weight:600;padding:0;">Edit</button></div>` : ''}
+                                ${currentUser && String(r.user_id)===String(currentUser.id) ? `<div style="margin-top:3px;"><button data-onclick="_bppdEditReply(${jsArg(postId)},${jsArg(String(c.id))},${jsArg(String(r.id))})" style="background:none;border:none;cursor:pointer;font-size:10px;color:#3b82f6;font-weight:600;padding:0;">Edit</button></div>` : ''}
                             </div>
                         </div>`).join('')}
                     </div>` : ''}
@@ -3758,7 +3758,7 @@ function openBPPostDetail(userId, postId, imagesJson) {
         sideEl.innerHTML = `
             <!-- Author header -->
             <div style="display:flex;align-items:center;gap:12px;padding:16px 18px;border-bottom:1px solid var(--border-light);flex-shrink:0;">
-                <img src="${escapeHtml(authorAvatar)}" onerror="this.src=defaultAvatar(this.alt||'User')" style="width:42px;height:42px;border-radius:50%;object-fit:cover;border:2px solid var(--green-primary);flex-shrink:0;">
+                <img src="${escapeHtml(authorAvatar)}" data-onerror="useAvatar(this)" style="width:42px;height:42px;border-radius:50%;object-fit:cover;border:2px solid var(--green-primary);flex-shrink:0;">
                 <div style="min-width:0;">
                     <div style="font-weight:700;font-size:14px;color:var(--text-primary);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">${escapeHtml(authorName)}</div>
                     <div style="font-size:11px;color:var(--text-muted);">${formatDate(postData?.created_at||'')}</div>
@@ -3772,10 +3772,10 @@ function openBPPostDetail(userId, postId, imagesJson) {
             </div>
             <!-- Action row -->
             <div style="display:flex;border-bottom:1px solid var(--border-light);flex-shrink:0;">
-                <button onclick="window._bppdToggleLike('${userId}','${postId}')" style="flex:1;padding:10px;background:none;border:none;cursor:pointer;font-size:13px;font-weight:600;color:var(--text-secondary);border-right:1px solid var(--border-light);transition:background .15s;" onmouseover="this.style.background='var(--bg-secondary)'" onmouseout="this.style.background='none'">
+                <button data-onclick="_bppdToggleLike(${jsArg(userId)},${jsArg(postId)})" style="flex:1;padding:10px;background:none;border:none;cursor:pointer;font-size:13px;font-weight:600;color:var(--text-secondary);border-right:1px solid var(--border-light);transition:background .15s;" data-onmouseover="this.style.background='var(--bg-secondary)'" data-onmouseout="this.style.background='none'">
                     Like
                 </button>
-                <button onclick="document.getElementById('bppdCommentInput').focus()" style="flex:1;padding:10px;background:none;border:none;cursor:pointer;font-size:13px;font-weight:600;color:var(--text-secondary);transition:background .15s;" onmouseover="this.style.background='var(--bg-secondary)'" onmouseout="this.style.background='none'">
+                <button data-onclick="focusOn('bppdCommentInput')" style="flex:1;padding:10px;background:none;border:none;cursor:pointer;font-size:13px;font-weight:600;color:var(--text-secondary);transition:background .15s;" data-onmouseover="this.style.background='var(--bg-secondary)'" data-onmouseout="this.style.background='none'">
                     Comment
                 </button>
             </div>
@@ -3785,13 +3785,13 @@ function openBPPostDetail(userId, postId, imagesJson) {
             </div>
             <!-- Comment input -->
             <div style="padding:12px 18px;border-top:1px solid var(--border-light);display:flex;gap:8px;align-items:center;flex-shrink:0;background:var(--surface-white);">
-                <img src="${escapeHtml(profileData.profileImg || authorAvatar)}" onerror="this.src=defaultAvatar(this.alt||'User')" style="width:32px;height:32px;border-radius:50%;object-fit:cover;flex-shrink:0;">
+                <img src="${escapeHtml(profileData.profileImg || authorAvatar)}" data-onerror="useAvatar(this)" style="width:32px;height:32px;border-radius:50%;object-fit:cover;flex-shrink:0;">
                 <input type="text" id="bppdCommentInput" placeholder="Write a comment…"
                     style="flex:1;border:1.5px solid var(--border-light);border-radius:50px;padding:8px 14px;font-size:13px;outline:none;background:var(--bg-secondary);"
-                    onkeypress="if(event.key==='Enter') window._bppdPostComment('${userId}','${postId}')"
-                    onfocus="this.style.borderColor='var(--green-primary)'"
-                    onblur="this.style.borderColor='var(--border-light)'">
-                <button onclick="window._bppdPostComment('${userId}','${postId}')" style="background:var(--green-primary);color:white;border:none;border-radius:50px;padding:8px 16px;font-size:13px;font-weight:700;cursor:pointer;flex-shrink:0;transition:opacity .2s;" onmouseover="this.style.opacity='.85'" onmouseout="this.style.opacity='1'">Post</button>
+                    data-onenter="_bppdPostComment(${jsArg(userId)},${jsArg(postId)})"
+                    data-onfocus="this.style.borderColor='var(--green-primary)'"
+                    data-onblur="this.style.borderColor='var(--border-light)'">
+                <button data-onclick="_bppdPostComment(${jsArg(userId)},${jsArg(postId)})" style="background:var(--green-primary);color:white;border:none;border-radius:50px;padding:8px 16px;font-size:13px;font-weight:700;cursor:pointer;flex-shrink:0;transition:opacity .2s;" data-onmouseover="this.style.opacity='.85'" data-onmouseout="this.style.opacity='1'">Post</button>
             </div>`;
 
         // Load comments
@@ -3803,7 +3803,7 @@ function openBPPostDetail(userId, postId, imagesJson) {
     // Build the panel shell
     overlay.innerHTML = `
         <div id="bppdInner" style="display:flex;flex-direction:row;width:96vw;max-width:960px;max-height:94vh;background:var(--surface-white);border-radius:20px;overflow:hidden;position:relative;box-shadow:0 30px 80px rgba(0,0,0,0.5);">
-            <button onclick="document.getElementById('bpPostDetailOverlay').remove(); document.body.style.overflow='';" style="position:absolute;top:10px;right:10px;z-index:10;background:rgba(0,0,0,0.55);border:none;color:white;width:34px;height:34px;border-radius:50%;font-size:20px;cursor:pointer;display:flex;align-items:center;justify-content:center;line-height:1;" aria-label="Close"><svg class="bl-x" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg></button>
+            <button data-onclick="removeById('bpPostDetailOverlay'); unlockScroll()" style="position:absolute;top:10px;right:10px;z-index:10;background:rgba(0,0,0,0.55);border:none;color:white;width:34px;height:34px;border-radius:50%;font-size:20px;cursor:pointer;display:flex;align-items:center;justify-content:center;line-height:1;" aria-label="Close"><svg class="bl-x" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg></button>
             <!-- Left: media -->
             <div id="bppdMedia" style="flex:1;min-width:0;background:#000;display:flex;align-items:center;justify-content:center;position:relative;max-height:94vh;overflow:hidden;"></div>
             <!-- Right: info + comments -->

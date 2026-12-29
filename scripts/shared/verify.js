@@ -38,7 +38,7 @@ window.VerifyUI = {
   button(type, item) {
     const s = item.verification_status;
     if (s === 'pending' || s === 'verified') return '';
-    return `<button type="button" class="btn-primary vreq-btn" onclick="VerifyUI.request('${type}','${item.id}',this)">${s === 'rejected' ? 'Resubmit for vet verification' : 'Request vet verification'}</button>`;
+    return `<button type="button" class="btn-primary vreq-btn" data-onclick="requestVerification(${jsArg(type)},${jsArg(item.id)},this)">${s === 'rejected' ? 'Resubmit for vet verification' : 'Request vet verification'}</button>`;
   },
 
   /**

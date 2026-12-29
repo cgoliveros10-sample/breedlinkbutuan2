@@ -2,6 +2,7 @@
 <html lang="en">
 <head>
   <meta charset="UTF-8">
+    <script src="../scripts/shared/actions.js"></script>
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=yes">
   <title>Create Account | BreedLink</title>
   <link rel="canonical" href="https://breedlinkbutuan.site/signup">
@@ -127,7 +128,7 @@
       </div>
 
       <!-- Single form wrapper so Chrome recognizes password fields and stops warning -->
-      <form onsubmit="return false;" autocomplete="on" style="display:contents;">
+      <form data-onsubmit="return false;" autocomplete="on" style="display:contents;">
 
       <!-- ── Step 1: Basic Info ── -->
       <div class="form-step active" id="formStep1">
@@ -145,7 +146,7 @@
         <div class="form-group">
           <label class="form-label">Username</label>
           <input type="text" class="form-input" id="username" placeholder="e.g. johndoe123" autocomplete="username"
-            oninput="this.value = this.value.toLowerCase().replace(/[^a-z0-9_.]/g,''); debounceCheckUsername(this.value)">
+            data-oninput="usernameOnly(this); debounceCheckUsername(this.value)">
           <p class="username-hint">Only letters, numbers, underscores, and dots. Used to log in.</p>
           <span class="error-text" id="usernameError">Username must be 3–20 characters.</span>
           <span id="usernameAvailability" style="font-size:12px;margin-top:4px;display:none;"></span>
@@ -154,7 +155,7 @@
         <div class="form-group">
           <label class="form-label">Email Address</label>
           <input type="email" class="form-input" id="emailAddress" placeholder="breeder@example.com" autocomplete="email"
-            oninput="debounceCheckEmail(this.value)">
+            data-oninput="debounceCheckEmail(this.value)">
           <span class="error-text" id="emailError">Please enter a valid email address.</span>
           <span id="emailAvailability" style="font-size:12px;margin-top:4px;display:none;"></span>
         </div>
@@ -165,7 +166,7 @@
           <span style="font-size:12px;margin-top:4px;display:block;opacity:0.75;">Shown on your profile and pet listings. You can enter just your barangay.</span>
         </div>
 
-        <button class="btn btn-primary btn-solo" onclick="goToStep2()">Continue →</button>
+        <button class="btn btn-primary btn-solo" data-onclick="goToStep2()">Continue →</button>
 
         <div class="login-link">
           Already have an account? <a href="login.html">Sign in</a>
@@ -182,20 +183,20 @@
         <p style="font-size:14px; color:var(--text-secondary); margin-bottom:14px;">I am a...</p>
 
         <div class="account-types">
-          <div class="account-type selected" onclick="selectType(this,'breeder')">
+          <div class="account-type selected" data-onclick="selectType(this,'breeder')">
           <span class="label">Breeder</span>
           </div>
-          <div class="account-type" onclick="selectType(this,'vet')">
+          <div class="account-type" data-onclick="selectType(this,'vet')">
           <span class="label">Veterinarian</span>
           </div>
-          <div class="account-type" onclick="selectType(this,'enthusiast')">
+          <div class="account-type" data-onclick="selectType(this,'enthusiast')">
           <span class="label">Pet Lover</span>
           </div>
         </div>
 
         <div class="btn-group">
-          <button class="btn btn-secondary" onclick="goToStep(1)">← Back</button>
-          <button class="btn btn-primary" onclick="goToStep3()">Continue →</button>
+          <button class="btn btn-secondary" data-onclick="goToStep(1)">← Back</button>
+          <button class="btn btn-primary" data-onclick="goToStep3()">Continue →</button>
         </div>
 
         <div class="login-link">
@@ -216,8 +217,8 @@
           <label class="form-label">Create Password</label>
           <div class="input-wrapper">
             <input type="password" class="form-input" id="password" placeholder="Min 8 characters"
-              oninput="checkPasswordStrength(this.value)" autocomplete="new-password">
-            <span class="input-icon" onclick="togglePassword('password', this)"><svg class="bl-icon" xmlns="http://www.w3.org/2000/svg" width="1.1em" height="1.1em" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="vertical-align:-0.15em;"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg></span>
+              data-oninput="checkPasswordStrength(this.value)" autocomplete="new-password">
+            <span class="input-icon" data-onclick="togglePassword('password', this)"><svg class="bl-icon" xmlns="http://www.w3.org/2000/svg" width="1.1em" height="1.1em" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="vertical-align:-0.15em;"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg></span>
           </div>
           <div class="password-strength">
             <div class="strength-bar">
@@ -234,7 +235,7 @@
           <label class="form-label">Confirm Password</label>
           <div class="input-wrapper">
             <input type="password" class="form-input" id="confirmPassword" placeholder="Repeat password" autocomplete="new-password">
-            <span class="input-icon" onclick="togglePassword('confirmPassword', this)"><svg class="bl-icon" xmlns="http://www.w3.org/2000/svg" width="1.1em" height="1.1em" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="vertical-align:-0.15em;"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg></span>
+            <span class="input-icon" data-onclick="togglePassword('confirmPassword', this)"><svg class="bl-icon" xmlns="http://www.w3.org/2000/svg" width="1.1em" height="1.1em" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="vertical-align:-0.15em;"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg></span>
           </div>
           <span class="error-text" id="confirmError">Passwords do not match.</span>
         </div>
@@ -243,15 +244,15 @@
           <input type="checkbox" id="terms">
           <label for="terms">
             I have read and agree to the
-            <a href="terms.html" class="terms-link" onclick="event.stopPropagation()">Terms &amp; Conditions</a>
+            <a href="terms.html" class="terms-link" data-onclick="event.stopPropagation()">Terms &amp; Conditions</a>
             and
-            <a href="privacy.html" class="terms-link" onclick="event.stopPropagation()">Privacy Policy</a>
+            <a href="privacy.html" class="terms-link" data-onclick="event.stopPropagation()">Privacy Policy</a>
           </label>
         </div>
 
         <div class="btn-group">
-          <button class="btn btn-secondary" onclick="goToStep(2)">← Back</button>
-          <button class="btn btn-primary" id="createBtn" onclick="createAccount()">Create Account</button>
+          <button class="btn btn-secondary" data-onclick="goToStep(2)">← Back</button>
+          <button class="btn btn-primary" id="createBtn" data-onclick="createAccount()">Create Account</button>
         </div>
 
         <div class="login-link">
@@ -268,7 +269,7 @@
         <div class="success-icon">✓</div>
         <h3>Welcome Aboard!</h3>
         <p>Your account has been verified successfully.</p>
-        <button class="btn btn-primary btn-solo" onclick="window.location.href='profile.html'" style="margin-top:10px;">
+        <button class="btn btn-primary btn-solo" data-onclick="go('profile.html')" style="margin-top:10px;">
           Go to Profile →
         </button>
       </div>
@@ -305,18 +306,18 @@
           Click the link in the email to activate your account.<br>Check your spam folder if you don't see it.
         </p>
 
-        <button id="ceResendBtn" onclick="resendConfirmation()" style="
+        <button id="ceResendBtn" data-onclick="resendConfirmation()" style="
           width:100%; padding:17px;
           background:linear-gradient(135deg,var(--green-primary,#2E6B4E),var(--green-secondary,#3D8C6A));
           color:white; border:none; border-radius:16px; font-size:15px; font-weight:600;
           cursor:pointer; font-family:inherit; box-shadow:0 10px 30px rgba(46,107,78,0.3);
-          margin-bottom:10px; transition:all 0.3s;" onmouseover="this.style.transform='translateY(-3px)';this.style.boxShadow='0 15px 40px rgba(46,107,78,0.4)'" onmouseout="this.style.transform='none';this.style.boxShadow='0 10px 30px rgba(46,107,78,0.3)'">
+          margin-bottom:10px; transition:all 0.3s;" data-onmouseover="this.style.transform='translateY(-3px)';this.style.boxShadow='0 15px 40px rgba(46,107,78,0.4)'" data-onmouseout="this.style.transform='none';this.style.boxShadow='0 10px 30px rgba(46,107,78,0.3)'">
           Resend Email
         </button>
-        <button onclick="closeCheckEmail()" style="
+        <button data-onclick="closeCheckEmail()" style="
           width:100%; padding:15px; background:transparent; color:var(--text-secondary,#6b8070);
           border:2px solid var(--border-light,#e2ece6); border-radius:16px; font-size:14px;
-          font-weight:500; cursor:pointer; font-family:inherit; transition:all 0.2s;" onmouseover="this.style.borderColor='var(--green-primary,#2E6B4E)';this.style.color='var(--green-primary,#2E6B4E)'" onmouseout="this.style.borderColor='var(--border-light,#e2ece6)';this.style.color='var(--text-secondary,#6b8070)'">
+          font-weight:500; cursor:pointer; font-family:inherit; transition:all 0.2s;" data-onmouseover="this.style.borderColor='var(--green-primary,#2E6B4E)';this.style.color='var(--green-primary,#2E6B4E)'" data-onmouseout="this.style.borderColor='var(--border-light,#e2ece6)';this.style.color='var(--text-secondary,#6b8070)'">
           Back to Sign Up
         </button>
         <p id="ceResendMsg" style="display:none; margin-top:12px; font-size:12px; color:#22c55e; font-weight:500;"></p>

@@ -70,7 +70,7 @@
     <a class="ap-back" href="swipe.html">← Browse more animals</a>
     <div class="ap-layout">
       <section class="ap-media">
-        <div class="ap-main-img"><img id="mainImg" src="${esc(imgs[0])}" alt="${esc(a.name)}" onerror="this.src='${FALLBACK}'"></div>
+        <div class="ap-main-img"><img id="mainImg" src="${esc(imgs[0])}" alt="${esc(a.name)}" data-onerror="useImage(this,${jsArg(FALLBACK)})"></div>
         ${imgs.length > 1 ? `<div class="ap-thumbs">${imgs.map((src, i) => `<button type="button" class="${i ? '' : 'on'}" data-i="${i}" aria-label="Photo ${i + 1}"><img src="${esc(src)}" alt="" loading="lazy"></button>`).join('')}</div>` : ''}
         ${a.video_url ? `<video class="ap-video" src="${esc(a.video_url)}" controls preload="metadata"></video>` : ''}
       </section>
@@ -112,7 +112,7 @@
         </div>
 
         <div class="ap-card ap-owner">
-          <img src="${esc(ownerPic)}" alt="" onerror="this.style.visibility='hidden'">
+          <img src="${esc(ownerPic)}" alt="" data-onerror="this.style.visibility='hidden'">
           <div class="ap-owner-info">
             <div class="ap-owner-name">${esc(ownerName)}${owner && owner.is_verified ? ' <span class="vbadge vbadge-verified">✓ Verified</span>' : ''}</div>
             <div class="ap-muted">${esc(owner && owner.account_type === 'enthusiast' ? 'Pet Lover' : owner && owner.account_type === 'vet' ? 'Veterinarian' : 'Breeder')}${owner && owner.location ? ' · ' + esc(owner.location) : ''}</div>

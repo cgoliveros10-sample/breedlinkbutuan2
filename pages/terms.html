@@ -2,6 +2,7 @@
 <html lang="en">
 <head>
   <meta charset="UTF-8">
+    <script src="../scripts/shared/actions.js"></script>
 
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=yes">
   <title>Terms & Conditions | BreedLink</title>
@@ -28,7 +29,7 @@
   <header class="navigation" id="navbar">
     <div class="nav-container">
       <div class="nav-left">
-        <div class="logo" onclick="window.location.href='../index.html'">
+        <div class="logo" data-onclick="go('../index.html')">
           <img src="../assets/logo.png" alt="BreedLink">
         </div>
       </div>
@@ -44,18 +45,18 @@
         </div>
       </div>
       <div class="nav-right" id="navRight">
-        <button class="hamburger-btn" id="hamburgerBtn" onclick="toggleMobileMenu()" aria-label="Toggle menu" style="display:none;">
+        <button class="hamburger-btn" id="hamburgerBtn" data-onclick="toggleMobileMenu()" aria-label="Toggle menu" style="display:none;">
           <span></span><span></span><span></span>
         </button>
         <div class="profile-menu-container" id="profileMenuContainer" style="display: none;">
-          <button class="profile-btn" id="profileBtn" onclick="toggleProfileDropdown()">
+          <button class="profile-btn" id="profileBtn" data-onclick="toggleProfileDropdown()">
             <span class="default-avatar"><svg class="bl-icon" xmlns="http://www.w3.org/2000/svg" width="1.1em" height="1.1em" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="vertical-align:-0.15em;"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg></span>
           </button>
           <div class="profile-dropdown" id="profileDropdown">
             <a href="profile.html" class="profile-dropdown-item">View Profile</a>
-            <button class="profile-dropdown-item" onclick="openSettingsPanel(); toggleProfileDropdown();">Account Settings</button>
+            <button class="profile-dropdown-item" data-onclick="openSettingsPanel(); toggleProfileDropdown();">Account Settings</button>
             <div class="profile-dropdown-divider"></div>
-            <button class="profile-dropdown-item logout" onclick="handleLogout()">Logout</button>
+            <button class="profile-dropdown-item logout" data-onclick="handleLogout()">Logout</button>
           </div>
         </div>
         <div class="guest-options" id="guestOptions">

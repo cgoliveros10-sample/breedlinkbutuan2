@@ -976,7 +976,7 @@ window.BreedLink = {
           <img class="mobile-drawer-logo"
             src="${inPagesDir ? '../assets/logo.png' : 'assets/logo.png'}"
             alt="BreedLink">
-          <button class="mobile-drawer-close" onclick="closeMobileDrawer()" aria-label="Close menu"><svg class="bl-x" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg></button>
+          <button class="mobile-drawer-close" data-onclick="closeMobileDrawer()" aria-label="Close menu"><svg class="bl-x" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg></button>
         </div>
         <div class="mobile-drawer-nav">
           <a href="${homeHref}" class="${homeActive}">Home</a>

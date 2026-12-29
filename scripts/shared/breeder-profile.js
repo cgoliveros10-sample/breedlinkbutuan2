@@ -102,7 +102,7 @@ function _ensureEditCommentModal() {
           font-size:18px;cursor:pointer;color:#6b7280;border-radius:50%;
           width:34px;height:34px;display:flex;align-items:center;justify-content:center;line-height:1;
           transition:background .2s;
-      " onmouseover="this.style.background='#fee2e2';this.style.color='#ef4444'" onmouseout="this.style.background='#f3f4f6';this.style.color='#6b7280'" aria-label="Close"><svg class="bl-x" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg></button>
+      " data-onmouseover="this.style.background='#fee2e2';this.style.color='#ef4444'" data-onmouseout="this.style.background='#f3f4f6';this.style.color='#6b7280'" aria-label="Close"><svg class="bl-x" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg></button>
       <h3 style="margin:0 0 20px;font-size:22px;font-weight:700;color:#2E6B4E;padding-right:40px;">Edit Comment</h3>
       <textarea id="bpEditCommentText" rows="3" placeholder="Edit your comment..." style="
           width:100%;box-sizing:border-box;
@@ -111,7 +111,7 @@ function _ensureEditCommentModal() {
           font-size:15px;font-family:inherit;color:#111827;
           resize:vertical;outline:none;transition:all .3s;
           background:#f9fafb;line-height:1.5;
-      " onfocus="this.style.borderColor='#2E6B4E';this.style.background='#fff';this.style.boxShadow='0 0 0 4px rgba(46,107,78,0.1)'" onblur="this.style.borderColor='#e5e7eb';this.style.background='#f9fafb';this.style.boxShadow='none'"></textarea>
+      " data-onfocus="this.style.borderColor='#2E6B4E';this.style.background='#fff';this.style.boxShadow='0 0 0 4px rgba(46,107,78,0.1)'" data-onblur="this.style.borderColor='#e5e7eb';this.style.background='#f9fafb';this.style.boxShadow='none'"></textarea>
       <div style="display:flex;gap:12px;margin-top:8px;">
         <button id="bpEditCommentSave" style="
             flex:1;padding:14px;border-radius:14px;border:none;
@@ -125,7 +125,7 @@ function _ensureEditCommentModal() {
             background:#f3f4f6;color:#374151;
             font-size:15px;font-weight:600;cursor:pointer;
             transition:all .3s;
-        " onmouseover="this.style.background='#fee2e2';this.style.color='#ef4444'" onmouseout="this.style.background='#f3f4f6';this.style.color='#374151'">Cancel</button>
+        " data-onmouseover="this.style.background='#fee2e2';this.style.color='#ef4444'" data-onmouseout="this.style.background='#f3f4f6';this.style.color='#374151'">Cancel</button>
       </div>
     </div>`;
     document.body.appendChild(overlay);
@@ -701,7 +701,7 @@ function _bpDraw() {
   <div style="position:relative;height:clamp(120px,32vw,180px);background:url('${_esc(cover)}') center/cover no-repeat;border-radius:20px 20px 0 0;overflow:hidden;">
     <div style="position:absolute;inset:0;background:linear-gradient(180deg,rgba(0,0,0,0.0) 40%,rgba(0,0,0,0.45) 100%);"></div>
     <!-- Close button — inside the card, top-right of cover -->
-    <button onclick="closeBreederProfile()" style="position:absolute;top:12px;right:12px;z-index:10;background:rgba(0,0,0,0.45);backdrop-filter:blur(4px);-webkit-backdrop-filter:blur(4px);border:none;color:white;width:34px;height:34px;border-radius:50%;font-size:20px;cursor:pointer;display:flex;align-items:center;justify-content:center;line-height:1;transition:background .2s;box-shadow:0 2px 8px rgba(0,0,0,0.25);" onmouseover="this.style.background='rgba(220,38,38,0.85)'" onmouseout="this.style.background='rgba(0,0,0,0.45)'" aria-label="Close"><svg class="bl-x" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg></button>
+    <button data-onclick="closeBreederProfile()" style="position:absolute;top:12px;right:12px;z-index:10;background:rgba(0,0,0,0.45);backdrop-filter:blur(4px);-webkit-backdrop-filter:blur(4px);border:none;color:white;width:34px;height:34px;border-radius:50%;font-size:20px;cursor:pointer;display:flex;align-items:center;justify-content:center;line-height:1;transition:background .2s;box-shadow:0 2px 8px rgba(0,0,0,0.25);" data-onmouseover="this.style.background='rgba(220,38,38,0.85)'" data-onmouseout="this.style.background='rgba(0,0,0,0.45)'" aria-label="Close"><svg class="bl-x" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg></button>
   </div>
 
   <!-- BODY -->
@@ -712,7 +712,7 @@ function _bpDraw() {
       <div style="position:relative;flex-shrink:0;z-index:3;">
         <div style="width:clamp(64px,16vw,84px);height:clamp(64px,16vw,84px);border-radius:50%;border:3px solid #fff;box-shadow:0 4px 14px rgba(0,0,0,0.18);overflow:hidden;background:#e5e7eb;">
           <img src="${_esc(avatar)}" id="opAvatar"
-               onerror="this.src=defaultAvatar(this.alt||'User')"
+               data-onerror="useAvatar(this)"
                style="width:100%;height:100%;object-fit:cover;display:block;">
         </div>
         ${p.is_verified ? `<span style="position:absolute;bottom:2px;right:2px;background:#2E6B4E;color:white;border-radius:50%;width:20px;height:20px;display:flex;align-items:center;justify-content:center;font-size:10px;border:2px solid white;">✓</span>` : ''}
@@ -754,13 +754,13 @@ function _bpDraw() {
         { val: followingCount,     label: 'Following', tab: 'following' },
         { val: _bp.posts.length,   label: 'Posts',     tab: 'posts'     }
       ].map(s => `
-      <div data-tab="${s.tab}" style="flex:1;background:#f8fafc;border:1px solid #e2e8f0;border-radius:10px;padding:8px 4px;text-align:center;cursor:pointer;transition:background .15s;" onmouseover="this.style.background='#f0fdf4';this.style.borderColor='#bbf7d0';" onmouseout="this.style.background='#f8fafc';this.style.borderColor='#e2e8f0';">
+      <div data-tab="${s.tab}" style="flex:1;background:#f8fafc;border:1px solid #e2e8f0;border-radius:10px;padding:8px 4px;text-align:center;cursor:pointer;transition:background .15s;" data-onmouseover="this.style.background='#f0fdf4';this.style.borderColor='#bbf7d0';" data-onmouseout="this.style.background='#f8fafc';this.style.borderColor='#e2e8f0';">
         <div style="font-size:16px;font-weight:800;color:#111827;line-height:1;">${s.val}</div>
         <div style="font-size:9px;color:#64748b;font-weight:500;margin-top:2px;white-space:normal;word-break:break-word;">${s.label}</div>
       </div>`).join('')}
     </div>
     <!-- RATING STRIP (clickable → goes to Reviews tab) -->
-    <div data-tab="reviews" style="display:flex;align-items:center;flex-wrap:wrap;gap:4px 8px;padding:9px 13px;background:#fffbeb;border-radius:10px;border:1px solid #fde68a;margin-bottom:12px;cursor:pointer;transition:background .15s;min-width:0;box-sizing:border-box;width:100%;overflow:hidden;" onmouseover="this.style.background='#fef3c7'" onmouseout="this.style.background='#fffbeb'">
+    <div data-tab="reviews" style="display:flex;align-items:center;flex-wrap:wrap;gap:4px 8px;padding:9px 13px;background:#fffbeb;border-radius:10px;border:1px solid #fde68a;margin-bottom:12px;cursor:pointer;transition:background .15s;min-width:0;box-sizing:border-box;width:100%;overflow:hidden;" data-onmouseover="this.style.background='#fef3c7'" data-onmouseout="this.style.background='#fffbeb'">
       <div style="display:flex;gap:2px;flex-shrink:0;">${starsHTML}</div>
       ${avgR
         ? `<span style="font-size:14px;font-weight:800;color:#92400e;flex-shrink:0;">${avgR}</span>
@@ -890,7 +890,7 @@ function _bpPostsHTML() {
         return `
 <div data-post="${pid}" style="background:var(--bg-secondary);border-radius:14px;padding:14px;margin-bottom:12px;">
   <div style="display:flex;align-items:center;gap:10px;margin-bottom:10px;">
-    <img src="${av}" onerror="this.style.display='none'" style="width:36px;height:36px;border-radius:50%;object-fit:cover;flex-shrink:0;border:2px solid var(--border-light);">
+    <img src="${av}" data-onerror="this.style.display='none'" style="width:36px;height:36px;border-radius:50%;object-fit:cover;flex-shrink:0;border:2px solid var(--border-light);">
     <div>
       <div style="font-size:13px;font-weight:700;color:var(--text-primary);">${auth}</div>
       <div style="font-size:11px;color:var(--text-muted);">${_fmtDate(p.created_at)}</div>
@@ -898,7 +898,7 @@ function _bpPostsHTML() {
   </div>
   ${p.text ? `<div style="font-size:13px;color:var(--text-primary);line-height:1.65;margin-bottom:10px;white-space:pre-wrap;cursor:pointer;" data-op="open-post" data-pid="${pid}">${_esc(p.text)}</div>` : ''}
   ${imgs.length ? `<div style="display:grid;grid-template-columns:${imgs.length>1?'1fr 1fr':'1fr'};gap:5px;border-radius:12px;overflow:hidden;margin-bottom:10px;cursor:pointer;background:var(--bg-secondary,#f5f5f5);" data-op="open-post" data-pid="${pid}">
-    ${imgs.slice(0,4).map((img,ii)=>`<div style="position:relative;overflow:hidden;background:var(--bg-secondary,#f5f5f5);border-radius:${imgs.length===1?'12px':'8px'};">${imgs.length>4&&ii===3?`<div style="position:absolute;inset:0;background:rgba(0,0,0,0.5);display:flex;align-items:center;justify-content:center;color:white;font-size:18px;font-weight:800;z-index:1;">+${imgs.length-4}</div>`:''}<img src="${_esc(img)}" onerror="this.style.display='none'" style="width:100%;height:${imgs.length===1?'auto':'160px'};min-height:${imgs.length===1?'180px':'160px'};max-height:${imgs.length===1?'420px':'200px'};object-fit:${imgs.length===1?'contain':'cover'};display:block;"></div>`).join('')}
+    ${imgs.slice(0,4).map((img,ii)=>`<div style="position:relative;overflow:hidden;background:var(--bg-secondary,#f5f5f5);border-radius:${imgs.length===1?'12px':'8px'};">${imgs.length>4&&ii===3?`<div style="position:absolute;inset:0;background:rgba(0,0,0,0.5);display:flex;align-items:center;justify-content:center;color:white;font-size:18px;font-weight:800;z-index:1;">+${imgs.length-4}</div>`:''}<img src="${_esc(img)}" data-onerror="this.style.display='none'" style="width:100%;height:${imgs.length===1?'auto':'160px'};min-height:${imgs.length===1?'180px':'160px'};max-height:${imgs.length===1?'420px':'200px'};object-fit:${imgs.length===1?'contain':'cover'};display:block;"></div>`).join('')}
   </div>` : ''}
   <div style="font-size:11px;color:var(--text-muted);padding-top:8px;margin-bottom:2px;">
     <span data-like-count="${pid}">${p.likes||0}</span> likes • <span data-cmt-count="${pid}">${cmts.length}</span> comments
@@ -914,7 +914,7 @@ function _bpPostsHTML() {
     <div style="display:flex;gap:8px;margin-top:8px;align-items:center;">
       <input data-cmt-input="${pid}" type="text" placeholder="Write a comment…"
         style="flex:1;border:1px solid var(--border-light);border-radius:50px;padding:8px 14px;font-size:13px;outline:none;background:white;min-width:0;"
-        onkeypress="if(event.key==='Enter'){event.preventDefault();document.querySelector('[data-op=post-cmt][data-pid=\'${pid}\']')?.click();}">
+        data-onenter="clickFirst('[data-op=post-cmt][data-pid=&quot;${pid}&quot;]')">
       <button data-op="post-cmt" data-pid="${pid}"
         style="background:var(--green-primary);color:white;border:none;border-radius:50px;padding:8px 14px;font-size:12px;font-weight:700;cursor:pointer;flex-shrink:0;">Post</button>
     </div>
@@ -930,7 +930,7 @@ function _bpAnimalsHTML() {
     ${_bp.animals.map(a=>`
     <div data-op="animal" data-aid="${a.id}"
          style="border-radius:14px;overflow:hidden;border:1px solid var(--border-light);background:white;cursor:pointer;">
-      <img src="${_esc(a.image_url||'')}" onerror="this.src='https://images.unsplash.com/photo-1543466835-00a7907e9de1?w=200'"
+      <img src="${_esc(a.image_url||'')}" data-onerror="useImage(this,'https://images.unsplash.com/photo-1543466835-00a7907e9de1?w=200')"
            style="width:100%;height:90px;object-fit:cover;">
       <div style="padding:7px 9px;">
         <div style="font-size:12px;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;color:var(--text-primary);">${_esc(a.name)}</div>
@@ -981,9 +981,9 @@ function _bpFollowHTML(type) {
 
     return `<div style="display:flex;flex-direction:column;gap:10px;padding-bottom:8px;">
     ${list.map(p => `
-    <div data-op="open-profile" data-uid="${p.id}" style="display:flex;align-items:center;gap:12px;padding:10px 12px;background:#f8fafc;border:1px solid #e2e8f0;border-radius:12px;cursor:pointer;transition:background .15s;" onmouseover="this.style.background='#f0fdf4';this.style.borderColor='#bbf7d0';" onmouseout="this.style.background='#f8fafc';this.style.borderColor='#e2e8f0';">
+    <div data-op="open-profile" data-uid="${p.id}" style="display:flex;align-items:center;gap:12px;padding:10px 12px;background:#f8fafc;border:1px solid #e2e8f0;border-radius:12px;cursor:pointer;transition:background .15s;" data-onmouseover="this.style.background='#f0fdf4';this.style.borderColor='#bbf7d0';" data-onmouseout="this.style.background='#f8fafc';this.style.borderColor='#e2e8f0';">
       <div style="width:42px;height:42px;border-radius:50%;overflow:hidden;flex-shrink:0;background:#e5e7eb;">
-        ${p.profile_picture ? `<img src="${_esc(p.profile_picture)}" style="width:100%;height:100%;object-fit:cover;" onerror="this.parentNode.innerHTML='<span style=\\'font-size:18px;font-weight:700;color:#6b7280;display:flex;align-items:center;justify-content:center;height:100%;\\'>'+${JSON.stringify((p.name||'?').charAt(0))}+'</span>'">` : `<span style="font-size:18px;font-weight:700;color:#6b7280;display:flex;align-items:center;justify-content:center;height:100%;">${_esc((p.name||'?').charAt(0))}</span>`}
+        ${p.profile_picture ? `<img src="${_esc(p.profile_picture)}" style="width:100%;height:100%;object-fit:cover;" data-onerror="initialFallback(this,${jsArg((p.name||'?').charAt(0))})">` : `<span style="font-size:18px;font-weight:700;color:#6b7280;display:flex;align-items:center;justify-content:center;height:100%;">${_esc((p.name||'?').charAt(0))}</span>`}
       </div>
       <div style="flex:1;min-width:0;">
         <div style="font-size:13px;font-weight:700;color:#111827;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">${_esc(p.name||'Unknown')}</div>
@@ -1069,7 +1069,7 @@ function _bpReviewsHTML() {
     <div style="background:white;border:1px solid ${isMyReview?'#fde68a':'#e5e7eb'};border-radius:14px;padding:14px;margin-bottom:10px;box-shadow:0 1px 4px rgba(0,0,0,0.05);">
       <div style="display:flex;align-items:center;gap:10px;margin-bottom:8px;">
         <div style="width:38px;height:38px;border-radius:50%;overflow:hidden;flex-shrink:0;background:#e5e7eb;display:flex;align-items:center;justify-content:center;font-size:15px;font-weight:700;color:#6b7280;">
-          ${avatarUrl ? `<img src="${avatarUrl}" style="width:100%;height:100%;object-fit:cover;" onerror="this.parentNode.textContent='${initial}'">` : initial}
+          ${avatarUrl ? `<img src="${avatarUrl}" style="width:100%;height:100%;object-fit:cover;" data-onerror="initialText(this,${jsArg(initial)})">` : initial}
         </div>
         <div style="flex:1;min-width:0;">
           <div style="font-size:13px;font-weight:700;color:#111827;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">${raterName}${isMyReview?' <span style="font-size:10px;color:#d97706;background:#fef9c3;border-radius:50px;padding:1px 6px;">Your review</span>':''}</div>
@@ -1385,7 +1385,7 @@ function _bpShowCommentHistory(postId, commentId) {
     overlay.style.cssText = 'position:fixed;inset:0;z-index:9999;background:rgba(0,0,0,0.55);display:flex;align-items:center;justify-content:center;padding:16px;';
     overlay.innerHTML = `
         <div style="background:#fff;border-radius:18px;max-width:420px;width:100%;max-height:70vh;overflow-y:auto;padding:22px;box-shadow:0 20px 60px rgba(0,0,0,0.3);position:relative;">
-            <button onclick="this.closest('[style*=fixed]').remove()" style="position:absolute;top:14px;right:14px;background:#f3f4f6;border:none;width:30px;height:30px;border-radius:50%;font-size:16px;cursor:pointer;display:flex;align-items:center;justify-content:center;" aria-label="Close"><svg class="bl-x" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg></button>
+            <button data-onclick="removeNearest(this,'[style*=fixed]')" style="position:absolute;top:14px;right:14px;background:#f3f4f6;border:none;width:30px;height:30px;border-radius:50%;font-size:16px;cursor:pointer;display:flex;align-items:center;justify-content:center;" aria-label="Close"><svg class="bl-x" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg></button>
             <h4 style="margin:0 0 14px;font-size:15px;font-weight:700;color:#111827;">Edit History</h4>
             ${rows}
             <div style="padding:8px 0 0;margin-top:4px;">
@@ -1410,7 +1410,7 @@ function _bpRenderReply(r, postId, parentCid, depth) {
     const indent = Math.min(depth, 3) * 20; // cap visual indent at 3 levels
     return `
     <div data-reply-id="${rid}" style="display:flex;gap:7px;margin-top:7px;margin-left:${indent}px;align-items:flex-start;">
-      <img src="${_esc(r.authorImg||'')}" onerror="this.style.display='none'" style="width:24px;height:24px;border-radius:50%;object-fit:cover;flex-shrink:0;background:var(--border-light);">
+      <img src="${_esc(r.authorImg||'')}" data-onerror="this.style.display='none'" style="width:24px;height:24px;border-radius:50%;object-fit:cover;flex-shrink:0;background:var(--border-light);">
       <div style="flex:1;min-width:0;">
         <div style="background:white;border-radius:10px;padding:6px 10px;">
           <div style="font-size:11px;font-weight:700;color:var(--text-primary);">${_esc(r.author||'User')}</div>
@@ -1478,7 +1478,7 @@ function _bpRenderOneComment(c, postId) {
     const replies = c.replies || [];
     return `
     <div data-cmt-id="${cid}" style="display:flex;gap:8px;margin-bottom:10px;align-items:flex-start;">
-      <img src="${_esc(c.authorImg||'')}" onerror="this.style.display='none'" style="width:28px;height:28px;border-radius:50%;object-fit:cover;flex-shrink:0;margin-top:2px;background:var(--border-light);">
+      <img src="${_esc(c.authorImg||'')}" data-onerror="this.style.display='none'" style="width:28px;height:28px;border-radius:50%;object-fit:cover;flex-shrink:0;margin-top:2px;background:var(--border-light);">
       <div style="flex:1;min-width:0;">
         <div style="background:white;border-radius:10px;padding:7px 11px;">
           <div style="font-size:12px;font-weight:700;color:var(--text-primary);">${_esc(c.author||'User')}</div>
@@ -1716,7 +1716,7 @@ function _bpOpenPostDetail(post) {
         const next = imgs.length > 1 ? `<button id="bspd-next" style="position:absolute;right:12px;top:50%;transform:translateY(-50%);background:rgba(0,0,0,0.55);border:none;color:white;width:40px;height:40px;border-radius:50%;font-size:22px;cursor:pointer;z-index:2;display:flex;align-items:center;justify-content:center;">›</button>` : '';
         const dots = imgs.length > 1 ? `<div style="position:absolute;bottom:12px;left:50%;transform:translateX(-50%);display:flex;gap:6px;">${imgs.map((_,i)=>`<div style="width:8px;height:8px;border-radius:50%;background:${i===imgIdx?'white':'rgba(255,255,255,0.4)'};transition:background .2s;"></div>`).join('')}</div>` : '';
         el.style.background = '#000';
-        el.innerHTML = `<img src="${_esc(imgs[imgIdx])}" style="max-width:100%;max-height:88vh;object-fit:contain;display:block;" onerror="this.style.display='none'">${prev}${next}${dots}`;
+        el.innerHTML = `<img src="${_esc(imgs[imgIdx])}" style="max-width:100%;max-height:88vh;object-fit:contain;display:block;" data-onerror="this.style.display='none'">${prev}${next}${dots}`;
         el.querySelector('#bspd-prev')?.addEventListener('click', e => { e.stopPropagation(); imgIdx = (imgIdx-1+imgs.length)%imgs.length; renderMedia(el); });
         el.querySelector('#bspd-next')?.addEventListener('click', e => { e.stopPropagation(); imgIdx = (imgIdx+1)%imgs.length; renderMedia(el); });
     }
@@ -1731,7 +1731,7 @@ function _bpOpenPostDetail(post) {
             const replies = c.replies || [];
             return `
             <div style="display:flex;gap:10px;align-items:flex-start;margin-bottom:12px;">
-                <img src="${_esc(c.authorImg||_esc(_bp.meAvatar||''))}" onerror="this.style.display='none'" style="width:32px;height:32px;border-radius:50%;object-fit:cover;flex-shrink:0;background:var(--border-light);">
+                <img src="${_esc(c.authorImg||_esc(_bp.meAvatar||''))}" data-onerror="this.style.display='none'" style="width:32px;height:32px;border-radius:50%;object-fit:cover;flex-shrink:0;background:var(--border-light);">
                 <div style="flex:1;min-width:0;">
                     <div style="background:var(--bg-secondary);border-radius:14px;padding:8px 12px;">
                         <div style="font-size:12px;font-weight:700;color:var(--text-primary);margin-bottom:2px;">${_esc(c.author||'User')}</div>
@@ -1751,7 +1751,7 @@ function _bpOpenPostDetail(post) {
                     </div>
                     ${replies.length ? `<div style="margin-top:8px;padding-left:16px;display:flex;flex-direction:column;gap:6px;">${replies.map(r=>`
                     <div style="display:flex;gap:8px;align-items:flex-start;">
-                        <img src="${_esc(r.authorImg||'')}" onerror="this.style.display='none'" style="width:24px;height:24px;border-radius:50%;object-fit:cover;flex-shrink:0;background:var(--border-light);">
+                        <img src="${_esc(r.authorImg||'')}" data-onerror="this.style.display='none'" style="width:24px;height:24px;border-radius:50%;object-fit:cover;flex-shrink:0;background:var(--border-light);">
                         <div style="background:var(--bg-secondary);border-radius:10px;padding:5px 10px;flex:1;min-width:0;">
                             <div style="font-size:11px;font-weight:700;color:var(--text-primary);">${_esc(r.author||'User')}</div>
                             <div style="font-size:12px;color:var(--text-secondary);word-break:break-word;">${_esc(r.text||'')}</div>
@@ -1769,7 +1769,7 @@ function _bpOpenPostDetail(post) {
             <div id="bspd-media" style="flex:1;min-width:0;background:#000;display:flex;align-items:center;justify-content:center;position:relative;max-height:90vh;overflow:hidden;"></div>
             <div id="bspd-side" style="width:340px;flex-shrink:0;display:flex;flex-direction:column;border-left:1px solid var(--border-light);max-height:90vh;overflow:hidden;background:var(--surface-white);">
                 <div style="display:flex;align-items:center;gap:12px;padding:14px 16px;border-bottom:1px solid var(--border-light);flex-shrink:0;">
-                    <img src="${_esc(_bp.profile?.profile_picture||'')}" onerror="this.style.display='none'" style="width:40px;height:40px;border-radius:50%;object-fit:cover;border:2px solid var(--green-primary);flex-shrink:0;">
+                    <img src="${_esc(_bp.profile?.profile_picture||'')}" data-onerror="this.style.display='none'" style="width:40px;height:40px;border-radius:50%;object-fit:cover;border:2px solid var(--green-primary);flex-shrink:0;">
                     <div>
                         <div style="font-weight:700;font-size:14px;color:var(--text-primary);">${_esc(_bp.profile?.name||'Owner')}</div>
                         <div style="font-size:11px;color:var(--text-muted);">${_fmtDate(post.created_at)}</div>
@@ -1778,13 +1778,13 @@ function _bpOpenPostDetail(post) {
                 ${post.text ? `<div style="padding:12px 16px;font-size:14px;color:var(--text-primary);line-height:1.65;border-bottom:1px solid var(--border-light);flex-shrink:0;word-break:break-word;">${_esc(post.text)}</div>` : ''}
                 <div id="bspd-meta" style="padding:8px 16px;font-size:12px;color:var(--text-muted);border-bottom:1px solid var(--border-light);flex-shrink:0;">${post.likes||0} likes &nbsp;•&nbsp; ${(post.comments||[]).length} comments</div>
                 <div style="display:flex;border-bottom:1px solid var(--border-light);flex-shrink:0;">
-                    <button id="bspd-like-btn" style="flex:1;padding:10px;background:none;border:none;cursor:pointer;font-size:13px;font-weight:600;color:${_bp.likedIds?.has(String(post.id))?'#e0245e':'var(--text-secondary)'};border-right:1px solid var(--border-light);transition:background .15s;" onmouseover="this.style.background='var(--bg-secondary)'" onmouseout="this.style.background='none'">${_bp.likedIds?.has(String(post.id))?'Liked':'Like'}</button>
-                    <button onclick="document.getElementById('bspd-comment-input').focus()" style="flex:1;padding:10px;background:none;border:none;cursor:pointer;font-size:13px;font-weight:600;color:var(--text-secondary);transition:background .15s;" onmouseover="this.style.background='var(--bg-secondary)'" onmouseout="this.style.background='none'">Comment</button>
+                    <button id="bspd-like-btn" style="flex:1;padding:10px;background:none;border:none;cursor:pointer;font-size:13px;font-weight:600;color:${_bp.likedIds?.has(String(post.id))?'#e0245e':'var(--text-secondary)'};border-right:1px solid var(--border-light);transition:background .15s;" data-onmouseover="this.style.background='var(--bg-secondary)'" data-onmouseout="this.style.background='none'">${_bp.likedIds?.has(String(post.id))?'Liked':'Like'}</button>
+                    <button data-onclick="focusOn('bspd-comment-input')" style="flex:1;padding:10px;background:none;border:none;cursor:pointer;font-size:13px;font-weight:600;color:var(--text-secondary);transition:background .15s;" data-onmouseover="this.style.background='var(--bg-secondary)'" data-onmouseout="this.style.background='none'">Comment</button>
                 </div>
                 <div id="bspd-comments-list" style="flex:1;overflow-y:auto;padding:12px 16px;display:flex;flex-direction:column;-webkit-overflow-scrolling:touch;"></div>
                 <div style="padding:10px 16px;border-top:1px solid var(--border-light);display:flex;gap:8px;align-items:center;flex-shrink:0;background:var(--surface-white);">
-                    <img src="${_esc(_bp.meAvatar||'')}" onerror="this.style.display='none'" style="width:30px;height:30px;border-radius:50%;object-fit:cover;flex-shrink:0;background:var(--border-light);">
-                    <input type="text" id="bspd-comment-input" placeholder="Write a comment…" style="flex:1;border:1.5px solid var(--border-light);border-radius:50px;padding:7px 13px;font-size:13px;outline:none;background:var(--bg-secondary);min-width:0;" onfocus="this.style.borderColor='var(--green-primary)'" onblur="this.style.borderColor='var(--border-light)'">
+                    <img src="${_esc(_bp.meAvatar||'')}" data-onerror="this.style.display='none'" style="width:30px;height:30px;border-radius:50%;object-fit:cover;flex-shrink:0;background:var(--border-light);">
+                    <input type="text" id="bspd-comment-input" placeholder="Write a comment…" style="flex:1;border:1.5px solid var(--border-light);border-radius:50px;padding:7px 13px;font-size:13px;outline:none;background:var(--bg-secondary);min-width:0;" data-onfocus="this.style.borderColor='var(--green-primary)'" data-onblur="this.style.borderColor='var(--border-light)'">
                     <button id="bspd-post-cmt-btn" style="background:var(--green-primary);color:white;border:none;border-radius:50px;padding:7px 14px;font-size:12px;font-weight:700;cursor:pointer;flex-shrink:0;">Post</button>
                 </div>
             </div>
@@ -1935,7 +1935,7 @@ function _bpOpenPostDetail(post) {
             const rows = history.map((h, i) => `<div style="padding:7px 0;border-bottom:1px solid #f3f4f6;"><div style="font-size:10px;color:#9ca3af;">Edit ${i+1} — ${new Date(h.editedAt).toLocaleString()}</div><div style="font-size:13px;color:#374151;margin-top:2px;">${_esc(h.text)}</div></div>`).join('');
             const ov = document.createElement('div');
             ov.style.cssText = 'position:fixed;inset:0;z-index:9999;background:rgba(0,0,0,0.55);display:flex;align-items:center;justify-content:center;padding:16px;';
-            ov.innerHTML = `<div style="background:#fff;border-radius:18px;max-width:400px;width:100%;max-height:65vh;overflow-y:auto;padding:20px;box-shadow:0 20px 60px rgba(0,0,0,0.3);position:relative;"><button onclick="this.closest('[style*=fixed]').remove()" style="position:absolute;top:12px;right:12px;background:#f3f4f6;border:none;width:28px;height:28px;border-radius:50%;font-size:15px;cursor:pointer;" aria-label="Close"><svg class="bl-x" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg></button><h4 style="margin:0 0 12px;font-size:14px;font-weight:700;">Edit History</h4>${rows}<div style="padding:8px 0 0;"><div style="font-size:10px;color:#9ca3af;">Current</div><div style="font-size:13px;color:#111;font-weight:600;margin-top:2px;">${_esc(c2?.text||'')}</div></div></div>`;
+            ov.innerHTML = `<div style="background:#fff;border-radius:18px;max-width:400px;width:100%;max-height:65vh;overflow-y:auto;padding:20px;box-shadow:0 20px 60px rgba(0,0,0,0.3);position:relative;"><button data-onclick="removeNearest(this,'[style*=fixed]')" style="position:absolute;top:12px;right:12px;background:#f3f4f6;border:none;width:28px;height:28px;border-radius:50%;font-size:15px;cursor:pointer;" aria-label="Close"><svg class="bl-x" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg></button><h4 style="margin:0 0 12px;font-size:14px;font-weight:700;">Edit History</h4>${rows}<div style="padding:8px 0 0;"><div style="font-size:10px;color:#9ca3af;">Current</div><div style="font-size:13px;color:#111;font-weight:600;margin-top:2px;">${_esc(c2?.text||'')}</div></div></div>`;
             ov.addEventListener('click', e => { if (e.target===ov) ov.remove(); });
             document.body.appendChild(ov);
             return;

@@ -76,7 +76,7 @@
       }, 100);
     };
 
-    // Also alias so inline onclick="openMessenger()" works
+    // Also alias so inline data-onclick="openMessenger()" works
     window.openMessenger = window.openMessengerGlobal;
   }
 
@@ -92,7 +92,7 @@
 <!-- BreedLink Messages Modal — injected by messages-loader.js -->
 <div class="messages-modal-overlay" id="messagesModalOverlay" style="display:none;">
   <div class="messages-modal">
-    <button class="messages-modal-close" onclick="closeMessagesModal()" aria-label="Close messages window"><svg class="bl-x" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg></button>
+    <button class="messages-modal-close" data-onclick="closeMessagesModal()" aria-label="Close messages window"><svg class="bl-x" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg></button>
     <main class="messages-page">
       <aside class="conversations-sidebar" id="conversationsSidebar">
         <div class="sidebar-header">
@@ -101,13 +101,13 @@
           </div>
           <div class="sidebar-search">
             <span class="search-icon"><svg class="bl-icon" xmlns="http://www.w3.org/2000/svg" width="1.1em" height="1.1em" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="vertical-align:-0.15em;"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg></span>
-            <input type="text" id="sidebarSearch" placeholder="Search conversations..." oninput="filterConversations(this.value)">
-            <button class="search-clear" id="searchClear" onclick="clearSearch()" style="display:none;" aria-label="Clear search"><svg class="bl-x" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg></button>
+            <input type="text" id="sidebarSearch" placeholder="Search conversations..." data-oninput="filterConversations(this.value)">
+            <button class="search-clear" id="searchClear" data-onclick="clearSearch()" style="display:none;" aria-label="Clear search"><svg class="bl-x" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg></button>
           </div>
           <div class="filter-tabs">
-            <button class="filter-tab active" onclick="setFilter('all', this)">All</button>
-            <button class="filter-tab" onclick="setFilter('unread', this)">Unread</button>
-            <button class="filter-tab" onclick="setFilter('matches', this)">Matches</button>
+            <button class="filter-tab active" data-onclick="setFilter('all', this)">All</button>
+            <button class="filter-tab" data-onclick="setFilter('unread', this)">Unread</button>
+            <button class="filter-tab" data-onclick="setFilter('matches', this)">Matches</button>
           </div>
         </div>
         <div class="conversations-list" id="conversationsList"></div>
@@ -125,7 +125,7 @@
         </div>
         <div class="active-chat" id="activeChat" style="display: none;">
           <div class="chat-header" id="chatHeader">
-            <button class="back-to-list" onclick="backToList()" title="Back">
+            <button class="back-to-list" data-onclick="backToList()" title="Back">
               <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="15 18 9 12 15 6"/></svg>
             </button>
             <div class="chat-header-avatar" id="chatHeaderAvatar">
@@ -137,8 +137,8 @@
               <span class="chat-header-status" id="chatHeaderStatus">—</span>
             </div>
             <div class="chat-header-actions">
-              <button class="chat-action-btn" onclick="viewProfile()" title="View Profile"><svg class="bl-icon" xmlns="http://www.w3.org/2000/svg" width="1.1em" height="1.1em" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="vertical-align:-0.15em;"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg></button>
-              <button class="chat-action-btn" onclick="toggleChatInfo()" title="Info" aria-label="Chat info"><svg class="bl-icon" xmlns="http://www.w3.org/2000/svg" width="1.1em" height="1.1em" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="vertical-align:-0.15em;"><circle cx="12" cy="12" r="10"/><line x1="12" y1="16" x2="12" y2="12"/><line x1="12" y1="8" x2="12.01" y2="8"/></svg></button>
+              <button class="chat-action-btn" data-onclick="viewProfile()" title="View Profile"><svg class="bl-icon" xmlns="http://www.w3.org/2000/svg" width="1.1em" height="1.1em" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="vertical-align:-0.15em;"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg></button>
+              <button class="chat-action-btn" data-onclick="toggleChatInfo()" title="Info" aria-label="Chat info"><svg class="bl-icon" xmlns="http://www.w3.org/2000/svg" width="1.1em" height="1.1em" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="vertical-align:-0.15em;"><circle cx="12" cy="12" r="10"/><line x1="12" y1="16" x2="12" y2="12"/><line x1="12" y1="8" x2="12.01" y2="8"/></svg></button>
             </div>
           </div>
           <div class="messages-area" id="messagesArea"></div>
@@ -148,15 +148,15 @@
           </div>
           <div class="chat-input-area">
             <div class="input-toolbar">
-              <button class="toolbar-btn" onclick="document.getElementById('fileInput').click()" title="Send Image"><svg class="bl-icon" xmlns="http://www.w3.org/2000/svg" width="1.1em" height="1.1em" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="vertical-align:-0.15em;"><path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"/><circle cx="12" cy="13" r="4"/></svg></button>
-              <input type="file" id="fileInput" accept="image/*" style="display:none;" onchange="handleImageUpload(this)">
+              <button class="toolbar-btn" data-onclick="clickOn('fileInput')" title="Send Image"><svg class="bl-icon" xmlns="http://www.w3.org/2000/svg" width="1.1em" height="1.1em" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="vertical-align:-0.15em;"><path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"/><circle cx="12" cy="13" r="4"/></svg></button>
+              <input type="file" id="fileInput" accept="image/*" style="display:none;" data-onchange="handleImageUpload(this)">
             </div>
             <div class="input-wrapper-msg">
               <textarea id="messageInput" placeholder="Type a message..." rows="1"
-                oninput="autoResize(this); handleTyping();"
-                onkeydown="handleInputKeydown(event)"></textarea>
+                data-oninput="autoResize(this); handleTyping();"
+                data-onkeydown="handleInputKeydown(event)"></textarea>
             </div>
-            <button class="send-btn" id="sendBtn" onclick="sendMessage()" title="Send">
+            <button class="send-btn" id="sendBtn" data-onclick="sendMessage()" title="Send">
               <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><line x1="22" y1="2" x2="11" y2="13"/><polygon points="22 2 15 22 11 13 2 9 22 2"/></svg>
             </button>
           </div>
@@ -165,7 +165,7 @@
       </section>
 
       <aside class="chat-info-panel" id="chatInfoPanel" style="display: none;">
-        <button class="close-info-btn" onclick="toggleChatInfo()" aria-label="Close"><svg class="bl-x" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg></button>
+        <button class="close-info-btn" data-onclick="toggleChatInfo()" aria-label="Close"><svg class="bl-x" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg></button>
         <div class="info-avatar-section">
           <div class="info-avatar" id="infoAvatar"></div>
           <h3 id="infoName">—</h3>
@@ -176,8 +176,8 @@
           <div class="info-animals-grid" id="infoAnimalsGrid"></div>
         </div>
         <div class="info-actions">
-          <button class="info-action-btn primary" onclick="viewProfile()">View Full Profile</button>
-          <button class="info-action-btn danger" onclick="confirmDeleteConversation()">Delete Conversation</button>
+          <button class="info-action-btn primary" data-onclick="viewProfile()">View Full Profile</button>
+          <button class="info-action-btn danger" data-onclick="confirmDeleteConversation()">Delete Conversation</button>
         </div>
       </aside>
     </main>
@@ -189,10 +189,10 @@
   <div class="msg-modal-content">
     <div class="msg-modal-header">
       <h3>Start New Conversation</h3>
-      <button class="msg-modal-close" onclick="closeNewChat()" aria-label="Close"><svg class="bl-x" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg></button>
+      <button class="msg-modal-close" data-onclick="closeNewChat()" aria-label="Close"><svg class="bl-x" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg></button>
     </div>
     <div class="new-chat-search">
-      <input type="text" id="newChatSearchInput" placeholder="Search breeders or matches..." oninput="searchNewChatContacts(this.value)">
+      <input type="text" id="newChatSearchInput" placeholder="Search breeders or matches..." data-oninput="searchNewChatContacts(this.value)">
     </div>
     <div class="new-chat-list" id="newChatList"></div>
   </div>
@@ -203,12 +203,12 @@
   <div class="msg-modal-content small">
     <div class="msg-modal-header">
       <h3>Delete Conversation</h3>
-      <button class="msg-modal-close" onclick="closeDeleteModal()" aria-label="Close"><svg class="bl-x" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg></button>
+      <button class="msg-modal-close" data-onclick="closeDeleteModal()" aria-label="Close"><svg class="bl-x" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg></button>
     </div>
     <p style="color: var(--text-secondary); margin-bottom: 24px; font-size: 15px;">Are you sure you want to delete this conversation? This cannot be undone.</p>
     <div class="msg-modal-actions">
-      <button class="info-action-btn" onclick="closeDeleteModal()">Cancel</button>
-      <button class="info-action-btn danger" onclick="deleteConversation()">Delete</button>
+      <button class="info-action-btn" data-onclick="closeDeleteModal()">Cancel</button>
+      <button class="info-action-btn danger" data-onclick="deleteConversation()">Delete</button>
     </div>
   </div>
 </div>
@@ -217,8 +217,8 @@
 <div class="msg-toast" id="msgToast" style="display:none;"></div>
 
 <!-- Image Lightbox -->
-<div class="lightbox" id="lightbox" style="display:none;" onclick="closeLightbox()">
-  <button class="lightbox-close" onclick="closeLightbox()" aria-label="Close"><svg class="bl-x" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg></button>
+<div class="lightbox" id="lightbox" style="display:none;" data-onclick="closeLightbox()">
+  <button class="lightbox-close" data-onclick="closeLightbox()" aria-label="Close"><svg class="bl-x" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg></button>
   <img id="lightboxImg" src="" alt="Preview">
 </div>
 <!-- END BreedLink Messages Modal -->
