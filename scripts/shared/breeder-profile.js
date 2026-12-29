@@ -1971,10 +1971,8 @@ function init() {
     matchesList = document.getElementById('matchesList');
     matchCount = document.getElementById('matchCount');
     
-    if (!cardStack) {
-        console.error('cardStack element not found');
-        return;
-    }
+    // The profile page also loads this file but has no swipe cards
+    if (!cardStack) return;
     
     liked = [];
     passed = [];
@@ -1993,8 +1991,8 @@ document.getElementById('matchOverlay')?.addEventListener('click', function(e) {
 });
 
 // Expose functions to window
-window.swipe = swipe;
 // Export swipe-only functions only if they are defined
+if (typeof swipe !== 'undefined') window.swipe = swipe;
 if (typeof toggleFilters !== 'undefined') window.toggleFilters = toggleFilters;
 if (typeof updateBreeds !== 'undefined') window.updateBreeds = updateBreeds;
 if (typeof applyFilters !== 'undefined') window.applyFilters = applyFilters;
