@@ -2,6 +2,7 @@
 <html lang="en">
 <head>
   <meta charset="UTF-8">
+    <script src="../scripts/shared/actions.js"></script>
 
   <meta name="robots" content="noindex, nofollow">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=yes">
@@ -17,7 +18,7 @@
   <header class="navigation" id="navbar">
     <div class="nav-container">
       <div class="nav-left">
-        <div class="logo" onclick="window.location.href='../index.html'">
+        <div class="logo" data-onclick="go('../index.html')">
           <img src="../assets/logo.png" alt="BreedLink">
         </div>
       </div>
@@ -33,23 +34,23 @@
         </div>
       </div>
       <div class="nav-right" id="navRight">
-        <button class="hamburger-btn" id="hamburgerBtn" onclick="toggleMobileMenu()" aria-label="Toggle menu" style="display:none;">
+        <button class="hamburger-btn" id="hamburgerBtn" data-onclick="toggleMobileMenu()" aria-label="Toggle menu" style="display:none;">
           <span></span><span></span><span></span>
         </button>
-        <button class="message-btn" id="messageBtn" onclick="openMessenger()" title="Messages" style="display: none;">
+        <button class="message-btn" id="messageBtn" data-onclick="openMessenger()" title="Messages" style="display: none;">
           <svg class="bl-icon" xmlns="http://www.w3.org/2000/svg" width="1.1em" height="1.1em" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="vertical-align:-0.15em;"><path d="M21 11.5a8.38 8.38 0 0 1-.9 3.8 8.5 8.5 0 0 1-7.6 4.7 8.38 8.38 0 0 1-3.8-.9L3 21l1.9-5.7a8.38 8.38 0 0 1-.9-3.8 8.5 8.5 0 0 1 4.7-7.6 8.38 8.38 0 0 1 3.8-.9h.5a8.48 8.48 0 0 1 8 8v.5z"/></svg>
           <span class="message-badge" id="messageBadge" style="display: none;">0</span>
         </button>
         <div class="profile-menu-container" id="profileMenuContainer" style="display: none;">
-          <button class="profile-btn" id="profileBtn" onclick="toggleProfileDropdown()">
+          <button class="profile-btn" id="profileBtn" data-onclick="toggleProfileDropdown()">
             <span class="default-avatar"><svg class="bl-icon" xmlns="http://www.w3.org/2000/svg" width="1.1em" height="1.1em" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="vertical-align:-0.15em;"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg></span>
           </button>
           <div class="profile-dropdown" id="profileDropdown">
               <a href="profile.html" class="profile-dropdown-item">View Profile</a>
-              <a href="#" class="profile-dropdown-item" onclick="event.preventDefault(); event.stopPropagation(); const dd=document.getElementById('profileDropdown'); if(dd) dd.classList.remove('active'); if(typeof enableEditMode==='function') enableEditMode();">Customize Profile</a>
-              <button class="profile-dropdown-item" onclick="openSettingsPanel(); toggleProfileDropdown();">Account Settings</button>
+              <a href="#" class="profile-dropdown-item" data-onclick="customizeProfile(event)">Customize Profile</a>
+              <button class="profile-dropdown-item" data-onclick="openSettingsPanel(); toggleProfileDropdown();">Account Settings</button>
               <div class="profile-dropdown-divider"></div>
-              <button class="profile-dropdown-item logout" onclick="handleLogout()">Logout</button>
+              <button class="profile-dropdown-item logout" data-onclick="handleLogout()">Logout</button>
           </div>
         </div>
         <div class="guest-options" id="guestOptions">
@@ -63,9 +64,9 @@
   <!-- Main Container -->
   <div class="container">
     <!-- Cover Photo -->
-    <div class="cover" id="coverPhoto" onclick="openCoverModal()">
+    <div class="cover" id="coverPhoto" data-onclick="openCoverModal()">
       <div class="cover-overlay">
-        <button class="cover-edit" type="button" onclick="openCoverModal(event)">
+        <button class="cover-edit" type="button" data-onclick="openCoverModal(event)">
           Change Cover
         </button>
       </div>
@@ -74,15 +75,15 @@
     <!-- Profile Section -->
     <div class="profile-section">
       <div class="profile-img-container">
-        <img class="profile-img" id="profileImg" src="" alt="Profile" onerror="this.onerror=null;this.src=window.defaultAvatar?defaultAvatar(document.getElementById('profileName')?.textContent||'User'):'';">
-        <div class="profile-img-overlay" onclick="openProfileModal()">
+        <img class="profile-img" id="profileImg" src="" alt="Profile" data-onerror="useAvatar(this,'profileName')">
+        <div class="profile-img-overlay" data-onclick="openProfileModal()">
           <span class="edit-profile-img"><svg class="bl-icon" xmlns="http://www.w3.org/2000/svg" width="1.1em" height="1.1em" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="vertical-align:-0.15em;"><path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"/><circle cx="12" cy="13" r="4"/></svg></span>
         </div>
       </div>
       
       <div class="profile-name" id="profileNameDisplay">
         <span id="profileName">Breeder User</span>
-        <button class="edit-name-btn" onclick="editName()"><svg class="bl-icon" xmlns="http://www.w3.org/2000/svg" width="1.1em" height="1.1em" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="vertical-align:-0.15em;"><path d="M12 20h9"/><path d="M16.5 3.5a2.12 2.12 0 0 1 3 3L7 19l-4 1 1-4z"/></svg></button>
+        <button class="edit-name-btn" data-onclick="editName()"><svg class="bl-icon" xmlns="http://www.w3.org/2000/svg" width="1.1em" height="1.1em" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="vertical-align:-0.15em;"><path d="M12 20h9"/><path d="M16.5 3.5a2.12 2.12 0 0 1 3 3L7 19l-4 1 1-4z"/></svg></button>
       </div>
 
       <!-- Tags -->
@@ -92,7 +93,7 @@
       <div class="bio-section" id="bioSection">
         <div class="bio-header">
           <h3>About Me</h3>
-          <button class="edit-bio-btn" onclick="editBio()">Edit</button>
+          <button class="edit-bio-btn" data-onclick="editBio()">Edit</button>
         </div>
         <div class="bio-content" id="bioContent"></div>
       </div>
@@ -103,24 +104,24 @@
         <div class="contact-item" id="contactPhone"><span>Phone:</span> <span>+63 912 345 6789</span></div>
         <div class="contact-item" id="contactLocation"><span>City / Area:</span> <span>Butuan City, Philippines</span></div>
         <div class="contact-item" id="contactAddress" style="display:none;"><span>Street address:</span> <span></span></div>
-        <button class="edit-contact-btn" onclick="openContactModal()" title="Edit contact info"><svg class="bl-icon" xmlns="http://www.w3.org/2000/svg" width="1.1em" height="1.1em" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="vertical-align:-0.15em;"><path d="M12 20h9"/><path d="M16.5 3.5a2.12 2.12 0 0 1 3 3L7 19l-4 1 1-4z"/></svg></button>
+        <button class="edit-contact-btn" data-onclick="openContactModal()" title="Edit contact info"><svg class="bl-icon" xmlns="http://www.w3.org/2000/svg" width="1.1em" height="1.1em" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="vertical-align:-0.15em;"><path d="M12 20h9"/><path d="M16.5 3.5a2.12 2.12 0 0 1 3 3L7 19l-4 1 1-4z"/></svg></button>
       </div>
 
       <!-- Stats -->
       <div class="stats">
-        <div class="stat-box" onclick="openFollowPanel('followers')">
+        <div class="stat-box" data-onclick="openFollowPanel('followers')">
           <span class="stat-number" id="followersCount">0</span>
           <span class="stat-label">Followers</span>
         </div>
-        <div class="stat-box" onclick="openFollowPanel('following')">
+        <div class="stat-box" data-onclick="openFollowPanel('following')">
           <span class="stat-number" id="followingCount">0</span>
           <span class="stat-label">Following</span>
         </div>
-        <div class="stat-box" onclick="scrollToAnimals()">
+        <div class="stat-box" data-onclick="scrollToAnimals()">
           <span class="stat-number" id="littersCount">0</span>
           <span class="stat-label">Animals</span>
         </div>
-        <div class="stat-box" onclick="showReviews()">
+        <div class="stat-box" data-onclick="showReviews()">
           <span class="stat-number" id="reviewsCount">0</span>
           <span class="stat-label">Reviews</span>
         </div>
@@ -130,7 +131,7 @@
 
       <!-- Action Buttons -->
       <div style="display:flex;gap:8px;padding:0 16px 14px;flex-wrap:wrap;">
-        <button onclick="openSavedPostsPanel()" style="flex:1;padding:10px 16px;background:linear-gradient(135deg,var(--green-primary),var(--green-secondary));color:white;border:none;border-radius:50px;font-weight:700;font-size:13px;cursor:pointer;box-shadow:0 3px 10px rgba(46,107,78,0.3);transition:all .2s;" onmouseover="this.style.transform='translateY(-1px)'" onmouseout="this.style.transform=''">
+        <button data-onclick="openSavedPostsPanel()" style="flex:1;padding:10px 16px;background:linear-gradient(135deg,var(--green-primary),var(--green-secondary));color:white;border:none;border-radius:50px;font-weight:700;font-size:13px;cursor:pointer;box-shadow:0 3px 10px rgba(46,107,78,0.3);transition:all .2s;" data-onmouseover="this.style.transform='translateY(-1px)'" data-onmouseout="this.style.transform=''">
           Saved Posts
         </button>
       </div>
@@ -140,8 +141,8 @@
     <div class="status-box">
       <input type="text" id="statusInput" placeholder="What's new with your breeding program?">
       <div class="status-actions">
-        <button class="attach-img-btn" onclick="document.getElementById('postImageInput').click()" title="Attach images (up to 6)"><svg class="bl-icon" xmlns="http://www.w3.org/2000/svg" width="1.1em" height="1.1em" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="vertical-align:-0.15em;"><path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"/><circle cx="12" cy="13" r="4"/></svg></button>
-        <button class="add-btn" onclick="addPost()"><svg class="bl-icon" xmlns="http://www.w3.org/2000/svg" width="1.1em" height="1.1em" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="vertical-align:-0.15em;"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg></button>
+        <button class="attach-img-btn" data-onclick="clickOn('postImageInput')" title="Attach images (up to 6)"><svg class="bl-icon" xmlns="http://www.w3.org/2000/svg" width="1.1em" height="1.1em" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="vertical-align:-0.15em;"><path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"/><circle cx="12" cy="13" r="4"/></svg></button>
+        <button class="add-btn" data-onclick="addPost()"><svg class="bl-icon" xmlns="http://www.w3.org/2000/svg" width="1.1em" height="1.1em" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="vertical-align:-0.15em;"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg></button>
       </div>
       <input type="file" id="postImageInput" accept="image/*" multiple style="display: none;">
       <div id="postImagePreview" class="post-image-preview"></div>
@@ -154,7 +155,7 @@
     <div class="animals-section" id="animalsSection">
       <div class="animals-header">
         <h3>My Breeding Animals</h3>
-        <button class="add-animal-btn" onclick="openAddAnimalModal()">
+        <button class="add-animal-btn" data-onclick="openAddAnimalModal()">
           Add Animal
         </button>
       </div>
@@ -169,10 +170,10 @@
   <!-- Cover Photo Modal -->
   <div class="modal" id="coverModal">
     <div class="modal-content upload-panel-wide">
-      <button class="modal-close" onclick="closeModal('coverModal')" aria-label="Close"><svg class="bl-x" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg></button>
+      <button class="modal-close" data-onclick="closeModal('coverModal')" aria-label="Close"><svg class="bl-x" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg></button>
       <h3>Change Cover Photo</h3>
       <p style="font-size:13px;color:var(--text-muted);margin:-16px 0 14px;">Recommended: 1200×400px (3:1 ratio)</p>
-      <div class="upload-drop-zone" id="coverDropZone" onclick="document.getElementById('coverInput').click()">
+      <div class="upload-drop-zone" id="coverDropZone" data-onclick="clickOn('coverInput')">
         <div id="coverPreviewWrap" class="upload-preview-wrap cover-preview-wrap">
           <div class="upload-placeholder">
             <div style="font-weight:600;color:var(--text-primary);margin-bottom:4px;">Drop image here or click to browse</div>
@@ -180,11 +181,11 @@
           </div>
         </div>
       </div>
-      <input type="file" id="coverInput" accept="image/*" style="display:none;" onchange="openCropModal(this,'cover','16:5')">
+      <input type="file" id="coverInput" accept="image/*" style="display:none;" data-onchange="openCropModal(this,'cover','16:5')">
       <div id="coverCropInfo" class="upload-crop-info" style="display:none;">Image will be cropped to 16:5 banner ratio</div>
       <div class="modal-buttons">
-        <button class="save-btn" onclick="saveCover()">Save Cover</button>
-        <button class="cancel-btn" onclick="closeModal('coverModal')">Cancel</button>
+        <button class="save-btn" data-onclick="saveCover()">Save Cover</button>
+        <button class="cancel-btn" data-onclick="closeModal('coverModal')">Cancel</button>
       </div>
     </div>
   </div>
@@ -192,10 +193,10 @@
   <!-- Profile Photo Modal -->
   <div class="modal" id="profileModal">
     <div class="modal-content">
-      <button class="modal-close" onclick="closeModal('profileModal')" aria-label="Close"><svg class="bl-x" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg></button>
+      <button class="modal-close" data-onclick="closeModal('profileModal')" aria-label="Close"><svg class="bl-x" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg></button>
       <h3>Change Profile Photo</h3>
       <p style="font-size:13px;color:var(--text-muted);margin:-16px 0 14px;">Recommended: square image (1:1 ratio)</p>
-      <div class="upload-drop-zone" id="profileDropZone" onclick="document.getElementById('profileInput').click()">
+      <div class="upload-drop-zone" id="profileDropZone" data-onclick="clickOn('profileInput')">
         <div id="profilePreviewWrap" class="upload-preview-wrap profile-preview-wrap">
           <div class="upload-placeholder">
             <div style="font-weight:600;color:var(--text-primary);margin-bottom:4px;">Drop image here or click to browse</div>
@@ -203,11 +204,11 @@
           </div>
         </div>
       </div>
-      <input type="file" id="profileInput" accept="image/*" style="display:none;" onchange="openCropModal(this,'profile','1:1')">
+      <input type="file" id="profileInput" accept="image/*" style="display:none;" data-onchange="openCropModal(this,'profile','1:1')">
       <div id="profileCropInfo" class="upload-crop-info" style="display:none;">Image will be cropped to 1:1 square</div>
       <div class="modal-buttons">
-        <button class="save-btn" onclick="saveProfile()">Save Photo</button>
-        <button class="cancel-btn" onclick="closeModal('profileModal')">Cancel</button>
+        <button class="save-btn" data-onclick="saveProfile()">Save Photo</button>
+        <button class="cancel-btn" data-onclick="closeModal('profileModal')">Cancel</button>
       </div>
     </div>
   </div>
@@ -215,12 +216,12 @@
   <!-- Edit Name Modal -->
   <div class="modal" id="nameModal">
     <div class="modal-content">
-      <button class="modal-close" onclick="closeModal('nameModal')" aria-label="Close"><svg class="bl-x" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg></button>
+      <button class="modal-close" data-onclick="closeModal('nameModal')" aria-label="Close"><svg class="bl-x" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg></button>
       <h3>Edit Profile Name</h3>
       <input type="text" id="nameInput" placeholder="Enter your name">
       <div class="modal-buttons">
-        <button class="save-btn" onclick="saveName()">Save Name</button>
-        <button class="cancel-btn" onclick="closeModal('nameModal')">Cancel</button>
+        <button class="save-btn" data-onclick="saveName()">Save Name</button>
+        <button class="cancel-btn" data-onclick="closeModal('nameModal')">Cancel</button>
       </div>
     </div>
   </div>
@@ -228,13 +229,13 @@
   <!-- Edit Bio Modal -->
   <div class="modal" id="bioModal">
     <div class="modal-content">
-      <button class="modal-close" onclick="closeModal('bioModal')" aria-label="Close"><svg class="bl-x" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg></button>
+      <button class="modal-close" data-onclick="closeModal('bioModal')" aria-label="Close"><svg class="bl-x" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg></button>
       <h3>Edit Bio</h3>
-      <textarea id="bioInput" rows="6" maxlength="300" placeholder="Tell us about yourself..." style="width:100%; resize: vertical;" oninput="document.getElementById('bioCount').textContent=this.value.length"></textarea>
+      <textarea id="bioInput" rows="6" maxlength="300" placeholder="Tell us about yourself..." style="width:100%; resize: vertical;" data-oninput="countInto(this,'bioCount')"></textarea>
       <div style="text-align:right;font-size:12px;color:var(--text-muted);margin-top:4px;"><span id="bioCount">0</span>/300</div>
       <div class="modal-buttons">
-        <button class="save-btn" onclick="saveBio()">Save Bio</button>
-        <button class="cancel-btn" onclick="closeModal('bioModal')">Cancel</button>
+        <button class="save-btn" data-onclick="saveBio()">Save Bio</button>
+        <button class="cancel-btn" data-onclick="closeModal('bioModal')">Cancel</button>
       </div>
     </div>
   </div>
@@ -242,12 +243,12 @@
   <!-- Add Tag Modal -->
   <div class="modal" id="tagModal">
     <div class="modal-content">
-      <button class="modal-close" onclick="closeModal('tagModal')" aria-label="Close"><svg class="bl-x" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg></button>
+      <button class="modal-close" data-onclick="closeModal('tagModal')" aria-label="Close"><svg class="bl-x" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg></button>
       <h3>Add New Tag</h3>
       <input type="text" id="tagInput" placeholder="Enter tag name (e.g., Golden Retriever)">
       <div class="modal-buttons">
-        <button class="save-btn" onclick="saveTag()">Add Tag</button>
-        <button class="cancel-btn" onclick="closeModal('tagModal')">Cancel</button>
+        <button class="save-btn" data-onclick="saveTag()">Add Tag</button>
+        <button class="cancel-btn" data-onclick="closeModal('tagModal')">Cancel</button>
       </div>
     </div>
   </div>
@@ -255,11 +256,11 @@
   <!-- Add Animal Modal -->
   <div class="modal" id="animalModal">
     <div class="modal-content" style="max-width: 550px;">
-      <button class="modal-close" onclick="closeModal('animalModal')" aria-label="Close"><svg class="bl-x" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg></button>
+      <button class="modal-close" data-onclick="closeModal('animalModal')" aria-label="Close"><svg class="bl-x" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg></button>
       <h3>Add New Animal</h3>
       
       <!-- Animal Photo -->
-      <div class="upload-drop-zone animal-upload-zone" id="animalDropZone" onclick="document.getElementById('animalInput').click()">
+      <div class="upload-drop-zone animal-upload-zone" id="animalDropZone" data-onclick="clickOn('animalInput')">
         <div id="animalPreviewWrap" class="upload-preview-wrap animal-preview-wrap">
           <div id="animalPreview" class="animal-preview-inner">
             <div class="upload-placeholder">
@@ -269,13 +270,13 @@
           </div>
         </div>
       </div>
-      <input type="file" id="animalInput" accept="image/*" style="display:none;" onchange="openCropModal(this,'animal','4:3')">
+      <input type="file" id="animalInput" accept="image/*" style="display:none;" data-onchange="openCropModal(this,'animal','4:3')">
       <div id="animalCropInfo" class="upload-crop-info" style="display:none;">Image will be cropped to 4:3 ratio</div>
       
       <!-- Basic Info -->
       <input type="text" id="animalName" placeholder="Animal Name *">
       
-      <select id="animalCategory" onchange="updateAnimalTypeOptions()" style="width:100%;padding:12px 14px;border:1.5px solid var(--border-light);border-radius:12px;font-size:14px;outline:none;background:white;color:var(--text-primary);margin-bottom:8px;">
+      <select id="animalCategory" data-onchange="updateAnimalTypeOptions()" style="width:100%;padding:12px 14px;border:1.5px solid var(--border-light);border-radius:12px;font-size:14px;outline:none;background:white;color:var(--text-primary);margin-bottom:8px;">
         <option value="">Select Category (optional)</option>
         <option value="Pet">Pet</option>
       </select>
@@ -342,15 +343,15 @@
       <!-- Documents Upload -->
       <div class="document-upload">
         <label>Health Documents & Certificates</label>
-        <div class="document-preview" id="animalDocumentsPreview" onclick="document.getElementById('animalDocuments').click()">
+        <div class="document-preview" id="animalDocumentsPreview" data-onclick="clickOn('animalDocuments')">
           <span>Click to upload documents (PDF, Images)</span>
         </div>
-        <input type="file" id="animalDocuments" accept="image/*,application/pdf" multiple style="display: none;" onchange="previewAnimalDocuments(this, 'animalDocumentsPreview')">
+        <input type="file" id="animalDocuments" accept="image/*,application/pdf" multiple style="display: none;" data-onchange="previewAnimalDocuments(this, 'animalDocumentsPreview')">
       </div>
       
       <div class="modal-buttons">
-        <button class="save-btn" onclick="saveAnimal()">Save Animal</button>
-        <button class="cancel-btn" onclick="closeModal('animalModal')">Cancel</button>
+        <button class="save-btn" data-onclick="saveAnimal()">Save Animal</button>
+        <button class="cancel-btn" data-onclick="closeModal('animalModal')">Cancel</button>
       </div>
     </div>
   </div>
@@ -358,12 +359,12 @@
   <!-- Edit Animal Modal -->
   <div class="modal" id="animalDetailModal">
     <div class="modal-content" style="max-width: 600px;">
-      <button class="modal-close" onclick="closeModal('animalDetailModal')" aria-label="Close"><svg class="bl-x" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg></button>
+      <button class="modal-close" data-onclick="closeModal('animalDetailModal')" aria-label="Close"><svg class="bl-x" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg></button>
       <h3 id="animalDetailTitle">Animal Details</h3>
       <div id="animalDetailContent"></div>
       <div class="modal-buttons">
-        <button class="save-btn" onclick="saveAnimalDetails()">Save Changes</button>
-        <button class="cancel-btn" onclick="closeModal('animalDetailModal')">Cancel</button>
+        <button class="save-btn" data-onclick="saveAnimalDetails()">Save Changes</button>
+        <button class="cancel-btn" data-onclick="closeModal('animalDetailModal')">Cancel</button>
       </div>
     </div>
   </div>
@@ -371,15 +372,15 @@
   <!-- Edit Contact Modal -->
   <div class="modal" id="contactModal">
     <div class="modal-content">
-      <button class="modal-close" onclick="closeModal('contactModal')" aria-label="Close"><svg class="bl-x" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg></button>
+      <button class="modal-close" data-onclick="closeModal('contactModal')" aria-label="Close"><svg class="bl-x" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg></button>
       <h3>Edit Contact Information</h3>
       <input type="email" id="contactEmailInput" placeholder="Email">
       <input type="tel" id="contactPhoneInput" placeholder="Phone">
       <input type="text" id="contactLocationInput" placeholder="City / Area (e.g. Libertad, Butuan)" title="Shown on your animal cards and in search">
       <input type="text" id="contactAddressInput" placeholder="Street address (optional)" title="Shown only in your contact info" maxlength="150">
       <div class="modal-buttons">
-        <button class="save-btn" onclick="saveContact()">Save</button>
-        <button class="cancel-btn" onclick="closeModal('contactModal')">Cancel</button>
+        <button class="save-btn" data-onclick="saveContact()">Save</button>
+        <button class="cancel-btn" data-onclick="closeModal('contactModal')">Cancel</button>
       </div>
     </div>
   </div>
@@ -387,11 +388,11 @@
   <!-- Post Menu Modal -->
   <div class="modal" id="postMenuModal">
     <div class="modal-content" style="max-width: 300px;">
-      <button class="modal-close" onclick="closeModal('postMenuModal')" aria-label="Close"><svg class="bl-x" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg></button>
+      <button class="modal-close" data-onclick="closeModal('postMenuModal')" aria-label="Close"><svg class="bl-x" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg></button>
       <h3>Post Options</h3>
       <div style="display: flex; flex-direction: column; gap: 12px;">
-        <button class="btn btn-secondary" onclick="editCurrentPost()">Edit Post</button>
-        <button class="btn btn-secondary" onclick="deleteCurrentPost()">Delete Post</button>
+        <button class="btn btn-secondary" data-onclick="editCurrentPost()">Edit Post</button>
+        <button class="btn btn-secondary" data-onclick="deleteCurrentPost()">Delete Post</button>
       </div>
     </div>
   </div>
@@ -399,12 +400,12 @@
   <!-- Edit Post Modal -->
   <div class="modal" id="editPostModal">
     <div class="modal-content">
-      <button class="modal-close" onclick="closeModal('editPostModal')" aria-label="Close"><svg class="bl-x" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg></button>
+      <button class="modal-close" data-onclick="closeModal('editPostModal')" aria-label="Close"><svg class="bl-x" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg></button>
       <h3>Edit Post</h3>
       <textarea id="editPostText" rows="4" placeholder="What's on your mind?" style="width:100%; margin-bottom: 16px; resize: vertical;"></textarea>
       <div class="modal-buttons">
-        <button class="save-btn" onclick="savePostEdit()">Save</button>
-        <button class="cancel-btn" onclick="closeModal('editPostModal')">Cancel</button>
+        <button class="save-btn" data-onclick="savePostEdit()">Save</button>
+        <button class="cancel-btn" data-onclick="closeModal('editPostModal')">Cancel</button>
       </div>
     </div>
   </div>
@@ -412,12 +413,12 @@
   <!-- Edit Comment Modal -->
   <div class="modal" id="commentEditModal">
     <div class="modal-content">
-      <button class="modal-close" onclick="closeModal('commentEditModal')" aria-label="Close"><svg class="bl-x" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg></button>
+      <button class="modal-close" data-onclick="closeModal('commentEditModal')" aria-label="Close"><svg class="bl-x" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg></button>
       <h3>Edit Comment</h3>
       <textarea id="editCommentText" rows="3" placeholder="Edit your comment..." style="width:100%; margin-bottom: 16px; resize: vertical;"></textarea>
       <div class="modal-buttons">
-        <button class="save-btn" onclick="saveCommentEdit()">Save</button>
-        <button class="cancel-btn" onclick="closeModal('commentEditModal')">Cancel</button>
+        <button class="save-btn" data-onclick="saveCommentEdit()">Save</button>
+        <button class="cancel-btn" data-onclick="closeModal('commentEditModal')">Cancel</button>
       </div>
     </div>
   </div>
@@ -425,7 +426,7 @@
   <!-- Lightbox Modal -->
   <div class="modal" id="lightboxModal">
     <div class="modal-content lightbox-content">
-      <button class="modal-close" onclick="closeModal('lightboxModal')" aria-label="Close"><svg class="bl-x" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg></button>
+      <button class="modal-close" data-onclick="closeModal('lightboxModal')" aria-label="Close"><svg class="bl-x" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg></button>
       <img id="lightboxImg" src="" alt="Full size">
     </div>
   </div>
@@ -433,7 +434,7 @@
   <!-- View Animal Modal -->
   <div class="modal" id="viewAnimalModal">
     <div class="modal-content" style="max-width:560px;">
-      <button class="modal-close" onclick="closeModal('viewAnimalModal')" aria-label="Close"><svg class="bl-x" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg></button>
+      <button class="modal-close" data-onclick="closeModal('viewAnimalModal')" aria-label="Close"><svg class="bl-x" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg></button>
       <h3>Animal Profile</h3>
       <div id="viewAnimalContent"></div>
     </div>
@@ -445,11 +446,11 @@
 <!-- Scripts - Load in THIS EXACT ORDER -->
   <!-- Saved Posts Panel -->
   <div id="savedPostsPanel" style="display:none;position:fixed;inset:0;z-index:3500;background:rgba(0,0,0,0.55);backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px);padding:env(safe-area-inset-top,12px) 10px 60px;box-sizing:border-box;overflow-y:auto;">
-    <div onclick="closeSavedPostsPanel()" style="position:fixed;inset:0;z-index:0;"></div>
+    <div data-onclick="closeSavedPostsPanel()" style="position:fixed;inset:0;z-index:0;"></div>
     <div style="max-width:500px;width:100%;background:#fff;border-radius:22px;position:relative;margin:20px auto;box-shadow:0 20px 60px rgba(0,0,0,0.3);z-index:1;overflow:hidden;">
       <div style="display:flex;align-items:center;justify-content:space-between;padding:18px 20px 12px;border-bottom:1px solid var(--border-light);">
         <h3 style="margin:0;font-size:17px;font-weight:800;color:var(--text-primary);">Saved Posts</h3>
-        <button onclick="closeSavedPostsPanel()" style="background:#f3f4f6;border:none;width:34px;height:34px;border-radius:50%;font-size:18px;cursor:pointer;color:var(--text-muted);display:flex;align-items:center;justify-content:center;line-height:1;" aria-label="Close"><svg class="bl-x" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg></button>
+        <button data-onclick="closeSavedPostsPanel()" style="background:#f3f4f6;border:none;width:34px;height:34px;border-radius:50%;font-size:18px;cursor:pointer;color:var(--text-muted);display:flex;align-items:center;justify-content:center;line-height:1;" aria-label="Close"><svg class="bl-x" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg></button>
       </div>
       <div id="savedPostsList" style="padding:16px;max-height:70vh;overflow-y:auto;-webkit-overflow-scrolling:touch;">
         <div style="text-align:center;padding:40px 0;color:var(--text-muted);">
@@ -462,7 +463,7 @@
   <!-- Post Detail Modal (Facebook-style) -->
   <div id="postDetailModal" style="display:none;position:fixed;inset:0;z-index:4000;background:rgba(0,0,0,0.75);backdrop-filter:blur(8px);align-items:center;justify-content:center;padding:0;">
     <div id="postDetailInner" style="display:flex;flex-direction:row;width:96vw;max-width:960px;max-height:94vh;background:var(--surface-white);border-radius:20px;overflow:hidden;position:relative;box-shadow:0 30px 80px rgba(0,0,0,0.4);">
-      <button onclick="closePostDetail()" style="position:absolute;top:10px;right:10px;z-index:10;background:rgba(0,0,0,0.55);border:none;color:white;width:34px;height:34px;border-radius:50%;font-size:20px;cursor:pointer;display:flex;align-items:center;justify-content:center;line-height:1;" aria-label="Close"><svg class="bl-x" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg></button>
+      <button data-onclick="closePostDetail()" style="position:absolute;top:10px;right:10px;z-index:10;background:rgba(0,0,0,0.55);border:none;color:white;width:34px;height:34px;border-radius:50%;font-size:20px;cursor:pointer;display:flex;align-items:center;justify-content:center;line-height:1;" aria-label="Close"><svg class="bl-x" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg></button>
       <!-- Left: media -->
       <div id="postDetailMedia" style="flex:1;min-width:0;background:#000;display:flex;align-items:center;justify-content:center;position:relative;max-height:94vh;"></div>
       <!-- Right: info + comments -->
@@ -496,10 +497,10 @@
 <!-- Owner Profile Panel (shared with swipe page) -->
 <div id="ownerProfileModal"
      style="display:none;position:fixed;inset:0;z-index:4000;background:rgba(0,0,0,0.65);backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px);align-items:center;justify-content:center;padding:env(safe-area-inset-top,12px) 10px env(safe-area-inset-bottom,12px);box-sizing:border-box;">
-  <div onclick="closeBreederProfile()" style="position:absolute;inset:0;z-index:0;"></div>
+  <div data-onclick="closeBreederProfile()" style="position:absolute;inset:0;z-index:0;"></div>
   <div style="max-width:620px;width:100%;max-height:calc(100vh - 40px);max-height:calc(100dvh - 40px);border-radius:22px;position:relative;margin:0 auto;box-shadow:0 20px 60px rgba(0,0,0,0.35);z-index:1;display:flex;flex-direction:column;">
     <!-- Close button — now rendered inside the card by _bpDraw(); kept hidden for legacy JS refs -->
-    <button onclick="closeBreederProfile()"
+    <button data-onclick="closeBreederProfile()"
       id="breederProfileCloseBtn"
       style="display:none;position:absolute;top:-9999px;pointer-events:none;visibility:hidden;" aria-label="Close"><svg class="bl-x" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg></button>
     <!-- Scrollable body -->
@@ -511,18 +512,18 @@
 
 <!-- Followers / Following Panel -->
 <div id="followPanelOverlay" style="display:none;position:fixed;inset:0;z-index:3500;background:rgba(0,0,0,0.55);backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px);align-items:center;justify-content:center;padding:12px;">
-  <div onclick="closeFollowPanel()" style="position:absolute;inset:0;z-index:0;"></div>
+  <div data-onclick="closeFollowPanel()" style="position:absolute;inset:0;z-index:0;"></div>
   <div style="max-width:420px;width:100%;max-height:82vh;background:#fff;border-radius:22px;position:relative;z-index:1;box-shadow:0 20px 60px rgba(0,0,0,0.3);display:flex;flex-direction:column;overflow:hidden;">
     <!-- Close button — top-right corner, always accessible -->
-    <button onclick="closeFollowPanel()" style="position:absolute;top:12px;right:12px;z-index:10;background:#f3f4f6;border:none;width:34px;height:34px;border-radius:50%;font-size:18px;cursor:pointer;color:#6b7280;display:flex;align-items:center;justify-content:center;flex-shrink:0;transition:background .2s;box-shadow:0 1px 4px rgba(0,0,0,0.1);" onmouseover="this.style.background='#fee2e2';this.style.color='#ef4444';" onmouseout="this.style.background='#f3f4f6';this.style.color='#6b7280';" aria-label="Close"><svg class="bl-x" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg></button>
+    <button data-onclick="closeFollowPanel()" style="position:absolute;top:12px;right:12px;z-index:10;background:#f3f4f6;border:none;width:34px;height:34px;border-radius:50%;font-size:18px;cursor:pointer;color:#6b7280;display:flex;align-items:center;justify-content:center;flex-shrink:0;transition:background .2s;box-shadow:0 1px 4px rgba(0,0,0,0.1);" data-onmouseover="this.style.background='#fee2e2';this.style.color='#ef4444';" data-onmouseout="this.style.background='#f3f4f6';this.style.color='#6b7280';" aria-label="Close"><svg class="bl-x" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg></button>
     <!-- Header -->
     <div style="padding:16px 18px 12px;border-bottom:1px solid #f3f4f6;flex-shrink:0;">
       <div style="display:flex;gap:4px;background:#f3f4f6;border-radius:12px;padding:4px;padding-right:44px;">
-        <button id="followTabFollowers" onclick="switchFollowTab('followers')"
+        <button id="followTabFollowers" data-onclick="switchFollowTab('followers')"
           style="flex:1;padding:8px 10px;border:none;border-radius:9px;font-size:13px;font-weight:700;cursor:pointer;background:#fff;color:var(--green-primary);box-shadow:0 1px 4px rgba(0,0,0,0.1);transition:all .2s;">
           Followers
         </button>
-        <button id="followTabFollowing" onclick="switchFollowTab('following')"
+        <button id="followTabFollowing" data-onclick="switchFollowTab('following')"
           style="flex:1;padding:8px 10px;border:none;border-radius:9px;font-size:13px;font-weight:600;cursor:pointer;background:transparent;color:#6b7280;transition:all .2s;">
           Following
         </button>
@@ -652,7 +653,7 @@
       <!-- Header -->
       <div style="display:flex;align-items:center;justify-content:space-between;padding:16px 20px;border-bottom:1px solid #333;flex-shrink:0;">
         <h3 style="margin:0;color:#fff;font-size:16px;font-weight:700;">Crop Image</h3>
-        <button id="cropCancelBtn" style="background:#333;border:none;color:#aaa;width:32px;height:32px;border-radius:50%;font-size:18px;cursor:pointer;display:flex;align-items:center;justify-content:center;transition:background .2s;" onmouseover="this.style.background='#555'" onmouseout="this.style.background='#333'" aria-label="Close"><svg class="bl-x" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg></button>
+        <button id="cropCancelBtn" style="background:#333;border:none;color:#aaa;width:32px;height:32px;border-radius:50%;font-size:18px;cursor:pointer;display:flex;align-items:center;justify-content:center;transition:background .2s;" data-onmouseover="this.style.background='#555'" data-onmouseout="this.style.background='#333'" aria-label="Close"><svg class="bl-x" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg></button>
       </div>
       <!-- Canvas area -->
       <div style="flex:1;overflow:hidden;display:flex;align-items:center;justify-content:center;padding:16px;min-height:0;position:relative;background:#111;">
@@ -692,8 +693,8 @@
       </div>
       <!-- Footer -->
       <div style="display:flex;gap:10px;padding:14px 20px;border-top:1px solid #2a2a2a;flex-shrink:0;">
-        <button id="cropSkipBtn" style="flex:1;padding:11px;background:#2a2a2a;color:#aaa;border:none;border-radius:12px;font-size:13px;font-weight:600;cursor:pointer;transition:background .2s;" onmouseover="this.style.background='#333'" onmouseout="this.style.background='#2a2a2a'">Skip Crop</button>
-        <button id="cropApplyBtn" style="flex:2;padding:11px;background:var(--green-primary);color:white;border:none;border-radius:12px;font-size:13px;font-weight:700;cursor:pointer;transition:opacity .2s;" onmouseover="this.style.opacity='.85'" onmouseout="this.style.opacity='1'">Apply Crop</button>
+        <button id="cropSkipBtn" style="flex:1;padding:11px;background:#2a2a2a;color:#aaa;border:none;border-radius:12px;font-size:13px;font-weight:600;cursor:pointer;transition:background .2s;" data-onmouseover="this.style.background='#333'" data-onmouseout="this.style.background='#2a2a2a'">Skip Crop</button>
+        <button id="cropApplyBtn" style="flex:2;padding:11px;background:var(--green-primary);color:white;border:none;border-radius:12px;font-size:13px;font-weight:700;cursor:pointer;transition:opacity .2s;" data-onmouseover="this.style.opacity='.85'" data-onmouseout="this.style.opacity='1'">Apply Crop</button>
       </div>
     </div>
   </div>

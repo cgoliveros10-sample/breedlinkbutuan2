@@ -6,7 +6,7 @@
 //     variables in Netlify / Vercel / Cloudflare Pages:
 //
 //       SUPABASE_URL      → https://<your-project>.supabase.co
-//       SUPABASE_ANON_KEY → your project's anon/public JWT
+//       SUPABASE_ANON_KEY → your project's publishable key (sb_publishable_...)
 //
 //     Netlify:  Site settings → Environment variables
 //     Vercel:   Project settings → Environment variables
@@ -142,6 +142,15 @@ console.log('Config loaded');
         }
     }
 
+    // Keeps the login from any auth reply that contains one.
+    function saveLogin(data) {
+        if (data.access_token) sessionStorage.setItem('breedlink_token', data.access_token);
+        if (data.refresh_token) {
+            sessionStorage.setItem('breedlink_refresh_token', data.refresh_token);
+            localStorage.setItem('breedlink_refresh_token', data.refresh_token);
+        }
+    }
+
     // ── Prevent concurrent refresh races ─────────────────────────────────
     let _refreshPromise = null;
 
@@ -165,14 +174,7 @@ console.log('Config loaded');
                     return false;
                 }
                 const data = await response.json();
-                if (data.access_token) {
-                    sessionStorage.setItem('breedlink_token', data.access_token);
-                    console.log('Token refreshed successfully');
-                }
-                if (data.refresh_token) {
-                    sessionStorage.setItem('breedlink_refresh_token', data.refresh_token);
-                    localStorage.setItem('breedlink_refresh_token', data.refresh_token);
-                }
+                saveLogin(data);
                 return !!data.access_token;
             } catch (e) {
                 console.warn('Token refresh network error:', e);
@@ -232,255 +234,74 @@ console.log('Config loaded');
         return response;
     }
 
-    // ── URL builder ──────────────────────────────────────────────────────
-    function buildUrl(table, columns, filters, orFilter, notFilters, orderCol, orderAsc, limitN) {
-        // Strip whitespace only — PostgREST parses nested selects like profiles:user_id(name,photo)
-        // natively; encodeURIComponent would mangle colons, parens, and spaces in column specs.
-        let url = `${SUPABASE_URL}/rest/v1/${table}?select=${columns.replace(/\s+/g, '')}`;
-        for (const [col, val] of filters) {
-            url += `&${encodeURIComponent(col)}=eq.${encodeURIComponent(val)}`;
-        }
-        if (orFilter) {
-            url += `&or=(${orFilter})`;
-        }
-        for (const [col, op, val] of notFilters) {
-            url += `&${encodeURIComponent(col)}=${op}.${val}`;
-        }
-        if (orderCol) url += `&order=${encodeURIComponent(orderCol)}.${orderAsc ? 'asc' : 'desc'}`;
-        if (limitN !== null) url += `&limit=${limitN}`;
-        return url;
+    // ── Query builder ────────────────────────────────────────────────────
+    // One builder for select, insert, update and delete. Each step returns a new
+    // query, so a saved query can be reused safely. Nothing is sent until the
+    // query is awaited, and the result is always { data, error }.
+    const enc = encodeURIComponent;
+
+    function queryUrl(q) {
+        // Only spaces are stripped from the columns: PostgREST reads nested selects
+        // like profiles:user_id(name,photo) as they are.
+        const parts = q.columns === null ? [] : [`select=${q.columns.replace(/\s+/g, '')}`];
+        parts.push(...q.filters);
+        if (q.or) parts.push(`or=(${q.or})`);
+        if (q.order) parts.push(`order=${enc(q.order.col)}.${q.order.ascending ? 'asc' : 'desc'}`);
+        if (q.limit !== null) parts.push(`limit=${q.limit}`);
+        return `${SUPABASE_URL}/rest/v1/${q.table}` + (parts.length ? '?' + parts.join('&') : '');
     }
 
-    // ── Select chain ─────────────────────────────────────────────────────
-    function makeSelectChainWithExtra(table, columns, filters, orFilter, notFilters, orderCol, orderAsc, limitN, isSingle, extraFilters) {
-        // Same as makeSelectChain but appends raw pre-encoded filter strings
-        const chain = makeSelectChain(table, columns, filters, orFilter, notFilters, orderCol, orderAsc, limitN, isSingle);
-        const origThen = chain.then.bind(chain);
-        chain.then = function(resolve) {
-            // Patch: re-build url with extra filters
-            const origBuild = buildUrl;
-            const url = buildUrl(table, columns, filters, orFilter, notFilters, orderCol, orderAsc, limitN) + (extraFilters.length ? '&' + extraFilters.join('&') : '');
+    async function sendQuery(q) {
+        try {
             const headers = {};
-            if (isSingle) headers['Accept'] = 'application/vnd.pgrst.object+json';
-            return authedFetch(url, { headers })
-                .then(response => {
-                    if (response.status === 406 || (isSingle && response.status === 404)) {
-                        return { data: null, error: { code: 'PGRST116', message: 'Not found' } };
-                    }
-                    return response.json().then(data => ({
-                        data: response.ok ? data : null,
-                        error: response.ok ? null : data
-                    }));
-                })
-                .then(resolve)
-                .catch(err => resolve({ data: null, error: err }));
-        };
-        // Add chainable methods that pass extra filters through
-        chain.order = function(col, { ascending = true } = {}) {
-            return makeSelectChainWithExtra(table, columns, filters, orFilter, notFilters, col, ascending, limitN, isSingle, extraFilters);
-        };
-        chain.limit = function(n) {
-            return makeSelectChainWithExtra(table, columns, filters, orFilter, notFilters, orderCol, orderAsc, n, isSingle, extraFilters);
-        };
-        chain.eq = function(col, val) {
-            return makeSelectChainWithExtra(table, columns, [...filters, [col, val]], orFilter, notFilters, orderCol, orderAsc, limitN, isSingle, extraFilters);
-        };
-        chain.neq = function(col, val) {
-            return makeSelectChainWithExtra(table, columns, filters, orFilter, [...notFilters, [col, 'neq', encodeURIComponent(val)]], orderCol, orderAsc, limitN, isSingle, extraFilters);
-        };
-        chain.filter = function(col, op, val) {
-            const encoded = `${encodeURIComponent(col)}=${op}.${encodeURIComponent(val)}`;
-            return makeSelectChainWithExtra(table, columns, filters, orFilter, notFilters, orderCol, orderAsc, limitN, isSingle, [...extraFilters, encoded]);
-        };
-        chain.in = function(col, vals) {
-            const newFilter = `${encodeURIComponent(col)}=in.(${vals.map(v => encodeURIComponent(v)).join(',')})`;
-            return makeSelectChainWithExtra(table, columns, filters, orFilter, notFilters, orderCol, orderAsc, limitN, isSingle, [...extraFilters, newFilter]);
-        };
-        chain.single = function() {
-            return makeSelectChainWithExtra(table, columns, filters, orFilter, notFilters, orderCol, orderAsc, limitN, true, extraFilters);
-        };
-        chain.maybeSingle = function() {
-            // Like single() but returns { data: null, error: null } on no row found
-            const inner = makeSelectChainWithExtra(table, columns, filters, orFilter, notFilters, orderCol, orderAsc, 1, false, extraFilters);
-            const origThen = inner.then.bind(inner);
-            inner.then = function(resolve) {
-                return origThen(function(result) {
-                    if (result.data && Array.isArray(result.data)) {
-                        return resolve({ data: result.data[0] || null, error: null });
-                    }
-                    return resolve({ data: result.data || null, error: null });
-                });
-            };
-            return inner;
-        };
-        return chain;
+            if (q.single) headers['Accept'] = 'application/vnd.pgrst.object+json';
+            if (q.body !== undefined) headers['Content-Type'] = 'application/json';
+            if (q.prefer) headers['Prefer'] = q.prefer;
+
+            const options = { headers };
+            if (q.method !== 'GET') options.method = q.method;
+            if (q.body !== undefined) options.body = JSON.stringify(q.body);
+
+            const response = await authedFetch(queryUrl(q), options);
+            if (q.single && (response.status === 406 || response.status === 404)) {
+                return { data: null, error: { code: 'PGRST116', message: 'Not found' } };
+            }
+            const body = await response.json().catch(() => null);   // empty on 201 and 204
+            if (!response.ok) return { data: null, error: body || { message: 'Request failed (' + response.status + ')' } };
+            if (q.maybeSingle) return { data: (Array.isArray(body) ? body[0] : body) || null, error: null };
+            if (q.method === 'POST' && !q.single && body !== null && !Array.isArray(body)) return { data: [body], error: null };
+            return { data: body, error: null };
+        } catch (error) {
+            return { data: null, error };
+        }
     }
 
-    function makeSelectChain(table, columns, filters, orFilter, notFilters, orderCol, orderAsc, limitN, isSingle) {
-        const chain = {
-            eq(col, val) {
-                return makeSelectChain(table, columns, [...filters, [col, val]], orFilter, notFilters, orderCol, orderAsc, limitN, isSingle);
-            },
-            neq(col, val) {
-                // neq: not equal — adds as a notFilter with 'neq' operator
-                return makeSelectChain(table, columns, filters, orFilter, [...notFilters, [col, 'neq', encodeURIComponent(val)]], orderCol, orderAsc, limitN, isSingle);
-            },
-            in(col, vals) {
-                // in: value must be in the given array
-                const inFilter = `${encodeURIComponent(col)}=in.(${vals.map(v => encodeURIComponent(v)).join(',')})`;
-                return makeSelectChainWithExtra(table, columns, filters, orFilter, notFilters, orderCol, orderAsc, limitN, isSingle, [inFilter]);
-            },
-            or(filter) {
-                return makeSelectChain(table, columns, filters, filter, notFilters, orderCol, orderAsc, limitN, isSingle);
-            },
-            filter(col, op, val) {
-                // Supports PostgREST operators like 'eq', 'neq', 'cs', etc.
-                // Also supports JSONB path filters like 'contact->>email'
-                const encoded = `${encodeURIComponent(col)}=${op}.${encodeURIComponent(val)}`;
-                return makeSelectChainWithExtra(table, columns, filters, orFilter, notFilters, orderCol, orderAsc, limitN, isSingle, [encoded]);
-            },
-            not(col, op, val) {
-                return makeSelectChain(table, columns, filters, orFilter, [...notFilters, [col, op, val]], orderCol, orderAsc, limitN, isSingle);
-            },
-            order(col, { ascending = true } = {}) {
-                return makeSelectChain(table, columns, filters, orFilter, notFilters, col, ascending, limitN, isSingle);
-            },
-            limit(n) {
-                return makeSelectChain(table, columns, filters, orFilter, notFilters, orderCol, orderAsc, n, isSingle);
-            },
-            single() {
-                return makeSelectChain(table, columns, filters, orFilter, notFilters, orderCol, orderAsc, limitN, true);
-            },
-            maybeSingle() {
-                // Like single() but returns { data: null, error: null } when no row found (instead of error)
-                const chain = makeSelectChain(table, columns, filters, orFilter, notFilters, orderCol, orderAsc, 1, false);
-                const origThen = chain.then.bind(chain);
-                chain.then = function(resolve) {
-                    return origThen(function(result) {
-                        if (result.data && Array.isArray(result.data)) {
-                            return resolve({ data: result.data[0] || null, error: null });
-                        }
-                        return resolve({ data: result.data || null, error: null });
-                    });
-                };
-                return chain;
-            },
-            then(resolve) {
-                const url = buildUrl(table, columns, filters, orFilter, notFilters, orderCol, orderAsc, limitN);
-                const headers = {};
-                if (isSingle) headers['Accept'] = 'application/vnd.pgrst.object+json';
-                return authedFetch(url, { headers })
-                    .then(response => {
-                        if (response.status === 406 || (isSingle && response.status === 404)) {
-                            return { data: null, error: { code: 'PGRST116', message: 'Not found' } };
-                        }
-                        return response.json().then(data => ({
-                            data: response.ok ? data : null,
-                            error: response.ok ? null : data
-                        }));
-                    })
-                    .then(resolve)
-                    .catch(err => resolve({ data: null, error: err }));
-            }
+    function makeQuery(q) {
+        const change = part => makeQuery(Object.assign({}, q, part));
+        const where  = text => change({ filters: [...q.filters, text] });
+        return {
+            // Filters
+            eq:     (col, val)     => where(`${enc(col)}=eq.${enc(val)}`),
+            neq:    (col, val)     => where(`${enc(col)}=neq.${enc(val)}`),
+            in:     (col, vals)    => where(`${enc(col)}=in.(${vals.map(enc).join(',')})`),
+            filter: (col, op, val) => where(`${enc(col)}=${op}.${enc(val)}`),       // also JSON paths: contact->>email
+            not:    (col, op, val) => where(`${enc(col)}=not.${op}.${enc(val)}`),
+            or:     filter         => change({ or: filter }),
+            // Shape of the result
+            order:  (col, { ascending = true } = {}) => change({ order: { col, ascending } }),
+            limit:       n  => change({ limit: n }),
+            single:      () => change({ single: true }),                            // error when there is no row
+            maybeSingle: () => change({ maybeSingle: true, limit: 1 }),             // null when there is no row
+            select:      () => change({ prefer: 'return=representation' }),         // after insert: return the new rows
+            then: (resolve, reject) => sendQuery(q).then(resolve, reject),
         };
-        return chain;
     }
 
-    // ── Delete chain ─────────────────────────────────────────────────────
-    function makeDeleteChain(table, filters, neqFilters) {
-        neqFilters = neqFilters || [];
-        const chain = {
-            eq(col, val) {
-                return makeDeleteChain(table, [...filters, [col, val]], neqFilters);
-            },
-            neq(col, val) {
-                return makeDeleteChain(table, filters, [...neqFilters, [col, val]]);
-            },
-            then(resolve) {
-                let url = `${SUPABASE_URL}/rest/v1/${table}?`;
-                const parts = filters.map(([c, v]) => `${encodeURIComponent(c)}=eq.${encodeURIComponent(v)}`);
-                const neqParts = neqFilters.map(([c, v]) => `${encodeURIComponent(c)}=neq.${encodeURIComponent(v)}`);
-                url += [...parts, ...neqParts].join('&');
-                return authedFetch(url, { method: 'DELETE' })
-                    .then(() => resolve({ data: null, error: null }))
-                    .catch(err => resolve({ data: null, error: err }));
-            }
-        };
-        return chain;
-    }
-
-    // ── Update chain ─────────────────────────────────────────────────────
-    function makeUpdateChain(table, data, filters) {
-        const chain = {
-            eq(col, val) {
-                return makeUpdateChain(table, data, [...filters, [col, val]]);
-            },
-            then(resolve) {
-                let url = `${SUPABASE_URL}/rest/v1/${table}?`;
-                url += filters.map(([c, v]) => `${encodeURIComponent(c)}=eq.${encodeURIComponent(v)}`).join('&');
-                return authedFetch(url, {
-                    method: 'PATCH',
-                    headers: {
-                        'Content-Type': 'application/json',
-                        'Prefer': 'return=representation'
-                    },
-                    body: JSON.stringify(data)
-                })
-                .then(response => {
-                    if (response.status === 204) return { data: null, error: null };
-                    return response.json().then(result => ({
-                        data: response.ok ? result : null,
-                        error: response.ok ? null : result
-                    }));
-                })
-                .then(resolve)
-                .catch(err => resolve({ data: null, error: err }));
-            }
-        };
-        return chain;
-    }
-
-    // ── Insert chain (supports .select() chaining) ────────────────────────
-    function makeInsertChain(table, data, wantSelect) {
-        const chain = {
-            select() {
-                return makeInsertChain(table, data, true);
-            },
-            then(resolve) {
-                const prefer = wantSelect ? 'return=representation' : 'return=minimal';
-                return authedFetch(`${SUPABASE_URL}/rest/v1/${table}`, {
-                    method: 'POST',
-                    headers: {
-                        'Content-Type': 'application/json',
-                        'Prefer': prefer
-                    },
-                    body: JSON.stringify(data)
-                })
-                .then(async response => {
-                    // 200 or 201 with body (return=representation), 204 = no body (return=minimal)
-                    if (response.status === 204) {
-                        return { data: null, error: null };
-                    }
-                    if (response.ok) {
-                        try {
-                            const result = await response.json();
-                            return { data: Array.isArray(result) ? result : [result], error: null };
-                        } catch(e) {
-                            return { data: null, error: null };
-                        }
-                    }
-                    try {
-                        const result = await response.json();
-                        return { data: null, error: result };
-                    } catch(e) {
-                        return { data: null, error: { message: 'Insert failed with status ' + response.status } };
-                    }
-                })
-                .then(resolve)
-                .catch(err => resolve({ data: null, error: err }));
-            }
-        };
-        return chain;
+    function startQuery(table, part) {
+        return makeQuery(Object.assign({
+            table, method: 'GET', columns: null, filters: [], or: null, order: null, limit: null,
+            single: false, maybeSingle: false, prefer: null, body: undefined,
+        }, part));
     }
 
     // ── Upsert ────────────────────────────────────────────────────────────
@@ -515,8 +336,7 @@ console.log('Config loaded');
                     });
                     const data = await response.json();
                     if (!response.ok) throw new Error(data.error_description || data.message || 'Login failed');
-                    if (data.access_token) sessionStorage.setItem('breedlink_token', data.access_token);
-                    if (data.refresh_token) { sessionStorage.setItem('breedlink_refresh_token', data.refresh_token); localStorage.setItem('breedlink_refresh_token', data.refresh_token); }
+                    saveLogin(data);
                     return { data: { user: data.user, session: { access_token: data.access_token } }, error: null };
                 } catch (error) {
                     return { data: null, error };
@@ -532,8 +352,7 @@ console.log('Config loaded');
                     });
                     const data = await response.json();
                     if (!response.ok) throw new Error(data.error_description || data.message || 'Signup failed');
-                    if (data.access_token) sessionStorage.setItem('breedlink_token', data.access_token);
-                    if (data.refresh_token) { sessionStorage.setItem('breedlink_refresh_token', data.refresh_token); localStorage.setItem('breedlink_refresh_token', data.refresh_token); }
+                    saveLogin(data);
                     // If no access_token, user needs OTP verification — return null session
                     // so auth.js correctly triggers the OTP flow instead of assuming login
                     const session = data.access_token
@@ -679,8 +498,7 @@ console.log('Config loaded');
                     });
                     const data = await response.json();
                     if (!response.ok) return { data: null, error: new Error(data.error_description || data.message || 'OTP verification failed') };
-                    if (data.access_token) sessionStorage.setItem('breedlink_token', data.access_token);
-                    if (data.refresh_token) { sessionStorage.setItem('breedlink_refresh_token', data.refresh_token); localStorage.setItem('breedlink_refresh_token', data.refresh_token); }
+                    saveLogin(data);
                     return { data: { user: data.user, session: { access_token: data.access_token } }, error: null };
                 } catch (e) {
                     return { data: null, error: e };
@@ -691,40 +509,21 @@ console.log('Config loaded');
         from(table) {
             return {
                 select(columns = '*') {
-                    return makeSelectChain(table, columns, [], null, [], null, true, null, false);
+                    return startQuery(table, { columns });
                 },
                 insert(data) {
-                    return makeInsertChain(table, data, false);
+                    return startQuery(table, { method: 'POST', body: data, prefer: 'return=minimal' });
                 },
                 update(data) {
-                    return makeUpdateChain(table, data, []);
+                    return startQuery(table, { method: 'PATCH', body: data, prefer: 'return=representation' });
                 },
                 delete() {
-                    return makeDeleteChain(table, []);
+                    return startQuery(table, { method: 'DELETE' });
                 },
                 upsert(data, options) {
                     return doUpsert(table, data, options);
                 }
             };
-        },
-
-        // ── RPC (Postgres functions) ───────────────────────────────────────
-        async rpc(fnName, params = {}) {
-            try {
-                const response = await authedFetch(`${SUPABASE_URL}/rest/v1/rpc/${fnName}`, {
-                    method: 'POST',
-                    headers: { 'Content-Type': 'application/json' },
-                    body: JSON.stringify(params)
-                });
-                if (response.status === 204) return { data: null, error: null };
-                const result = await response.json().catch(() => null);
-                return {
-                    data: response.ok ? result : null,
-                    error: response.ok ? null : result
-                };
-            } catch (err) {
-                return { data: null, error: err };
-            }
         },
 
         storage: {

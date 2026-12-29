@@ -213,8 +213,8 @@ function createCard(animal) {
     
     card.innerHTML = `
         ${animal.verification_status === 'verified' && window.VerifyUI ? `<div class="vbadge-on-card">${VerifyUI.badge(animal)}</div>` : ''}
-        <img class="card-image" src="${escapeHtml(animal.image)}" alt="${escapeHtml(animal.name)}" decoding="async" draggable="false" onerror="this.src='https://images.unsplash.com/photo-1543466835-00a7907e9de1?w=400'">
-        <button class="info-btn" onclick="event.stopPropagation(); openPetDetailsDrawer(${animal.id})"><svg class="bl-icon" xmlns="http://www.w3.org/2000/svg" width="1.1em" height="1.1em" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="vertical-align:-0.15em;"><circle cx="12" cy="12" r="10"/><line x1="12" y1="16" x2="12" y2="12"/><line x1="12" y1="8" x2="12.01" y2="8"/></svg></button>
+        <img class="card-image" src="${escapeHtml(animal.image)}" alt="${escapeHtml(animal.name)}" decoding="async" draggable="false" data-onerror="useImage(this,'https://images.unsplash.com/photo-1543466835-00a7907e9de1?w=400')">
+        <button class="info-btn" data-onclick="event.stopPropagation(); openPetDetailsDrawer(${animal.id})"><svg class="bl-icon" xmlns="http://www.w3.org/2000/svg" width="1.1em" height="1.1em" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="vertical-align:-0.15em;"><circle cx="12" cy="12" r="10"/><line x1="12" y1="16" x2="12" y2="12"/><line x1="12" y1="8" x2="12.01" y2="8"/></svg></button>
         <div class="card-content">
             <div class="card-header">
                 <div class="card-name">${escapeHtml(animal.name)}</div>
@@ -383,7 +383,7 @@ function _advanceDeck(card, animal, direction) {
             content.innerHTML = `
                 <div style="text-align: center; padding: 40px; color: var(--text-muted);">
                     <p>No more animals to show</p>
-                    <button class="empty-btn primary" onclick="resetFilters()" style="margin-top: 20px;">Reset Filters</button>
+                    <button class="empty-btn primary" data-onclick="resetFilters()" style="margin-top: 20px;">Reset Filters</button>
                 </div>
             `;
         }
@@ -498,7 +498,7 @@ function renderBreedersTab(tab) {
             <div style="position:relative;flex-shrink:0;">
                 <img src="${imgSrc}" alt="${escapeHtml(animal.name || '')}" loading="lazy"
                      style="width:52px;height:52px;border-radius:12px;object-fit:cover;"
-                     onerror="this.src='https://images.unsplash.com/photo-1543466835-00a7907e9de1?w=400'">
+                     data-onerror="useImage(this,'https://images.unsplash.com/photo-1543466835-00a7907e9de1?w=400')">
                 <span style="position:absolute;bottom:-4px;right:-4px;font-size:14px;">${isLiked ? BL_ICON.heart(true, '1em') : '✕'}</span>
             </div>
             <div style="flex:1;min-width:0;">
@@ -781,7 +781,7 @@ async function showPetDetails(animalId) {
     window._swipePetImgIdx = 0;
     const galleryHTML = allImgs.length > 1
         ? `<div style="display:flex;gap:6px;overflow-x:auto;padding:0 16px 12px;-webkit-overflow-scrolling:touch;scrollbar-width:none;">
-            ${allImgs.map((img,i)=>`<img src="${escapeHtml(img)}" onclick="window._swipePetThumbClick(${i})" onerror="this.style.display='none'" data-thumb-idx="${i}" style="width:70px;height:70px;object-fit:cover;border-radius:10px;flex-shrink:0;cursor:pointer;border:2px solid ${i===0?'var(--green-primary)':'transparent'};transition:border .15s;">`).join('')}
+            ${allImgs.map((img,i)=>`<img src="${escapeHtml(img)}" data-onclick="_swipePetThumbClick(${i})" data-onerror="this.style.display='none'" data-thumb-idx="${i}" style="width:70px;height:70px;object-fit:cover;border-radius:10px;flex-shrink:0;cursor:pointer;border:2px solid ${i===0?'var(--green-primary)':'transparent'};transition:border .15s;">`).join('')}
           </div>` : '';
     window._swipePetThumbClick = function(idx) {
         window._swipePetImgIdx = idx;
@@ -815,25 +815,25 @@ async function showPetDetails(animalId) {
 
     content.innerHTML = `
         <div class="pet-details-header">
-            <img src="${animal.image || 'https://images.unsplash.com/photo-1543466835-00a7907e9de1?w=400'}" alt="${escapeHtml(animal.name)}" class="pet-details-img" onerror="this.src='https://images.unsplash.com/photo-1543466835-00a7907e9de1?w=400'" style="cursor:zoom-in;" onclick="window._openSwipePetLightbox(window._swipePetImgIdx||0)">
+            <img src="${animal.image || 'https://images.unsplash.com/photo-1543466835-00a7907e9de1?w=400'}" alt="${escapeHtml(animal.name)}" class="pet-details-img" data-onerror="useImage(this,'https://images.unsplash.com/photo-1543466835-00a7907e9de1?w=400')" style="cursor:zoom-in;" data-onclick="openCurrentPetPhoto()">
             <div class="pet-details-name">${escapeHtml(animal.name)}</div>
             <div class="pet-details-breed">${escapeHtml(animal.breed || animal.type || '')} ${animal.location ? '• ' + escapeHtml(animal.location) : ''}</div>
         </div>
         ${galleryHTML}
 
         <div style="display:flex;gap:8px;padding:0 16px 12px;">
-            <button class="documents-btn" onclick="showDocuments(${animal.id})" style="flex:1;margin:0;">
+            <button class="documents-btn" data-onclick="showDocuments(${animal.id})" style="flex:1;margin:0;">
                 Health Records
             </button>
-            <button class="message-owner-btn" onclick="messageOwner('${animal.user_id}', '${escapeHtml(animal.owner)}', '${escapeHtml(animal.ownerAvatar || '')}')" style="flex:1;margin:0;">
+            <button class="message-owner-btn" data-onclick="messageOwner(${jsArg(animal.user_id)}, ${jsArg(animal.owner)}, ${jsArg(animal.ownerAvatar || '')})" style="flex:1;margin:0;">
                 Message
             </button>
         </div>
         <div style="display:flex;gap:8px;padding:0 16px 12px;">
-            <button class="message-owner-btn" onclick="openBreederProfile('${animal.user_id}')" style="background:var(--bg-secondary);color:var(--text-primary);margin:0;flex:1;">
+            <button class="message-owner-btn" data-onclick="openBreederProfile(${jsArg(animal.user_id)})" style="background:var(--bg-secondary);color:var(--text-primary);margin:0;flex:1;">
                 See Full Profile
             </button>
-            <button class="message-owner-btn" onclick="shareAnimal(${Number(animal.id)}, ${escapeHtml(JSON.stringify(String(animal.name || '')))})" style="background:var(--bg-secondary);color:var(--text-primary);margin:0;flex:1;" title="Copy a link anyone can open">
+            <button class="message-owner-btn" data-onclick="shareAnimal(${Number(animal.id)}, ${escapeHtml(JSON.stringify(String(animal.name || '')))})" style="background:var(--bg-secondary);color:var(--text-primary);margin:0;flex:1;" title="Copy a link anyone can open">
                 Share
             </button>
         </div>
@@ -853,7 +853,7 @@ async function showPetDetails(animalId) {
             <h4>Owner</h4>
             <div style="display:flex;align-items:center;gap:12px;margin-bottom:12px;">
                 <img src="${animal.ownerAvatar || defaultAvatar('User')}" 
-                     onerror="this.src=defaultAvatar('User')"
+                     data-onerror="useAvatar(this)"
                      style="width:56px;height:56px;border-radius:50%;object-fit:cover;border:2px solid var(--border-light);flex-shrink:0;">
                 <div style="flex:1;min-width:0;">
                     <div style="font-weight:700;color:var(--text-primary);font-size:15px;">
@@ -870,7 +870,7 @@ async function showPetDetails(animalId) {
             ${animal.ownerContact?.address ? `<div style="font-size:13px;color:var(--text-secondary);margin-bottom:4px;">Address: ${escapeHtml(animal.ownerContact.address)}</div>` : ''}
             ${animal.ownerWebsite ? `<div style="font-size:13px;margin-bottom:4px;"><a href="${escapeHtml(animal.ownerWebsite)}" target="_blank" rel="noopener" style="color:var(--green-primary);text-decoration:none;">${escapeHtml(animal.ownerWebsite)}</a></div>` : ''}
             ${(animal.ownerTags||[]).length > 0 ? `<div style="display:flex;flex-wrap:wrap;gap:4px;margin-top:8px;">${animal.ownerTags.map(t=>`<span style="background:var(--green-light);color:var(--green-primary);padding:2px 8px;border-radius:50px;font-size:11px;">${escapeHtml(t)}</span>`).join('')}</div>` : ''}
-            <button onclick="openBreederProfile('${animal.user_id}')" style="margin-top:12px;width:100%;padding:10px;background:var(--green-primary);color:white;border:none;border-radius:50px;font-weight:600;cursor:pointer;font-size:13px;">
+            <button data-onclick="openBreederProfile(${jsArg(animal.user_id)})" style="margin-top:12px;width:100%;padding:10px;background:var(--green-primary);color:white;border:none;border-radius:50px;font-weight:600;cursor:pointer;font-size:13px;">
                 See ${escapeHtml(animal.owner)}'s Profile
             </button>
         </div>
@@ -942,7 +942,7 @@ window._openSwipePetLightbox = function(startIdx) {
         const dots = imgs.length > 1 ? `<div style="position:absolute;bottom:20px;left:50%;transform:translateX(-50%);display:flex;gap:8px;">${imgs.map((_,i)=>`<div style="width:8px;height:8px;border-radius:50%;background:${i===idx?'white':'rgba(255,255,255,0.35)'};transition:background .2s;"></div>`).join('')}</div>` : '';
         lb.innerHTML = `
             <button id="spl-close" style="position:absolute;top:16px;right:16px;z-index:10;background:rgba(255,255,255,0.15);border:none;color:white;width:40px;height:40px;border-radius:50%;font-size:22px;cursor:pointer;display:flex;align-items:center;justify-content:center;backdrop-filter:blur(4px);" aria-label="Close"><svg class="bl-x" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg></button>
-            <img src="${escapeHtml(imgs[idx])}" style="max-width:90vw;max-height:88vh;object-fit:contain;border-radius:8px;box-shadow:0 20px 60px rgba(0,0,0,0.6);" onerror="this.style.display='none'">
+            <img src="${escapeHtml(imgs[idx])}" style="max-width:90vw;max-height:88vh;object-fit:contain;border-radius:8px;box-shadow:0 20px 60px rgba(0,0,0,0.6);" data-onerror="this.style.display='none'">
             ${prev}${next}${dots}
             <div style="position:absolute;top:20px;left:50%;transform:translateX(-50%);color:rgba(255,255,255,0.7);font-size:13px;font-weight:600;">${imgs.length > 1 ? (idx+1) + ' / ' + imgs.length : ''}</div>
         `;
@@ -994,12 +994,12 @@ async function showDocuments(animalId) {
         modal.style.cssText = 'position:fixed;top:0;left:0;width:100%;height:100%;background:rgba(0,0,0,0.5);z-index:4000;display:flex;align-items:center;justify-content:center;';
         modal.innerHTML = `
             <div style="background:var(--surface-white);border-radius:24px;padding:28px;max-width:440px;width:90%;position:relative;">
-                <button onclick="document.getElementById('docsQuickModal').remove();document.body.style.overflow='';"
+                <button data-onclick="removeById('docsQuickModal'); unlockScroll()"
                     style="position:absolute;top:14px;right:14px;background:none;border:none;font-size:22px;cursor:pointer;color:var(--text-muted);" aria-label="Close"><svg class="bl-x" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg></button>
                 <h3 style="margin-bottom:16px;">Health Documents — ${escapeHtml(data.name)}</h3>
                 <div style="display:flex;flex-direction:column;gap:10px;">
                     ${docs.map(doc => `
-                        <a href="#" data-doc="${escapeHtml(doc.url || doc)}" onclick="event.preventDefault();openHealthDoc(this)"
+                        <a href="#" data-doc="${escapeHtml(doc.url || doc)}" data-onclick="event.preventDefault();openHealthDoc(this)"
                            style="display:flex;align-items:center;gap:10px;padding:12px 16px;background:var(--bg-secondary);border-radius:12px;text-decoration:none;color:var(--text-primary);font-weight:500;font-size:14px;border:1px solid var(--border-light);">
                             <span style="font-size:24px;"></span>
                             <span style="flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">${escapeHtml(doc.name || 'Document')}</span>
@@ -1208,7 +1208,7 @@ function applyFilters() {
         showPetDetails(currentAnimals[currentAnimals.length - 1].id);
     } else {
         const content = document.getElementById('petDetailsContent');
-        if (content) content.innerHTML = '<div style="text-align:center;padding:40px;color:var(--text-muted);"><p>No animals match this filter</p><button class="empty-btn primary" onclick="resetFilters()" style="margin-top:16px;">Clear Filters</button></div>';
+        if (content) content.innerHTML = '<div style="text-align:center;padding:40px;color:var(--text-muted);"><p>No animals match this filter</p><button class="empty-btn primary" data-onclick="resetFilters()" style="margin-top:16px;">Clear Filters</button></div>';
     }
 }
 

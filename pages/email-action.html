@@ -2,6 +2,7 @@
 <html lang="en">
 <head>
   <meta charset="UTF-8">
+    <script src="../scripts/shared/actions.js"></script>
 
   <meta name="robots" content="noindex, nofollow">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0">
@@ -221,7 +222,7 @@
     <img class="logo-img"
       src="../assets/logo.png"
       alt="BreedLink"
-      onerror="this.style.display='none'; document.getElementById('brandFallback').style.display='block';">
+      data-onerror="swapFor(this,'brandFallback')">
     <div class="brand-fallback" id="brandFallback">BREEDLINK</div>
     <div class="brand-sub">Premium Breeding Registry</div>
   </div>
@@ -252,8 +253,8 @@
       <div class="form-group">
         <label class="form-label">New Password</label>
         <div class="pw-wrap">
-          <input type="password" class="form-input" id="newPw" placeholder="Min 8 characters" oninput="onPwInput()" autocomplete="new-password">
-          <button class="pw-toggle" type="button" onclick="togglePw('newPw',this)"><svg class="bl-icon" xmlns="http://www.w3.org/2000/svg" width="1.1em" height="1.1em" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="vertical-align:-0.15em;"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg></button>
+          <input type="password" class="form-input" id="newPw" placeholder="Min 8 characters" data-oninput="onPwInput()" autocomplete="new-password">
+          <button class="pw-toggle" type="button" data-onclick="togglePw('newPw',this)"><svg class="bl-icon" xmlns="http://www.w3.org/2000/svg" width="1.1em" height="1.1em" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="vertical-align:-0.15em;"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg></button>
         </div>
         <div class="strength-bar">
           <div class="strength-seg" id="seg1"></div>
@@ -268,12 +269,12 @@
         <label class="form-label">Confirm Password</label>
         <div class="pw-wrap">
           <input type="password" class="form-input" id="confirmPw" placeholder="Repeat password" autocomplete="new-password">
-          <button class="pw-toggle" type="button" onclick="togglePw('confirmPw',this)"><svg class="bl-icon" xmlns="http://www.w3.org/2000/svg" width="1.1em" height="1.1em" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="vertical-align:-0.15em;"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg></button>
+          <button class="pw-toggle" type="button" data-onclick="togglePw('confirmPw',this)"><svg class="bl-icon" xmlns="http://www.w3.org/2000/svg" width="1.1em" height="1.1em" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="vertical-align:-0.15em;"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg></button>
         </div>
         <div class="field-error" id="confirmPwError">Passwords do not match.</div>
       </div>
 
-      <button class="btn-primary" id="resetBtn" onclick="doResetPassword()" style="margin-top:24px;">
+      <button class="btn-primary" id="resetBtn" data-onclick="doResetPassword()" style="margin-top:24px;">
         Set New Password
       </button>
     </div>

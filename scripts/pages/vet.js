@@ -38,7 +38,7 @@
   function applicantCard(p, opts) {
     const docs = Array.isArray(p.vet_documents) ? p.vet_documents : [];
     const avatar = p.profile_picture
-      ? `<img class="vet-avatar" src="${esc(p.profile_picture)}" alt="" onerror="this.style.visibility='hidden'">`
+      ? `<img class="vet-avatar" src="${esc(p.profile_picture)}" alt="" data-onerror="this.style.visibility='hidden'">`
       : `<div class="vet-avatar vet-avatar-i">${esc(initials(p.name))}</div>`;
     const docHtml = docs.length
       ? `<div class="vet-docs">${docs.map((d, i) => {
@@ -179,7 +179,7 @@
       const o = O.get(String(r.owner_id)) || { id: r.owner_id, name: 'Unknown owner' };
 
       const avatar = o.profile_picture
-        ? `<img class="vet-avatar" src="${esc(o.profile_picture)}" alt="" onerror="this.style.visibility='hidden'">`
+        ? `<img class="vet-avatar" src="${esc(o.profile_picture)}" alt="" data-onerror="this.style.visibility='hidden'">`
         : `<div class="vet-avatar vet-avatar-i">${esc(initials(o.name))}</div>`;
       const photos = (isAnimal ? [t.image_url, ...(Array.isArray(t.image_urls) ? t.image_urls : [])] : (Array.isArray(t.images) ? t.images : []))
         .filter(Boolean).filter((v, i, a) => a.indexOf(v) === i).slice(0, 8);

@@ -208,7 +208,7 @@
         <div class="bl-result-item" data-uid="${esc(p.id)}" tabindex="0" role="option">
           <div class="bl-result-avatar">
             <img src="${esc(avatarSrc)}" alt="${esc(displayName)}"
-              onerror="this.src='${typeof defaultAvatar === 'function' ? esc(defaultAvatar(displayName)) : ''}'">
+              data-onerror="useImage(this,${jsArg(typeof defaultAvatar === 'function' ? defaultAvatar(displayName) : '')})">
           </div>
           <div class="bl-result-info">
             <div class="bl-result-name">${esc(displayName)}</div>
@@ -244,11 +244,11 @@
           background:rgba(0,0,0,0.65);backdrop-filter:blur(6px);
           -webkit-backdrop-filter:blur(6px);align-items:center;
           justify-content:center;padding:12px;box-sizing:border-box;">
-        <div onclick="closeBreederProfile()" style="position:absolute;inset:0;z-index:0;"></div>
+        <div data-onclick="closeBreederProfile()" style="position:absolute;inset:0;z-index:0;"></div>
         <div style="max-width:620px;width:100%;max-height:calc(100vh - 40px);
           border-radius:22px;position:relative;margin:0 auto;
           box-shadow:0 20px 60px rgba(0,0,0,0.35);z-index:1;display:flex;flex-direction:column;">
-          <button onclick="closeBreederProfile()" id="breederProfileCloseBtn"
+          <button data-onclick="closeBreederProfile()" id="breederProfileCloseBtn"
             style="display:none;position:absolute;top:-9999px;pointer-events:none;visibility:hidden;" aria-label="Close"><svg class="bl-x" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg></button>
           <div style="background:#fff;border-radius:22px;overflow-y:auto;overflow-x:hidden;
             -webkit-overflow-scrolling:touch;overscroll-behavior:contain;flex:1;min-height:0;">

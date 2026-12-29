@@ -2,6 +2,7 @@
 <html lang="en">
 <head>
   <meta charset="UTF-8">
+    <script src="../scripts/shared/actions.js"></script>
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=yes">
   <title>Login | BreedLink</title>
   <link rel="canonical" href="https://breedlinkbutuan.site/login">
@@ -25,7 +26,7 @@
         <h2>Welcome Back</h2>
         <p>Sign in with your email or username</p>
       </div>
-      <form id="loginForm" onsubmit="handleLogin(event)">
+      <form id="loginForm" data-onsubmit="handleLogin(event)">
         <div class="form-group">
           <label class="form-label">Email or Username</label>
           <div class="input-wrapper">
@@ -36,11 +37,11 @@
           <label class="form-label">Password</label>
           <div class="input-wrapper">
             <input type="password" class="form-input" id="password" placeholder="••••••••" required autocomplete="current-password">
-            <button type="button" class="password-toggle" onclick="togglePassword('password', this)"><svg class="bl-icon" xmlns="http://www.w3.org/2000/svg" width="1.1em" height="1.1em" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="vertical-align:-0.15em;"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg></button>
+            <button type="button" class="password-toggle" data-onclick="togglePassword('password', this)"><svg class="bl-icon" xmlns="http://www.w3.org/2000/svg" width="1.1em" height="1.1em" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="vertical-align:-0.15em;"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg></button>
           </div>
         </div>
         <div class="forgot-password">
-          <a href="#" onclick="openForgotPanel(); return false;">Forgot password?</a>
+          <a href="#" data-onclick="openForgotPanel(); return false;">Forgot password?</a>
         </div>
         <button type="submit" class="submit-btn" id="submitBtn">
           Sign In →
@@ -80,12 +81,12 @@
     <div style="padding:28px 36px 22px; text-align:center; position:relative; border-bottom:1px solid rgba(46,107,78,0.1);">
       <img src="../assets/logo.png"
         alt="BreedLink" style="height:48px; object-fit:contain; filter:drop-shadow(0 2px 8px rgba(46,107,78,0.25));">
-      <button onclick="closeForgotPanel()" style="
+      <button data-onclick="closeForgotPanel()" style="
         position:absolute; top:20px; right:20px;
         background:rgba(107,128,112,0.12); border:none;
         width:32px; height:32px; border-radius:50%; font-size:15px; cursor:pointer;
         color:#6b8070; display:flex; align-items:center; justify-content:center;
-        transition:background 0.2s;" onmouseover="this.style.background='rgba(46,107,78,0.15)'" onmouseout="this.style.background='rgba(107,128,112,0.12)'" aria-label="Close"><svg class="bl-x" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg></button>
+        transition:background 0.2s;" data-onmouseover="this.style.background='rgba(46,107,78,0.15)'" data-onmouseout="this.style.background='rgba(107,128,112,0.12)'" aria-label="Close"><svg class="bl-x" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg></button>
     </div>
 
     <div style="padding:28px 36px 32px;">
@@ -106,22 +107,22 @@
           font-size:15px; outline:none; font-family:inherit; box-sizing:border-box; margin-bottom:10px;
           background:var(--bg-primary,#f8fdf9); color:var(--text-primary,#1a2e1f);
           transition:all 0.3s;"
-          onfocus="this.style.borderColor='var(--green-primary,#2E6B4E)';this.style.boxShadow='0 0 0 4px rgba(46,107,78,0.1)'"
-          onblur="this.style.borderColor='var(--border-light,#e2ece6)';this.style.boxShadow='none'">
+          data-onfocus="this.style.borderColor='var(--green-primary,#2E6B4E)';this.style.boxShadow='0 0 0 4px rgba(46,107,78,0.1)'"
+          data-onblur="this.style.borderColor='var(--border-light,#e2ece6)';this.style.boxShadow='none'">
         <div id="fpEmailError" style="display:none; color:#dc2626; font-size:12px; margin-bottom:10px;"></div>
-        <button onclick="sendForgotOtp()" id="fpSendBtn" style="
+        <button data-onclick="sendForgotOtp()" id="fpSendBtn" style="
           width:100%; padding:17px; margin-top:4px;
           background:linear-gradient(135deg,var(--green-primary,#2E6B4E),var(--green-secondary,#3D8C6A));
           color:white; border:none; border-radius:16px; font-size:15px; font-weight:600;
           cursor:pointer; font-family:inherit; box-shadow:0 10px 30px rgba(46,107,78,0.3);
-          transition:all 0.3s;" onmouseover="this.style.transform='translateY(-3px)';this.style.boxShadow='0 15px 40px rgba(46,107,78,0.4)'" onmouseout="this.style.transform='none';this.style.boxShadow='0 10px 30px rgba(46,107,78,0.3)'">
+          transition:all 0.3s;" data-onmouseover="this.style.transform='translateY(-3px)';this.style.boxShadow='0 15px 40px rgba(46,107,78,0.4)'" data-onmouseout="this.style.transform='none';this.style.boxShadow='0 10px 30px rgba(46,107,78,0.3)'">
           Send Reset Code →
         </button>
-        <button onclick="closeForgotPanel()" style="
+        <button data-onclick="closeForgotPanel()" style="
           width:100%; padding:15px; background:transparent; color:var(--text-secondary,#6b8070);
           border:2px solid var(--border-light,#e2ece6); border-radius:16px; font-size:14px;
           font-weight:500; cursor:pointer; font-family:inherit; margin-top:10px;
-          transition:all 0.2s;" onmouseover="this.style.borderColor='var(--green-primary,#2E6B4E)';this.style.color='var(--green-primary,#2E6B4E)'" onmouseout="this.style.borderColor='var(--border-light,#e2ece6)';this.style.color='var(--text-secondary,#6b8070)'">
+          transition:all 0.2s;" data-onmouseover="this.style.borderColor='var(--green-primary,#2E6B4E)';this.style.color='var(--green-primary,#2E6B4E)'" data-onmouseout="this.style.borderColor='var(--border-light,#e2ece6)';this.style.color='var(--text-secondary,#6b8070)'">
           Cancel
         </button>
       </div>
@@ -137,17 +138,17 @@
         </div>
         <label style="font-size:13px;font-weight:600;color:var(--text-primary,#1a2e1f);display:block;margin-bottom:8px;text-transform:uppercase;letter-spacing:0.5px;">6-Digit OTP Code</label>
         <input type="text" id="fpOtpInput" placeholder="000000" maxlength="6" inputmode="numeric" pattern="[0-9]*"
-          oninput="this.value=this.value.replace(/[^0-9]/g,'').slice(0,6)"
+          data-oninput="digitsOnly(this)"
           style="width:100%;padding:18px;border:2px solid var(--border-light,#e2ece6);border-radius:16px;font-size:32px;font-weight:800;letter-spacing:14px;text-align:center;font-family:monospace;outline:none;box-sizing:border-box;color:var(--green-primary,#2e6b4e);background:var(--bg-primary,#f8fdf9);transition:all 0.3s;"
-          onfocus="this.style.borderColor='var(--green-primary,#2E6B4E)';this.style.boxShadow='0 0 0 4px rgba(46,107,78,0.1)'"
-          onblur="this.style.borderColor='var(--border-light,#e2ece6)';this.style.boxShadow='none'">
+          data-onfocus="this.style.borderColor='var(--green-primary,#2E6B4E)';this.style.boxShadow='0 0 0 4px rgba(46,107,78,0.1)'"
+          data-onblur="this.style.borderColor='var(--border-light,#e2ece6)';this.style.boxShadow='none'">
         <div id="fpOtpError" style="display:none;color:#dc2626;font-size:12px;margin:6px 0 0;"></div>
-        <button onclick="verifyForgotOtp()" id="fpVerifyBtn" style="width:100%;padding:17px;margin-top:14px;background:linear-gradient(135deg,var(--green-primary,#2E6B4E),var(--green-secondary,#3D8C6A));color:white;border:none;border-radius:16px;font-size:15px;font-weight:600;cursor:pointer;font-family:inherit;box-shadow:0 10px 30px rgba(46,107,78,0.3);transition:all 0.3s;">
+        <button data-onclick="verifyForgotOtp()" id="fpVerifyBtn" style="width:100%;padding:17px;margin-top:14px;background:linear-gradient(135deg,var(--green-primary,#2E6B4E),var(--green-secondary,#3D8C6A));color:white;border:none;border-radius:16px;font-size:15px;font-weight:600;cursor:pointer;font-family:inherit;box-shadow:0 10px 30px rgba(46,107,78,0.3);transition:all 0.3s;">
           Verify Code →
         </button>
         <div style="display:flex;gap:10px;margin-top:10px;">
-          <button onclick="fpGoBack()" style="flex:1;padding:14px;background:transparent;color:var(--text-secondary,#6b8070);border:2px solid var(--border-light,#e2ece6);border-radius:16px;font-size:14px;font-weight:500;cursor:pointer;font-family:inherit;transition:all 0.2s;">← Back</button>
-          <button onclick="resendForgotOtp()" id="fpResendBtn2" style="flex:1;padding:14px;background:transparent;color:var(--green-primary,#2E6B4E);border:2px solid var(--green-primary,#2E6B4E);border-radius:16px;font-size:14px;font-weight:600;cursor:pointer;font-family:inherit;transition:all 0.2s;">Resend Code</button>
+          <button data-onclick="fpGoBack()" style="flex:1;padding:14px;background:transparent;color:var(--text-secondary,#6b8070);border:2px solid var(--border-light,#e2ece6);border-radius:16px;font-size:14px;font-weight:500;cursor:pointer;font-family:inherit;transition:all 0.2s;">← Back</button>
+          <button data-onclick="resendForgotOtp()" id="fpResendBtn2" style="flex:1;padding:14px;background:transparent;color:var(--green-primary,#2E6B4E);border:2px solid var(--green-primary,#2E6B4E);border-radius:16px;font-size:14px;font-weight:600;cursor:pointer;font-family:inherit;transition:all 0.2s;">Resend Code</button>
         </div>
         <p id="fpResendMsg" style="display:none;margin:8px 0 0;font-size:12px;color:#22c55e;font-weight:500;text-align:center;"></p>
       </div>
@@ -161,27 +162,27 @@
         <div style="background:#f0fdf4;border:1px solid #bbf7d0;border-radius:12px;padding:10px 14px;margin-bottom:16px;">
           <p style="margin:0;font-size:12px;color:#166534;font-weight:600;">Identity verified successfully</p>
         </div>
-        <form id="fpStep3Form" onsubmit="saveForgotPassword(); return false;" autocomplete="on">
+        <form id="fpStep3Form" data-onsubmit="saveForgotPassword(); return false;" autocomplete="on">
         <!-- Hidden username field so Chrome links password fields to an account -->
         <input type="text" name="username" autocomplete="username" style="display:none;" aria-hidden="true">
         <label style="font-size:13px;font-weight:600;color:var(--text-primary,#1a2e1f);display:block;margin-bottom:8px;text-transform:uppercase;letter-spacing:0.5px;">New Password</label>
         <div style="position:relative;margin-bottom:12px;">
           <input type="password" id="fpNewPw" placeholder="Min 8 characters" autocomplete="new-password"
             style="width:100%;padding:16px 50px 16px 20px;border:2px solid var(--border-light,#e2ece6);border-radius:16px;font-size:15px;outline:none;font-family:inherit;box-sizing:border-box;background:var(--bg-primary,#f8fdf9);color:var(--text-primary,#1a2e1f);transition:all 0.3s;"
-            onfocus="this.style.borderColor='var(--green-primary,#2E6B4E)';this.style.boxShadow='0 0 0 4px rgba(46,107,78,0.1)'"
-            onblur="this.style.borderColor='var(--border-light,#e2ece6)';this.style.boxShadow='none'">
-          <button type="button" aria-label="Show password" onclick="toggleFpPw('fpNewPw',this)" style="position:absolute;right:14px;top:50%;transform:translateY(-50%);background:none;border:none;cursor:pointer;font-size:18px;"><svg class="bl-icon" xmlns="http://www.w3.org/2000/svg" width="1.1em" height="1.1em" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="vertical-align:-0.15em;"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg></button>
+            data-onfocus="this.style.borderColor='var(--green-primary,#2E6B4E)';this.style.boxShadow='0 0 0 4px rgba(46,107,78,0.1)'"
+            data-onblur="this.style.borderColor='var(--border-light,#e2ece6)';this.style.boxShadow='none'">
+          <button type="button" aria-label="Show password" data-onclick="toggleFpPw('fpNewPw',this)" style="position:absolute;right:14px;top:50%;transform:translateY(-50%);background:none;border:none;cursor:pointer;font-size:18px;"><svg class="bl-icon" xmlns="http://www.w3.org/2000/svg" width="1.1em" height="1.1em" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="vertical-align:-0.15em;"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg></button>
         </div>
         <label style="font-size:13px;font-weight:600;color:var(--text-primary,#1a2e1f);display:block;margin-bottom:8px;text-transform:uppercase;letter-spacing:0.5px;">Confirm Password</label>
         <div style="position:relative;margin-bottom:4px;">
           <input type="password" id="fpConfirmPw" placeholder="Repeat new password" autocomplete="new-password"
             style="width:100%;padding:16px 50px 16px 20px;border:2px solid var(--border-light,#e2ece6);border-radius:16px;font-size:15px;outline:none;font-family:inherit;box-sizing:border-box;background:var(--bg-primary,#f8fdf9);color:var(--text-primary,#1a2e1f);transition:all 0.3s;"
-            onfocus="this.style.borderColor='var(--green-primary,#2E6B4E)';this.style.boxShadow='0 0 0 4px rgba(46,107,78,0.1)'"
-            onblur="this.style.borderColor='var(--border-light,#e2ece6)';this.style.boxShadow='none'">
-          <button type="button" aria-label="Show password" onclick="toggleFpPw('fpConfirmPw',this)" style="position:absolute;right:14px;top:50%;transform:translateY(-50%);background:none;border:none;cursor:pointer;font-size:18px;"><svg class="bl-icon" xmlns="http://www.w3.org/2000/svg" width="1.1em" height="1.1em" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="vertical-align:-0.15em;"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg></button>
+            data-onfocus="this.style.borderColor='var(--green-primary,#2E6B4E)';this.style.boxShadow='0 0 0 4px rgba(46,107,78,0.1)'"
+            data-onblur="this.style.borderColor='var(--border-light,#e2ece6)';this.style.boxShadow='none'">
+          <button type="button" aria-label="Show password" data-onclick="toggleFpPw('fpConfirmPw',this)" style="position:absolute;right:14px;top:50%;transform:translateY(-50%);background:none;border:none;cursor:pointer;font-size:18px;"><svg class="bl-icon" xmlns="http://www.w3.org/2000/svg" width="1.1em" height="1.1em" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="vertical-align:-0.15em;"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg></button>
         </div>
         <div id="fpPwError" style="display:none;color:#dc2626;font-size:12px;margin-bottom:8px;"></div>
-        <button onclick="saveForgotPassword()" id="fpSavePwBtn" style="width:100%;padding:17px;margin-top:12px;background:linear-gradient(135deg,var(--green-primary,#2E6B4E),var(--green-secondary,#3D8C6A));color:white;border:none;border-radius:16px;font-size:15px;font-weight:600;cursor:pointer;font-family:inherit;box-shadow:0 10px 30px rgba(46,107,78,0.3);transition:all 0.3s;">
+        <button data-onclick="saveForgotPassword()" id="fpSavePwBtn" style="width:100%;padding:17px;margin-top:12px;background:linear-gradient(135deg,var(--green-primary,#2E6B4E),var(--green-secondary,#3D8C6A));color:white;border:none;border-radius:16px;font-size:15px;font-weight:600;cursor:pointer;font-family:inherit;box-shadow:0 10px 30px rgba(46,107,78,0.3);transition:all 0.3s;">
           Save New Password →
         </button>
         </form>
@@ -210,8 +211,8 @@
       <p style="font-size:14px;color:#4b5563;line-height:1.65;margin:0 0 8px;">Your account is currently <strong style="color:#dc2626;">scheduled for permanent deletion</strong>.</p>
       <p style="font-size:13px;color:#6b7280;margin:0 0 20px;">Deletes permanently on: <strong id="dp-deadline" style="color:#dc2626;"></strong></p>
       <p style="font-size:13px;color:#374151;margin:0 0 20px;line-height:1.6;">Would you like to <strong>cancel the deletion</strong> and keep your account, or continue and log out?</p>
-      <button onclick="cancelDeletionFromLogin()" style="width:100%;padding:14px;margin-bottom:10px;background:linear-gradient(135deg,#2e6b4e,#3d8c6a);color:white;border:none;border-radius:14px;font-size:15px;font-weight:700;cursor:pointer;font-family:inherit;box-shadow:0 4px 15px rgba(46,107,78,0.3);">Cancel Deletion — Keep My Account</button>
-      <button onclick="proceedWithDeletion()" style="width:100%;padding:13px;background:transparent;color:#dc2626;border:2px solid #fca5a5;border-radius:14px;font-size:14px;font-weight:600;cursor:pointer;font-family:inherit;">Continue with deletion &amp; log out</button>
+      <button data-onclick="cancelDeletionFromLogin()" style="width:100%;padding:14px;margin-bottom:10px;background:linear-gradient(135deg,#2e6b4e,#3d8c6a);color:white;border:none;border-radius:14px;font-size:15px;font-weight:700;cursor:pointer;font-family:inherit;box-shadow:0 4px 15px rgba(46,107,78,0.3);">Cancel Deletion — Keep My Account</button>
+      <button data-onclick="proceedWithDeletion()" style="width:100%;padding:13px;background:transparent;color:#dc2626;border:2px solid #fca5a5;border-radius:14px;font-size:14px;font-weight:600;cursor:pointer;font-family:inherit;">Continue with deletion &amp; log out</button>
       <div id="dp-status" style="margin-top:10px;font-size:12px;text-align:center;"></div>
     </div>
   </div>

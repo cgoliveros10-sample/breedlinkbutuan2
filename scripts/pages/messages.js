@@ -464,8 +464,8 @@ function renderSidebar() {
     const isActive = MessagesApp.activeId === c.id;
     const preview = last ? (last.type === 'image' ? 'Image' : escHtml((last.text || '').slice(0, 42))) : 'No messages yet';
     const time = last ? formatTime(last.ts) : '';
-    return '<div class="conversation-item ' + (isActive ? 'active' : '') + ' ' + (unread > 0 ? 'unread' : '') + '" onclick="openConversation(\'' + c.id + '\')" data-id="' + c.id + '">' +
-      '<div class="conv-avatar">' + (c.avatar ? '<img src="' + escHtml(c.avatar) + '" alt="' + escHtml(c.name) + '" data-initials="' + escHtml(getInitials(c.name)) + '" onerror="this.style.display=\'none\';var p=document.createElement(\'div\');p.className=\'conv-avatar-placeholder\';p.textContent=this.dataset.initials;this.parentNode.insertBefore(p,this);">' : '<div class="conv-avatar-placeholder">' + getInitials(c.name) + '</div>') + (c.online ? '<span class="conv-online-dot"></span>' : '') + '</div>' +
+    return '<div class="conversation-item ' + (isActive ? 'active' : '') + ' ' + (unread > 0 ? 'unread' : '') + '" data-onclick="openConversation(\'' + c.id + '\')" data-id="' + c.id + '">' +
+      '<div class="conv-avatar">' + (c.avatar ? '<img src="' + escHtml(c.avatar) + '" alt="' + escHtml(c.name) + '" data-initials="' + escHtml(getInitials(c.name)) + '" data-onerror="initialsBadge(this,\'conv-avatar-placeholder\')">' : '<div class="conv-avatar-placeholder">' + getInitials(c.name) + '</div>') + (c.online ? '<span class="conv-online-dot"></span>' : '') + '</div>' +
       '<div class="conv-body"><div class="conv-top"><span class="conv-name">' + escHtml(c.name) + '</span><span class="conv-time">' + time + '</span></div>' +
       '<div class="conv-bottom"><span class="conv-preview">' + preview + '</span>' + (unread > 0 ? '<span class="conv-unread-badge">' + unread + '</span>' : (c.isMatch ? '<span class="conv-match-badge">Match</span>' : '')) + '</div></div></div>';
   }).join('');
@@ -496,12 +496,12 @@ function renderMessages(userId) {
     const cInitials = getInitials(cName);
     const avatarHtml = !isSent ? (
       cAvatar
-        ? '<img class="msg-avatar' + hideCls + '" src="' + cAvatar + '" alt="' + escHtml(cName) + '" data-initials="' + escHtml(cInitials) + '" onerror="this.style.display=\'none\';var p=document.createElement(\'div\');p.className=\'msg-avatar' + hideCls + ' avatar-initials\';p.textContent=this.dataset.initials;this.parentNode.insertBefore(p,this);">'
+        ? '<img class="msg-avatar' + hideCls + '" src="' + cAvatar + '" alt="' + escHtml(cName) + '" data-initials="' + escHtml(cInitials) + '" data-onerror="initialsBadge(this,\'msg-avatar' + hideCls + ' avatar-initials\')">'
         : '<div class="msg-avatar' + hideCls + ' avatar-initials">' + cInitials + '</div>'
     ) : '';
     // Message images are private: the real link is filled in after render.
     const bubbleContent = msg.type === 'image'
-      ? '<img class="msg-image" data-bucket="messages" data-private-src="' + escHtml(msg.src) + '" alt="Image" onclick="if(this.src)openLightbox(this.src)">'
+      ? '<img class="msg-image" data-bucket="messages" data-private-src="' + escHtml(msg.src) + '" alt="Image" data-onclick="zoomImage(this)">'
       : escHtml(msg.text) + '<span class="msg-time">' + formatTime(msg.ts) + (isSent ? ' <span class="msg-status">✓</span>' : '') + '</span>';
     html += '<div class="message-row ' + (isSent ? 'sent' : 'received') + '">' + avatarHtml + '<div class="message-bubble">' + bubbleContent + '</div></div>';
   });
@@ -660,7 +660,7 @@ function toggleEmojiPicker() {
 function renderEmojiGrid() {
   const grid = document.getElementById('emojiGrid');
   if (!grid) return;
-  grid.innerHTML = EMOJIS.map(e => '<button class="emoji-btn-item" onclick="insertEmoji(\'' + e + '\')">' + e + '</button>').join('');
+  grid.innerHTML = EMOJIS.map(e => '<button class="emoji-btn-item" data-onclick="insertEmoji(\'' + e + '\')">' + e + '</button>').join('');
 }
 
 function insertEmoji(emoji) {
@@ -728,8 +728,8 @@ function renderNewChatList(contacts) {
   if (!list) return;
   if (!contacts.length) { list.innerHTML = '<p style="text-align:center;color:var(--text-muted);padding:20px;font-size:14px;">No contacts found</p>'; return; }
   list.innerHTML = contacts.map(c =>
-    '<div class="new-chat-user" onclick="startChat(\'' + c.id + '\')">' +
-    '<div class="nc-avatar">' + (c.avatar ? '<img src="' + escHtml(c.avatar) + '" alt="' + escHtml(c.name) + '" data-initials="' + escHtml(getInitials(c.name)) + '" onerror="this.style.display=\'none\';var p=document.createElement(\'div\');p.className=\'nc-avatar-initials\';p.textContent=this.dataset.initials;this.parentNode.insertBefore(p,this);">' : '<div class="nc-avatar-initials">' + getInitials(c.name) + '</div>') + '</div>' +
+    '<div class="new-chat-user" data-onclick="startChat(\'' + c.id + '\')">' +
+    '<div class="nc-avatar">' + (c.avatar ? '<img src="' + escHtml(c.avatar) + '" alt="' + escHtml(c.name) + '" data-initials="' + escHtml(getInitials(c.name)) + '" data-onerror="initialsBadge(this,\'nc-avatar-initials\')">' : '<div class="nc-avatar-initials">' + getInitials(c.name) + '</div>') + '</div>' +
     '<div class="nc-info"><h4>' + escHtml(c.name) + '</h4><span>' + escHtml(c.role) + '</span></div>' +
     (c.isMatch ? '<span class="nc-match-badge">Match</span>' : '') + '</div>'
   ).join('');

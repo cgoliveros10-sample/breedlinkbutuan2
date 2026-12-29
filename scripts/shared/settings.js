@@ -249,7 +249,7 @@
   panel.innerHTML = `
     <div class="sp-header">
       <h3>Account Settings</h3>
-      <button class="sp-close-btn" onclick="closeSettingsPanel()" aria-label="Close"><svg class="bl-x" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg></button>
+      <button class="sp-close-btn" data-onclick="closeSettingsPanel()" aria-label="Close"><svg class="bl-x" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg></button>
     </div>
     <div class="sp-body">
 
@@ -262,9 +262,9 @@
           <label class="sp-label">New Username</label>
           <input type="text" class="sp-input" id="sp-new-uname"
             placeholder="e.g. john_doe123" maxlength="20" autocomplete="off" autocapitalize="none" spellcheck="false"
-            oninput="this.value=this.value.toLowerCase().replace(/[^a-z0-9_.]/g,'').slice(0,20)">
+            data-oninput="usernameOnly(this,20)">
           <p style="font-size:11px;color:#9caa9f;margin:0 0 10px;">3–20 chars. Lowercase, numbers, dots and underscores only.</p>
-          <button class="sp-btn sp-btn-primary" id="sp-uname-btn" onclick="settingsSendUnameOtp()">Send OTP to Verify</button>
+          <button class="sp-btn sp-btn-primary" id="sp-uname-btn" data-onclick="settingsSendUnameOtp()">Send OTP to Verify</button>
           <div class="sp-status" id="sp-uname-status"></div>
         </div>
 
@@ -277,12 +277,12 @@
           <label class="sp-label">6-Digit OTP Code</label>
           <input type="text" class="sp-input" id="sp-uname-otp-input"
             placeholder="000000" maxlength="6" inputmode="numeric" pattern="[0-9]*"
-            oninput="this.value=this.value.replace(/[^0-9]/g,'').slice(0,6)"
+            data-oninput="digitsOnly(this)"
             style="font-size:24px;font-weight:700;letter-spacing:10px;text-align:center;font-family:monospace;">
-          <button class="sp-btn sp-btn-primary" id="sp-uname-verify-btn" onclick="settingsVerifyUnameOtp()" style="margin-top:8px;">Verify & Change Username</button>
+          <button class="sp-btn sp-btn-primary" id="sp-uname-verify-btn" data-onclick="settingsVerifyUnameOtp()" style="margin-top:8px;">Verify & Change Username</button>
           <div style="display:flex;gap:8px;margin-top:8px;">
-            <button onclick="settingsResetUnameStep()" style="flex:1;padding:10px;background:transparent;color:#6b8070;border:1.5px solid #dde8e2;border-radius:10px;font-size:12px;cursor:pointer;font-family:inherit;">← Back</button>
-            <button id="sp-uname-resend-btn" onclick="settingsResendUnameOtp()" style="flex:1;padding:10px;background:transparent;color:#2e6b4e;border:1.5px solid #2e6b4e;border-radius:10px;font-size:12px;font-weight:600;cursor:pointer;font-family:inherit;">Resend Code</button>
+            <button data-onclick="settingsResetUnameStep()" style="flex:1;padding:10px;background:transparent;color:#6b8070;border:1.5px solid #dde8e2;border-radius:10px;font-size:12px;cursor:pointer;font-family:inherit;">← Back</button>
+            <button id="sp-uname-resend-btn" data-onclick="settingsResendUnameOtp()" style="flex:1;padding:10px;background:transparent;color:#2e6b4e;border:1.5px solid #2e6b4e;border-radius:10px;font-size:12px;font-weight:600;cursor:pointer;font-family:inherit;">Resend Code</button>
           </div>
           <div class="sp-status" id="sp-uname-otp-status"></div>
         </div>
@@ -298,7 +298,7 @@
           <input type="email" class="sp-input" id="sp-new-email" placeholder="new@example.com" autocomplete="email">
           <label class="sp-label">Confirm New Email</label>
           <input type="email" class="sp-input" id="sp-confirm-email" placeholder="Repeat new email">
-          <button class="sp-btn sp-btn-primary" id="sp-email-btn" onclick="settingsSendEmailOtp()">Send OTP Code</button>
+          <button class="sp-btn sp-btn-primary" id="sp-email-btn" data-onclick="settingsSendEmailOtp()">Send OTP Code</button>
           <div class="sp-status" id="sp-email-status"></div>
           <p style="font-size:11px;color:#9caa9f;margin-top:8px;">A 6-digit verification code will be sent to your new email address.</p>
         </div>
@@ -312,12 +312,12 @@
           <label class="sp-label">6-Digit OTP Code</label>
           <input type="text" class="sp-input" id="sp-email-otp-input"
             placeholder="000000" maxlength="6" inputmode="numeric" pattern="[0-9]*"
-            oninput="this.value=this.value.replace(/[^0-9]/g,'').slice(0,6)"
+            data-oninput="digitsOnly(this)"
             style="font-size:24px;font-weight:700;letter-spacing:10px;text-align:center;font-family:monospace;">
-          <button class="sp-btn sp-btn-primary" id="sp-email-verify-btn" onclick="settingsVerifyEmailOtp()" style="margin-top:8px;">Verify & Change Email</button>
+          <button class="sp-btn sp-btn-primary" id="sp-email-verify-btn" data-onclick="settingsVerifyEmailOtp()" style="margin-top:8px;">Verify & Change Email</button>
           <div style="display:flex;gap:8px;margin-top:8px;">
-            <button onclick="settingsResetEmailStep()" style="flex:1;padding:10px;background:transparent;color:#6b8070;border:1.5px solid #dde8e2;border-radius:10px;font-size:12px;cursor:pointer;font-family:inherit;">← Back</button>
-            <button id="sp-email-resend-btn" onclick="settingsResendEmailOtp()" style="flex:1;padding:10px;background:transparent;color:#2e6b4e;border:1.5px solid #2e6b4e;border-radius:10px;font-size:12px;font-weight:600;cursor:pointer;font-family:inherit;">Resend Code</button>
+            <button data-onclick="settingsResetEmailStep()" style="flex:1;padding:10px;background:transparent;color:#6b8070;border:1.5px solid #dde8e2;border-radius:10px;font-size:12px;cursor:pointer;font-family:inherit;">← Back</button>
+            <button id="sp-email-resend-btn" data-onclick="settingsResendEmailOtp()" style="flex:1;padding:10px;background:transparent;color:#2e6b4e;border:1.5px solid #2e6b4e;border-radius:10px;font-size:12px;font-weight:600;cursor:pointer;font-family:inherit;">Resend Code</button>
           </div>
           <div class="sp-status" id="sp-email-otp-status"></div>
         </div>
@@ -330,7 +330,7 @@
         <!-- Step 1: request OTP -->
         <div id="sp-pw-step1">
           <p style="font-size:12px;color:#6b8070;margin-bottom:10px;line-height:1.5;">For security, we'll send a 6-digit OTP to your email before you can change your password.</p>
-          <button class="sp-btn sp-btn-primary" id="sp-pw-send-otp-btn" onclick="settingsSendPwOtp()">Send OTP to My Email</button>
+          <button class="sp-btn sp-btn-primary" id="sp-pw-send-otp-btn" data-onclick="settingsSendPwOtp()">Send OTP to My Email</button>
           <div class="sp-status" id="sp-pw-otp-send-status"></div>
         </div>
 
@@ -343,12 +343,12 @@
           <label class="sp-label">6-Digit OTP Code</label>
           <input type="text" class="sp-input" id="sp-pw-otp-input"
             placeholder="000000" maxlength="6" inputmode="numeric" pattern="[0-9]*"
-            oninput="this.value=this.value.replace(/[^0-9]/g,'').slice(0,6)"
+            data-oninput="digitsOnly(this)"
             style="font-size:24px;font-weight:700;letter-spacing:10px;text-align:center;font-family:monospace;">
-          <button class="sp-btn sp-btn-primary" id="sp-pw-verify-otp-btn" onclick="settingsVerifyPwOtp()" style="margin-top:8px;">Verify OTP</button>
+          <button class="sp-btn sp-btn-primary" id="sp-pw-verify-otp-btn" data-onclick="settingsVerifyPwOtp()" style="margin-top:8px;">Verify OTP</button>
           <div style="display:flex;gap:8px;margin-top:8px;">
-            <button onclick="settingsResetPwStep()" style="flex:1;padding:10px;background:transparent;color:#6b8070;border:1.5px solid #dde8e2;border-radius:10px;font-size:12px;cursor:pointer;font-family:inherit;">← Back</button>
-            <button id="sp-pw-resend-otp-btn" onclick="settingsResendPwOtp()" style="flex:1;padding:10px;background:transparent;color:#2e6b4e;border:1.5px solid #2e6b4e;border-radius:10px;font-size:12px;font-weight:600;cursor:pointer;font-family:inherit;">Resend</button>
+            <button data-onclick="settingsResetPwStep()" style="flex:1;padding:10px;background:transparent;color:#6b8070;border:1.5px solid #dde8e2;border-radius:10px;font-size:12px;cursor:pointer;font-family:inherit;">← Back</button>
+            <button id="sp-pw-resend-otp-btn" data-onclick="settingsResendPwOtp()" style="flex:1;padding:10px;background:transparent;color:#2e6b4e;border:1.5px solid #2e6b4e;border-radius:10px;font-size:12px;font-weight:600;cursor:pointer;font-family:inherit;">Resend</button>
           </div>
           <div class="sp-status" id="sp-pw-otp-status"></div>
         </div>
@@ -358,13 +358,13 @@
           <div style="background:#f0fdf4;border:1px solid #bbf7d0;border-radius:10px;padding:10px 14px;margin-bottom:12px;">
             <p style="font-size:12px;color:#166534;font-weight:600;margin:0;">OTP Verified — set your new password below</p>
           </div>
-          <form onsubmit="settingsSavePassword(); return false;" autocomplete="on">
+          <form data-onsubmit="settingsSavePassword(); return false;" autocomplete="on">
           <input type="text" name="username" autocomplete="username" style="display:none;" aria-hidden="true">
           <label class="sp-label">New Password</label>
           <input type="password" class="sp-input" id="sp-new-pw" placeholder="Min 8 characters" autocomplete="new-password">
           <label class="sp-label">Confirm New Password</label>
           <input type="password" class="sp-input" id="sp-confirm-pw" placeholder="Repeat new password" autocomplete="new-password">
-          <button class="sp-btn sp-btn-primary" id="sp-pw-btn" onclick="settingsSavePassword()">Update Password</button>
+          <button class="sp-btn sp-btn-primary" id="sp-pw-btn" data-onclick="settingsSavePassword()">Update Password</button>
           <div class="sp-status" id="sp-pw-status"></div>
           </form>
         </div>
@@ -397,7 +397,7 @@
           <p style="font-size:12px;color:#9b6060;margin-bottom:10px;line-height:1.5;">
             Your account is scheduled for deletion. Log back in or cancel below to recover it.
           </p>
-          <button class="sp-btn sp-btn-cancel-delete" onclick="settingsCancelDeletion()">
+          <button class="sp-btn sp-btn-cancel-delete" data-onclick="settingsCancelDeletion()">
             ↩ Cancel Deletion & Keep My Account
           </button>
           <div class="sp-status" id="sp-cancel-status"></div>
@@ -411,19 +411,19 @@
             everything is permanently removed: your profile, listings, posts, messages, photos and documents.
           </div>
           <label class="sp-label">Confirm with your password</label>
-          <form onsubmit="return false;" autocomplete="on"><input type="text" name="username" autocomplete="username" style="display:none;" aria-hidden="true">
+          <form data-onsubmit="return false;" autocomplete="on"><input type="text" name="username" autocomplete="username" style="display:none;" aria-hidden="true">
           <input type="password" class="sp-input" id="sp-delete-pw" placeholder="Enter your password" autocomplete="current-password"></form>
           <div id="sp-delete-confirm-area" style="display:none;margin-bottom:10px;">
             <p style="font-size:12px;color:#dc2626;font-weight:600;margin-bottom:8px;">
               Are you absolutely sure? Type <strong>DELETE</strong> below to confirm.
             </p>
             <input type="text" class="sp-input" id="sp-delete-confirm-word" placeholder="Type DELETE to confirm"
-              oninput="document.getElementById('sp-delete-final-btn').disabled = this.value !== 'DELETE'">
-            <button class="sp-btn sp-btn-danger" id="sp-delete-final-btn" disabled onclick="settingsDeleteAccount()">
+              data-oninput="matchEnables(this,'DELETE','sp-delete-final-btn')">
+            <button class="sp-btn sp-btn-danger" id="sp-delete-final-btn" disabled data-onclick="settingsDeleteAccount()">
               Yes, Delete My Account
             </button>
           </div>
-          <button class="sp-btn sp-btn-danger" id="sp-delete-btn" onclick="settingsShowDeleteConfirm()">
+          <button class="sp-btn sp-btn-danger" id="sp-delete-btn" data-onclick="settingsShowDeleteConfirm()">
             Request Account Deletion
           </button>
         </div>

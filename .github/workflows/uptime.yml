@@ -1,0 +1,24 @@
+# Checks the live website and database twice an hour. When a check fails, GitHub
+# emails the person who last changed this schedule.
+# GitHub pauses schedules after 60 days without changes in a public repository;
+# turn it back on in the Actions tab.
+name: Site check
+
+on:
+  schedule:
+    - cron: '7,37 * * * *'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 24
+      - run: node tools/check-site.mjs
